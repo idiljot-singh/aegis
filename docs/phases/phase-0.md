@@ -70,11 +70,11 @@ Run by the orchestrator on 16 November 2026, following [ADR 0015](../adr/0015-te
 
 ## Gate result
 
-**Pass, with one check not run** (16 November 2026). No critical, high or medium findings; two low and three informational ones are listed in the report. The 15 decision records are now Accepted.
+**Pass** (16 November 2026). No critical, high or medium findings; two low and three informational ones are listed in the report. The 15 decision records are now Accepted.
 
 | Check | Result | Evidence |
 |---|---|---|
-| CI green on a clean runner | Not run | No GitHub remote exists yet. Every CI command was run by hand and passes |
+| CI green on a clean runner | Pass | First GitHub Actions run, all jobs green |
 | Loader tests against the pinned file | Pass | 28 of 28 |
 | Checksum test fails on a modified file | Pass | Test `checksum_mismatch` |
 | Dependency audit clean (`cargo-deny`, `cargo-audit`, `npm audit`) | Pass | All clean for shipped code; 7 moderate findings in development-only lint tooling, accepted |

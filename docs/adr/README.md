@@ -21,6 +21,7 @@ Every record has the same five parts: Status, Context, Decision, Consequences (g
 | [0013](0013-errors-logging-audit.md) | Errors, logs and the audit log | Accepted |
 | [0014](0014-postgres-as-the-only-state-store.md) | PostgreSQL as the only database, queue and session store | Accepted |
 | [0015](0015-testing-and-quality-gates.md) | Testing strategy and phase gates | Accepted |
+| [0016](0016-pipeline-and-platform-asset-types.md) | Two more asset types: pipeline and ML platform (amends 0009) | Accepted |
 
 Status meanings: Proposed (builders follow it, the orchestrator may still reject it), Accepted, Superseded by NNNN.
 

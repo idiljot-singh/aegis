@@ -2,7 +2,7 @@
 
 Run on 16 November 2026 on the build machine (Windows 11, Rust 1.100.0, Node 24). Commit under test: `1a92cad`.
 
-**Result: pass, with one check not run.** No high or critical findings. The CI workflow could not be run because the repository has no GitHub remote yet; every command the workflow contains was run by hand instead.
+**Result: pass.** No high or critical findings. CI was run last, once the owner approved a private GitHub remote.
 
 ## Checks
 
@@ -20,7 +20,7 @@ Run on 16 November 2026 on the build machine (Windows 11, Rust 1.100.0, Node 24)
 | Web app in a real browser, desktop width | Pass | Shell, navigation and dark theme render; no script errors |
 | Web app in a real browser, phone width (390 px) | Pass | Navigation collapses to a menu button; no sideways scrolling |
 | Mermaid diagrams in `docs/` | Pass | All 18 diagrams in 5 files render with Mermaid 11.4.1 |
-| CI green on a clean runner | **Not run** | No GitHub remote, see L5 |
+| CI green on a clean runner | Pass | First run on GitHub Actions, 16 November 2026, after the private remote was created: all jobs green |
 
 ## Review of `aegis-data` against the decision records
 
@@ -46,7 +46,7 @@ No critical, high or medium findings.
 | L2 | Low | `IdChanges::resolve` picks the latest release of a chain by comparing release names as text. `2026.10.10` would sort before `2026.10.2`. It only affects the "since release" label, never which IDs are returned, and no such release name exists today | Compare the numeric parts when the Curator next touches the map (WP 1.2) |
 | L3 | Info | `cargo build` warns that the workspace dependency `aegis-data` is unused | Goes away when the first crate depends on it (WP 1.3) |
 | L4 | Info | 7 moderate `npm audit` findings in development-only lint tooling (`minimatch` through `typescript-eslint`) | Re-check at the phase 1 gate; update when a fixed release exists |
-| L5 | Info | CI has never run on a clean machine | Owner decision: create a GitHub remote. Re-check at the phase 1 gate |
+| L5 | Closed | CI had never run on a clean machine | Private remote created, first run green |
 
 ## How to repeat this gate
 

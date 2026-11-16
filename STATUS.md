@@ -6,11 +6,11 @@ Status values: `todo`, `doing`, `done`, `blocked`. Update after every work packa
 
 ## Resume here
 
-Last updated 2026-11-16. Phase 0 is complete: the 0.6 gate passed (report: `docs/security/phase-0-gate.md`) and all 15 ADRs are Accepted.
+Last updated 2026-11-16. Phase 0 is complete and the owner answered the Architect questions (see "Owner decisions"). Private GitHub remote: `idiljot-singh/aegis`, CI runs on every push to main.
 
-Next step: get the owner's answers to the five Architect questions below, and whether to create a GitHub remote (CI has never run). Then start phase 1 with WP 1.1 (Architect, Opus 5.5).
+Next step: WP 1.1 (Architect, Opus 5.5). Brief it with ADRs 0004, 0005, 0008, 0009, 0010, 0013, 0014, 0016, the owner decisions and the carry-over notes below. Then 1.2, 1.3 and 1.4 in parallel.
 
-Carried from the gate: L1 no favicon (phase 2); L2 `IdChanges::resolve` compares release names as text (fix in WP 1.2); 7 moderate dev-only npm findings to re-check at the 1.7 gate. `cargo-deny` and `cargo-audit` are now installed.
+Carried from the 0.6 gate: L1 no favicon (phase 2); L2 `IdChanges::resolve` compares release names as text (fix in WP 1.2); 7 moderate dev-only npm findings to re-check at the 1.7 gate.
 
 Orchestrator rules: subagents use Sonnet 5.5 and Opus 5.5 only. Verify every agent report by re-running its checks before committing. Commit after each work package and update this file.
 
@@ -129,13 +129,14 @@ None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirme
 - Licence: open source or proprietary. Before first public release.
 - Hosting provider and production identity provider. WP 8.1.
 
-## Owner questions from the Architect (answer before phase 1)
+## Owner decisions (2026-11-16)
 
-1. Show "undetermined" findings (missing facts, "answer X so we can decide") in threat profiles, or hide them? Architect recommends showing them.
-2. Every rule-set edit, even wording, needs a new version and fresh sign-off recorded in `rules/signoff.yaml`. Acceptable?
-3. Hosted edition, phase 1: one identity provider per deployment with customer single sign-on connected through it, or customers connect their own directly from day one?
-4. Asset types proposed: agent, application, model, dataset, tool, MCP server, knowledge base. Anything missing (for example training pipelines)?
-5. Only permissively licensed dependencies (MIT, Apache, BSD) until the licence decision. Acceptable?
+1. "Undetermined" findings are shown in threat profiles.
+2. Every rule-set edit, even wording, needs a new version and fresh sign-off in `rules/signoff.yaml`.
+3. Hosted edition, phase 1: one identity provider per deployment; customer single sign-on connects through it.
+4. Asset types: the owner asked the orchestrator to find what was missing. Added `pipeline` and `ml_platform` (ADR 0016), nine types in total.
+5. Only permissively licensed dependencies (MIT, Apache, BSD) until the licence decision.
+6. GitHub remote created, private for now.
 
 ## Carry-over notes
 

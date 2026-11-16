@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted 2026-11-16 after the phase 0 gate. Proposed 2026-11-16 (Architect, WP 0.2). The asset types, link types and value encoding are decided here. The attribute list below is the starting draft (vocabulary version 1); the Curator completes it in WP 1.2 together with the first rule set, and it is signed off with the rules.
+Accepted 2026-11-16 after the phase 0 gate. Amended by [ADR 0016](0016-pipeline-and-platform-asset-types.md), which adds two asset types and four links. Proposed 2026-11-16 (Architect, WP 0.2). The asset types, link types and value encoding are decided here. The attribute list below is the starting draft (vocabulary version 1); the Curator completes it in WP 1.2 together with the first rule set, and it is signed off with the rules.
 
 ## Context
 
