@@ -32,7 +32,7 @@ None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirme
 
 | WP | Work | Agent | Status | Notes |
 |---|---|---|---|---|
-| 0.1 | Prerequisites, git init, STATUS.md, memory note | Orchestrator | done | git, Node 24, npm 11, Docker 29 present. Rust and MSVC missing (see Blockers). ATLAS 2026.10 pinned in data/atlas |
+| 0.1 | Prerequisites, git init, STATUS.md, memory note | Orchestrator | done | git, Node 24, npm 11, Docker 29 present. Rust and MSVC were missing at first, installed later the same day. ATLAS 2026.10 pinned in data/atlas |
 | 0.2 | ADRs, workspace and crate boundaries | Architect | done | 15 ADRs in docs/adr, 3 docs in docs/architecture. Adds 12th crate aegis-net (shared SSRF check). 5 owner questions open, see below |
 | 0.3 | Cargo workspace, lint config, docker-compose, CI | DevOps builder | doing | follows docs/architecture/phase-0-handoff.md part A |
 | 0.4 | `aegis-data` ATLAS loader and tests | Backend builder | todo | |
@@ -151,3 +151,9 @@ None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirme
 
 - Web app: add Vite dev proxy `/api` -> `http://localhost:8080` and the generated API client in phase 1 (handoff note for the frontend builder). No browser sign-in library, no `dangerouslySetInnerHTML`.
 - Plan deviations recorded in ADRs: ATLAS updates are reviewed releases, not a worker sync (ADR 0007); shared product content tables are global, not per tenant (ADR 0004); phase 0 exit checks counts measured from the pinned file, since the manifest has none.
+- Documentation phase 0 pass done 2026-11-16 (9 documents). Mermaid diagrams were not rendered; check them at the 0.6 gate.
+- For WP 3.1: MCP tools return ATLAS text that quotes real prompt-injection payloads into the customer's AI client. No ADR yet labels that output as untrusted data (threat A6 in docs/security/threat-model.md).
+- For WP 1.1: decide where a user's role is stored (plan has `memberships(role)`, ADR 0004 implies one role on the user record). All 15 ADRs are still "Proposed", accept them after the 0.6 gate.
+- Web app to reconcile in phase 1: README mentions an API on another origin but ADR 0001 says same origin; CSP is `default-src 'none'`, stricter than ADR 0011.
+- ADR 0008's worked rule example has a mismatch between its condition and its rationale ("human approves actions"). Fix when the Curator writes real rules (WP 1.2).
+- Before release: read MITRE's ATLAS and ATT&CK terms of use; legal review of EU AI Act applicability and GDPR role.
