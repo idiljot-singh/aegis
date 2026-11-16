@@ -4,6 +4,26 @@ Read this first in every session. Full plan: `docs/PLAN.md`.
 
 Status values: `todo`, `doing`, `done`, `blocked`. Update after every work package.
 
+## Resume here
+
+Last updated 2026-11-16, during phase 0.
+
+State at the time of writing:
+- Done and committed: 0.1 (repo, plan, tracker, pinned ATLAS 2026.10), 0.2 (ADRs and handoff), 0.5 (web shell).
+- Running when this was written, results NOT yet reviewed or committed:
+  - 0.3 DevOps builder (Sonnet 5.5, medium): root `Cargo.toml`, `rust-toolchain.toml`, `clippy.toml`, `deny.toml`, `deploy/docker-compose.yml`, `.github/workflows/ci.yml`. Spec: `docs/architecture/phase-0-handoff.md` part A.
+  - Documentation agent (Opus 5.5, high): `docs/handbook.md`, `docs/README.md`, `docs/architecture/data-flows.md`, `docs/architecture/data-model.md`, `docs/phases/phase-0.md`, `docs/security/threat-model.md`, `docs/compliance/`, `docs/methodology/`.
+- Not started: 0.4 backend builder for `crates/aegis-data` (Sonnet 5.5, high; spec is handoff part B; start only after 0.3 is verified), then 0.6 gate (Opus 5.5, xhigh).
+
+How to resume in a new session:
+1. Run `git status`. Any uncommitted files are from the two agents above and may be incomplete if the session was cut off.
+2. For 0.3: check the files against handoff section "A8. Done when". Run `docker compose -f deploy/docker-compose.yml config` and `cargo metadata`. If incomplete, re-run the DevOps builder on what is missing. Then commit and mark 0.3 done.
+3. For the docs: check which of the listed files exist and are complete, re-run the Documentation agent for any that are missing, then commit.
+4. Start 0.4, then run the 0.6 gate, which must also open the web app in a real browser (not yet done).
+5. Get the owner's answers to the five Architect questions below before starting phase 1.
+
+Orchestrator rules: subagents use Sonnet 5.5 and Opus 5.5 only. Verify every agent report by re-running its checks before committing. Commit after each work package and update this file.
+
 ## Blockers
 
 None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirmed 2026-11-16. New shells may need the .cargo/bin folder in the user profile on PATH.
