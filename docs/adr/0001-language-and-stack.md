@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-11-16 (Architect, WP 0.2). Confirms section 2 of `docs/PLAN.md` and adds the details builders need.
+Accepted 2026-11-16 after the phase 0 gate. Proposed 2026-11-16 (Architect, WP 0.2). Confirms section 2 of `docs/PLAN.md` and adds the details builders need.
 
 ## Context
 

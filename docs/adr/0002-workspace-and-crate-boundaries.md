@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-11-16 (Architect, WP 0.2). Adds one crate (`aegis-net`) to the list in the plan and moves "ATLAS sync" out of `aegis-worker`; both are explained below.
+Accepted 2026-11-16 after the phase 0 gate. Proposed 2026-11-16 (Architect, WP 0.2). Adds one crate (`aegis-net`) to the list in the plan and moves "ATLAS sync" out of `aegis-worker`; both are explained below.
 
 ## Context
 

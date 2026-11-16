@@ -6,21 +6,21 @@ Every record has the same five parts: Status, Context, Decision, Consequences (g
 
 | No. | Decision | Status |
 |---|---|---|
-| [0001](0001-language-and-stack.md) | Language and stack | Proposed |
-| [0002](0002-workspace-and-crate-boundaries.md) | Code split into crates, and which crates may touch the outside world | Proposed |
-| [0003](0003-two-editions-one-codebase.md) | Hosted and self-hosted editions from one build | Proposed |
-| [0004](0004-tenancy-and-row-level-security.md) | Keeping customers' data apart (tenancy) | Proposed |
-| [0005](0005-authentication-and-authorisation.md) | Sign-in, sessions, API tokens and roles | Proposed |
-| [0006](0006-rules-only-mapping.md) | Mapping assets to ATLAS with rules only | Proposed |
-| [0007](0007-atlas-releases-and-id-changes.md) | Handling ATLAS releases and changed IDs | Proposed |
-| [0008](0008-rule-format-and-versioning.md) | Rule file format, validation, versions and sign-off | Proposed |
-| [0009](0009-asset-model-and-vocabulary.md) | Asset types and the attribute vocabulary | Proposed |
-| [0010](0010-api-contract.md) | API contract generated from the Rust code | Proposed |
-| [0011](0011-untrusted-input.md) | Untrusted input policy | Proposed |
-| [0012](0012-llm-provider-abstraction.md) | Connecting any LLM, and working without one | Proposed |
-| [0013](0013-errors-logging-audit.md) | Errors, logs and the audit log | Proposed |
-| [0014](0014-postgres-as-the-only-state-store.md) | PostgreSQL as the only database, queue and session store | Proposed |
-| [0015](0015-testing-and-quality-gates.md) | Testing strategy and phase gates | Proposed |
+| [0001](0001-language-and-stack.md) | Language and stack | Accepted |
+| [0002](0002-workspace-and-crate-boundaries.md) | Code split into crates, and which crates may touch the outside world | Accepted |
+| [0003](0003-two-editions-one-codebase.md) | Hosted and self-hosted editions from one build | Accepted |
+| [0004](0004-tenancy-and-row-level-security.md) | Keeping customers' data apart (tenancy) | Accepted |
+| [0005](0005-authentication-and-authorisation.md) | Sign-in, sessions, API tokens and roles | Accepted |
+| [0006](0006-rules-only-mapping.md) | Mapping assets to ATLAS with rules only | Accepted |
+| [0007](0007-atlas-releases-and-id-changes.md) | Handling ATLAS releases and changed IDs | Accepted |
+| [0008](0008-rule-format-and-versioning.md) | Rule file format, validation, versions and sign-off | Accepted |
+| [0009](0009-asset-model-and-vocabulary.md) | Asset types and the attribute vocabulary | Accepted |
+| [0010](0010-api-contract.md) | API contract generated from the Rust code | Accepted |
+| [0011](0011-untrusted-input.md) | Untrusted input policy | Accepted |
+| [0012](0012-llm-provider-abstraction.md) | Connecting any LLM, and working without one | Accepted |
+| [0013](0013-errors-logging-audit.md) | Errors, logs and the audit log | Accepted |
+| [0014](0014-postgres-as-the-only-state-store.md) | PostgreSQL as the only database, queue and session store | Accepted |
+| [0015](0015-testing-and-quality-gates.md) | Testing strategy and phase gates | Accepted |
 
 Status meanings: Proposed (builders follow it, the orchestrator may still reject it), Accepted, Superseded by NNNN.
 

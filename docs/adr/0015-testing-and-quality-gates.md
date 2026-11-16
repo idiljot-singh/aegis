@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-11-16 (Architect, WP 0.2). Each phase's Architect adds that phase's specific tests; the Security and QA agent runs the gate and saves its report in `docs/security/phase-N-gate.md`.
+Accepted 2026-11-16 after the phase 0 gate. Proposed 2026-11-16 (Architect, WP 0.2). Each phase's Architect adds that phase's specific tests; the Security and QA agent runs the gate and saves its report in `docs/security/phase-N-gate.md`.
 
 ## Context
 

@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-11-16 (Architect, WP 0.2). Confirms a decision already made in the plan and defines the guarantees the engine must keep. The rule file format is in ADR 0008; the asset model is in ADR 0009.
+Accepted 2026-11-16 after the phase 0 gate. Proposed 2026-11-16 (Architect, WP 0.2). Confirms a decision already made in the plan and defines the guarantees the engine must keep. The rule file format is in ADR 0008; the asset model is in ADR 0009.
 
 ## Context
 

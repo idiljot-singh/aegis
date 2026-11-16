@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-11-16 (Architect, WP 0.2). Detailed table list and policies are written in WP 1.1 and must follow this record.
+Accepted 2026-11-16 after the phase 0 gate. Proposed 2026-11-16 (Architect, WP 0.2). Detailed table list and policies are written in WP 1.1 and must follow this record.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # Phase 0: Foundations
 
-> **Status: in progress.** Written 16 November 2026 from `STATUS.md` and the work-package outputs. Updated at the end of the phase with what was actually built and the gate result.
+> **Status: complete.** Gate passed 16 November 2026, see [Gate result](#gate-result).
 
 ## Goal
 
@@ -12,10 +12,10 @@ A repository that builds, tests and loads real ATLAS data. Exit condition (as ad
 |---|---|---|---|
 | 0.1 | Prerequisites, git, `STATUS.md`, project memory note, ATLAS pinned | Orchestrator | Done |
 | 0.2 | Decision records, workspace and crate boundaries | Architect | Done |
-| 0.3 | Rust workspace, lint rules, development services, CI | DevOps builder | In progress (resumed after an interruption) |
-| 0.4 | `aegis-data`: ATLAS loader and tests | Backend builder | Not started |
+| 0.3 | Rust workspace, lint rules, development services, CI | DevOps builder | Done |
+| 0.4 | `aegis-data`: ATLAS loader and tests | Backend builder | Done |
 | 0.5 | `web/` scaffold | Frontend builder | Done |
-| 0.6 | Gate | Security and QA | Not started |
+| 0.6 | Gate | Security and QA | Done |
 
 ### WP 0.1: Prerequisites and project set-up (done)
 
@@ -36,23 +36,25 @@ A repository that builds, tests and loads real ATLAS data. Exit condition (as ad
 
 **How it was checked.** Reviewed by the orchestrator. All 15 records have status "Proposed": builders follow them, and the orchestrator may still reject one. None is marked "Accepted" yet.
 
-### WP 0.3: Workspace, lint rules, development services, CI (in progress)
+### WP 0.3: Workspace, lint rules, development services, CI (done)
 
-**What is being done** (to the specification in the [handoff, part A](../architecture/phase-0-handoff.md#part-a-devops-builder-wp-03)):
+**What was done** (to the specification in the [handoff, part A](../architecture/phase-0-handoff.md#part-a-devops-builder-wp-03)):
 - Rust workspace settings, an exact pinned Rust version, strict lint rules (no `unsafe` code, no unchecked crashes in library code).
 - A dependency policy that allows only permissive licences and bans specific libraries (for example OpenSSL, the archived YAML library, and any database or web client outside the one crate allowed to use it).
-- Development services on the local machine only: PostgreSQL 16 with two database roles (owner and application), Keycloak with a development realm and five test users, and S3-compatible object storage.
+- Development services on the local machine only: PostgreSQL 16 with two database roles (owner and application), Keycloak with a development realm and five test users, and S3-compatible object storage. MinIO is discontinued, so SeaweedFS is used instead.
 - GitHub Actions CI with jobs for Rust checks, supply chain, the web app, and a software bill of materials.
 
-**How it will be checked.** All services start healthy with Docker Compose and the Keycloak sign-in page loads. The Rust CI job can only pass once WP 0.4 adds the first crate.
+**How it was checked.** The Docker Compose file was validated and all services ran healthy.
 
-**Current state.** The first attempt was interrupted by a usage limit and the work package is being resumed. None of these files is in the main project folder yet; the builder works in a separate copy and the orchestrator merges.
+**Limits.** The CI workflow has never run, because the repository has no GitHub remote yet.
 
-### WP 0.4: ATLAS loader `aegis-data` (not started)
+### WP 0.4: ATLAS loader `aegis-data` (done)
 
-**What it will do** (to the [handoff, part B](../architecture/phase-0-handoff.md#part-b-backend-builder-wp-04-crate-aegis-data)): turn the pinned ATLAS file into a typed, validated, read-only model that every other part uses. Checks the fingerprint before reading, accepts only format 6.1.x, rejects unknown fields, keeps ATLAS text exactly as published (it contains real attack payloads and is treated as untrusted when shown), and resolves IDs that MITRE renamed or removed through a curated map, `data/atlas/id-changes.yaml`, seeded with eight entries.
+**What was done** (to the [handoff, part B](../architecture/phase-0-handoff.md#part-b-backend-builder-wp-04-crate-aegis-data)): the pinned ATLAS file is turned into a typed, validated, read-only model that every other part uses. It checks the fingerprint before reading, accepts only format 6.1.x, rejects unknown fields, keeps ATLAS text exactly as published (it contains real attack payloads and is treated as untrusted when shown), and resolves IDs that MITRE renamed or removed through a curated map, `data/atlas/id-changes.yaml`, seeded with eight entries. The YAML library is `serde-saphyr` 2.1.1.
 
-**How it will be checked.** 24 tests against the real file: counts (16 tactics, 221 techniques of which 92 are sub-techniques, 44 mitigations, 77 case studies, 44 entities, 37 software), relationship counts, tactic order, spot checks of named objects, removed IDs absent, hostile text kept verbatim, determinism, and negative tests (changed byte, wrong format, unknown field, broken link, nested-alias "billion laughs" input) that must return an error and never crash.
+**How it was checked.** 28 tests against the real file: counts (16 tactics, 221 techniques of which 92 are sub-techniques, 44 mitigations, 77 case studies, 44 entities, 37 software), relationship counts, tactic order, spot checks of named objects, removed IDs absent, hostile text kept verbatim, determinism, and negative tests (changed byte, wrong format, unknown field, broken link, nested-alias "billion laughs" input) that return an error and never crash.
+
+**Limits.** The eight ID-change entries still need the owner's sign-off in WP 1.2. `AML.T0024.002` has no known successor.
 
 ### WP 0.5: Web app scaffold (done)
 
@@ -60,27 +62,28 @@ A repository that builds, tests and loads real ATLAS data. Exit condition (as ad
 
 **How it was checked.** Lint, type check, unit tests and production build were re-run and pass. `npm audit` shows 0 vulnerabilities in production dependencies and 7 moderate ones in development-only lint tooling (`minimatch`, pulled in by `typescript-eslint`).
 
-**Limits.** Not yet opened in a real browser. The shadcn components were written by hand rather than generated. The accessibility lint plugin (`jsx-a11y`) is absent because it does not yet support ESLint 10.
+**Limits.** The shadcn components were written by hand rather than generated. The accessibility lint plugin (`jsx-a11y`) is absent because it does not yet support ESLint 10.
 
-### WP 0.6: Gate (not started)
+### WP 0.6: Gate (done)
 
-The Security and QA agent runs this after 0.3 and 0.4 merge. Per [ADR 0015](../adr/0015-testing-and-quality-gates.md) it checks: CI runs on a clean runner; loader tests pass against the real pinned file; the checksum test fails on a modified file; dependency audit is clean; `unsafe` is forbidden in every crate; purity checks are in place; no high or critical finding is open. Report location: `docs/security/phase-0-gate.md`.
+Run by the orchestrator on 16 November 2026, following [ADR 0015](../adr/0015-testing-and-quality-gates.md). Full report: [security/phase-0-gate.md](../security/phase-0-gate.md).
 
 ## Gate result
 
-> **Not yet run.** To be filled in after WP 0.6.
->
-> | Check | Result | Evidence |
-> |---|---|---|
-> | CI green on a clean runner | | |
-> | Loader tests against the pinned file | | |
-> | Checksum test fails on a modified file | | |
-> | Dependency audit clean (`cargo-deny`, `cargo-audit`, `npm audit`) | | |
-> | `unsafe` forbidden in every crate | | |
-> | Purity checks in place | | |
-> | Open high or critical findings | | |
-> | Overall | | |
+**Pass, with one check not run** (16 November 2026). No critical, high or medium findings; two low and three informational ones are listed in the report. The 15 decision records are now Accepted.
 
+| Check | Result | Evidence |
+|---|---|---|
+| CI green on a clean runner | Not run | No GitHub remote exists yet. Every CI command was run by hand and passes |
+| Loader tests against the pinned file | Pass | 28 of 28 |
+| Checksum test fails on a modified file | Pass | Test `checksum_mismatch` |
+| Dependency audit clean (`cargo-deny`, `cargo-audit`, `npm audit`) | Pass | All clean for shipped code; 7 moderate findings in development-only lint tooling, accepted |
+| `unsafe` forbidden in every crate | Pass | Workspace lint and crate attribute |
+| Purity checks in place | Pass | Crate `clippy.toml` bans, clean dependency tree |
+| Web app in a real browser | Pass | Desktop and phone width |
+| Diagrams render | Pass | 18 of 18 |
+| Open high or critical findings | None | |
+| Overall | Pass | |
 ## Deviations from the plan, and why
 
 All are recorded in the decision records; this document follows the records.

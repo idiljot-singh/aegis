@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-11-16 (Architect, WP 0.2). The plan lists PostgreSQL and object storage and no other stateful service, but does not say where jobs, sessions and schedules live. This record makes that explicit. The job table design is completed in WP 4.1.
+Accepted 2026-11-16 after the phase 0 gate. Proposed 2026-11-16 (Architect, WP 0.2). The plan lists PostgreSQL and object storage and no other stateful service, but does not say where jobs, sessions and schedules live. This record makes that explicit. The job table design is completed in WP 4.1.
 
 ## Context
 

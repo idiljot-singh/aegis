@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-11-16 (Architect, WP 0.2). Applies to every phase. Each phase's Architect adds the concrete limits for its new inputs; the Security and QA gate tests them.
+Accepted 2026-11-16 after the phase 0 gate. Proposed 2026-11-16 (Architect, WP 0.2). Applies to every phase. Each phase's Architect adds the concrete limits for its new inputs; the Security and QA gate tests them.
 
 ## Context
 

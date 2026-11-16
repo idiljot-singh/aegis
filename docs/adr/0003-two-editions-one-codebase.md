@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-11-16 (Architect, WP 0.2). The plan requires two editions from one codebase but does not say how they differ in code. This record fills that gap.
+Accepted 2026-11-16 after the phase 0 gate. Proposed 2026-11-16 (Architect, WP 0.2). The plan requires two editions from one codebase but does not say how they differ in code. This record fills that gap.
 
 ## Context
 

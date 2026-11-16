@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-11-16 (Architect, WP 0.2). Built in WP 6.4; the WP 6.1 Architect refines prompts, retrieval and guardrails within these limits.
+Accepted 2026-11-16 after the phase 0 gate. Proposed 2026-11-16 (Architect, WP 0.2). Built in WP 6.4; the WP 6.1 Architect refines prompts, retrieval and guardrails within these limits.
 
 ## Context
 

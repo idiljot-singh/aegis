@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-11-16 (Architect, WP 0.2). Loader built in WP 0.4; adoption tooling (`aegis-cli atlas diff`) in phase 1; first real upgrade follows the procedure below.
+Accepted 2026-11-16 after the phase 0 gate. Proposed 2026-11-16 (Architect, WP 0.2). Loader built in WP 0.4; adoption tooling (`aegis-cli atlas diff`) in phase 1; first real upgrade follows the procedure below.
 
 ## Context
 

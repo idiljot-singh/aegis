@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-11-16 (Architect, WP 0.2). Starts from the rule example in section 4 of the plan and completes it. The Curator writes rules in this format from WP 1.2; `aegis-engine` implements it in WP 1.3. Schema changes need a new ADR.
+Accepted 2026-11-16 after the phase 0 gate. Proposed 2026-11-16 (Architect, WP 0.2). Starts from the rule example in section 4 of the plan and completes it. The Curator writes rules in this format from WP 1.2; `aegis-engine` implements it in WP 1.3. Schema changes need a new ADR.
 
 ## Context
 

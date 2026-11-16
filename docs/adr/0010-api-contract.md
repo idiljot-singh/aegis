@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-11-16 (Architect, WP 0.2). The endpoint list is designed in WP 1.1; this record fixes how the contract is produced and the conventions every endpoint follows.
+Accepted 2026-11-16 after the phase 0 gate. Proposed 2026-11-16 (Architect, WP 0.2). The endpoint list is designed in WP 1.1; this record fixes how the contract is produced and the conventions every endpoint follows.
 
 ## Context
 

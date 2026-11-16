@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-11-16 (Architect, WP 0.2). Built in WP 1.5. The permission table may gain rows in later phases; changing an existing row needs an ADR update.
+Accepted 2026-11-16 after the phase 0 gate. Proposed 2026-11-16 (Architect, WP 0.2). Built in WP 1.5. The permission table may gain rows in later phases; changing an existing row needs an ADR update.
 
 ## Context
 

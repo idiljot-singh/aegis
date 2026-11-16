@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-11-16 (Architect, WP 0.2). Applies to every crate from phase 0. The audit action catalogue grows with each phase.
+Accepted 2026-11-16 after the phase 0 gate. Proposed 2026-11-16 (Architect, WP 0.2). Applies to every crate from phase 0. The audit action catalogue grows with each phase.
 
 ## Context
 
