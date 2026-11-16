@@ -13,11 +13,11 @@ Status values: `todo`, `doing`, `done`, `blocked`. Update after every work packa
 
 | WP | Work | Agent | Status | Notes |
 |---|---|---|---|---|
-| 0.1 | Prerequisites, git init, STATUS.md, memory note | Orchestrator | doing | git, Node 24, npm 11, Docker 29 present. Rust and MSVC missing |
-| 0.2 | ADRs, workspace and crate boundaries | Architect | todo | |
+| 0.1 | Prerequisites, git init, STATUS.md, memory note | Orchestrator | done | git, Node 24, npm 11, Docker 29 present. Rust and MSVC missing (see Blockers). ATLAS 2026.10 pinned in data/atlas |
+| 0.2 | ADRs, workspace and crate boundaries | Architect | doing | started 2026-11-16 |
 | 0.3 | Cargo workspace, lint config, docker-compose, CI | DevOps builder | todo | |
 | 0.4 | `aegis-data` ATLAS loader and tests | Backend builder | todo | |
-| 0.5 | `web/` scaffold | Frontend builder | todo | |
+| 0.5 | `web/` scaffold | Frontend builder | done | lint, typecheck, test, build re-run and passing. 0 production vulnerabilities; 7 moderate in dev-only lint tooling (minimatch via typescript-eslint). Not yet checked in a real browser. shadcn components hand-written, jsx-a11y lint plugin absent (no ESLint 10 support) |
 | 0.6 | Gate | Security and QA | todo | |
 
 ## Phase 1: Engine, tenancy and core API

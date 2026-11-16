@@ -1,0 +1,24 @@
+/// <reference types="vitest/config" />
+import path from "node:path";
+import { defineConfig, type Plugin } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+
+// The dev server injects an inline HMR preamble, which the strict CSP forbids.
+// So the CSP meta tag is removed in dev and kept in production builds.
+const devNoCsp = (): Plugin => ({
+  name: "dev-no-csp",
+  apply: "serve",
+  transformIndexHtml: (html) =>
+    html.replace(/<meta\s+http-equiv="Content-Security-Policy"[^>]*>/s, ""),
+});
+
+export default defineConfig({
+  plugins: [react(), tailwindcss(), devNoCsp()],
+  resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
+  test: {
+    environment: "jsdom",
+    globals: true,
+    setupFiles: ["src/test/setup.ts"],
+  },
+});
