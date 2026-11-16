@@ -6,17 +6,17 @@ Status values: `todo`, `doing`, `done`, `blocked`. Update after every work packa
 
 ## Resume here
 
-Last updated 2026-11-16, during phase 0.
+Last updated 2026-11-16. Phase 0 build work is complete and committed: 0.1 to 0.5 plus the documentation pass.
 
-- Done and committed: 0.1, 0.2, 0.3, 0.5, and the phase 0 documentation pass.
-- Running when this was written, NOT yet reviewed or committed: 0.4 backend builder (Sonnet 5.5, high) writing `crates/aegis-data` and the root `Cargo.lock`. Spec: `docs/architecture/phase-0-handoff.md` part B.
-- Not started: 0.6 gate (Opus 5.5, xhigh).
+Next step: run the 0.6 gate with a Security and QA agent (Opus 5.5, xhigh). It must:
+1. Re-run `cargo build`, `cargo test`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo fmt --all -- --check` (cargo is in the `.cargo/bin` folder of the user profile).
+2. Install and run `cargo deny check` and `cargo audit` (neither has run on the real workspace yet).
+3. Review `crates/aegis-data` for the purity, panic and untrusted-input rules in ADRs 0002, 0007, 0011.
+4. Open the web app in a real browser (desktop and phone width) and render the Mermaid diagrams in `docs/`.
+5. Write the gate report to `docs/security/` and fill the "Gate result" section of `docs/phases/phase-0.md`.
+After the gate passes: mark the ADRs Accepted, then get the owner's answers to the five Architect questions below before starting phase 1 (WP 1.1, Architect).
 
-How to resume in a new session:
-1. Run `git status`. Uncommitted files under `crates/aegis-data` or `Cargo.lock` are from 0.4 and may be incomplete.
-2. From the repo root run `cargo build --workspace`, `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo fmt --all -- --check`. If anything fails or handoff section "B8. Done when" is not met, re-run the backend builder on what is missing. Then commit and mark 0.4 done.
-3. Run the 0.6 gate. It must also open the web app in a real browser, render the Mermaid diagrams in docs/, and run `cargo deny` and `cargo audit`.
-4. Get the owner's answers to the five Architect questions below before starting phase 1.
+The CI workflow has never run: there is no GitHub remote yet. Ask the owner whether to create one.
 
 Orchestrator rules: subagents use Sonnet 5.5 and Opus 5.5 only. Verify every agent report by re-running its checks before committing. Commit after each work package and update this file.
 
@@ -31,7 +31,7 @@ None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirme
 | 0.1 | Prerequisites, git init, STATUS.md, memory note | Orchestrator | done | git, Node 24, npm 11, Docker 29 present. Rust and MSVC were missing at first, installed later the same day. ATLAS 2026.10 pinned in data/atlas |
 | 0.2 | ADRs, workspace and crate boundaries | Architect | done | 15 ADRs in docs/adr, 3 docs in docs/architecture. Adds 12th crate aegis-net (shared SSRF check). 5 owner questions open, see below |
 | 0.3 | Cargo workspace, lint config, docker-compose, CI | DevOps builder | done | Compose validated and services ran healthy. MinIO is discontinued, replaced by SeaweedFS (S3-compatible). CI workflow is valid YAML but has never run (no GitHub remote yet). Workspace cannot build until crates/aegis-data exists; Cargo.lock to generate then |
-| 0.4 | `aegis-data` ATLAS loader and tests | Backend builder | doing | follows handoff part B |
+| 0.4 | `aegis-data` ATLAS loader and tests | Backend builder | done | 28 tests pass against the pinned file, clippy and fmt clean (re-run by orchestrator). All handoff counts match. YAML library serde-saphyr 2.1.1. `data/atlas/id-changes.yaml` seeded with 8 entries, needs sign-off in WP 1.2 (AML.T0024.002 has no successor). cargo-deny not yet run |
 | 0.5 | `web/` scaffold | Frontend builder | done | lint, typecheck, test, build re-run and passing. 0 production vulnerabilities; 7 moderate in dev-only lint tooling (minimatch via typescript-eslint). Not yet checked in a real browser. shadcn components hand-written, jsx-a11y lint plugin absent (no ESLint 10 support) |
 | 0.6 | Gate | Security and QA | todo | |
 

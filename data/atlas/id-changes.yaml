@@ -1,0 +1,48 @@
+# Curated map of ATLAS IDs that changed between releases (ADR 0007).
+# `release` is the first release in which `from` is absent. `to` with one ID means replaced,
+# several IDs mean split, an empty list means removed with no successor.
+# Seed entries checked on 2026-11-16 against the upstream CHANGELOG.md and by comparing
+# dist/v6/ATLAS-2026.06.yaml, ATLAS-2026.07.yaml and ATLAS-2026.10.yaml.
+# The Curator reviews this file with the first rule set (WP 1.2); the product owner signs it off.
+format: 1
+changes:
+  - from: AML.T0019
+    to: [AML.T0115.000]
+    release: "2026.07"
+    source: 'atlas-data CHANGELOG.md, 2026.07: Previously "Publish Poisoned Datasets" (AML.T0019)'
+    note: ""
+  - from: AML.T0058
+    to: [AML.T0115.001]
+    release: "2026.07"
+    source: 'atlas-data CHANGELOG.md, 2026.07: Previously "Publish Poisoned Models" (AML.T0058)'
+    note: ""
+  - from: AML.T0104
+    to: [AML.T0115.002]
+    release: "2026.07"
+    source: 'atlas-data CHANGELOG.md, 2026.07: Previously "Publish Poisoned AI Agent Tool" (AML.T0104)'
+    note: ""
+  - from: AML.T0056
+    to: [AML.T0085.003]
+    release: "2026.10"
+    source: 'atlas-data CHANGELOG.md, 2026.10: moved from "Extract LLM System Prompt" (AML.T0056)'
+    note: ""
+  - from: AML.T0057
+    to: [AML.T0085.002]
+    release: "2026.10"
+    source: 'atlas-data CHANGELOG.md, 2026.10: moved from "LLM Data Leakage" (AML.T0057)'
+    note: ""
+  - from: AML.T0024.000
+    to: [AML.T0137.000]
+    release: "2026.10"
+    source: 'atlas-data CHANGELOG.md, 2026.10: moved from "Exfiltration via AI Inference API: Infer Training Data Membership" (AML.T0024.000)'
+    note: ""
+  - from: AML.T0024.001
+    to: [AML.T0137.002]
+    release: "2026.10"
+    source: 'atlas-data CHANGELOG.md, 2026.10: moved from "Exfiltration via AI Inference API: Invert AI Model" (AML.T0024.001)'
+    note: ""
+  - from: AML.T0024.002
+    to: []
+    release: "2026.10"
+    source: 'atlas-data CHANGELOG.md, 2026.10 does not mention AML.T0024.002 (formerly "Extract AI Model"); its removal was found by comparing ATLAS-2026.09.yaml with ATLAS-2026.10.yaml'
+    note: "No successor stated upstream. Curator to decide; candidates AML.T0005, AML.T0144."

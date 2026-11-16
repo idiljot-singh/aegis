@@ -12,3 +12,5 @@ Top-level keys: `format-version`, `collection`, `matrix`, `tactics`, `techniques
 `dist/ATLAS-latest.yaml` upstream is a pointer file, not data. Always pin a dated release.
 
 MITRE ATLAS content is used under MITRE's terms of use. AEGIS is not endorsed by MITRE.
+
+`id-changes.yaml` is AEGIS's own curated map of ATLAS IDs that were removed, merged or split, because ATLAS publishes no machine-readable record of them (ADR 0007). It needs Curator and owner sign-off in WP 1.2.

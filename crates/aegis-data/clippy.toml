@@ -1,0 +1,26 @@
+# Pure crate (ADR 0002). Clippy does not merge clippy.toml files, so the root settings are repeated.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-print-in-tests = true
+
+disallowed-methods = [
+  { path = "std::time::SystemTime::now", reason = "pure crate: callers pass time in" },
+  { path = "std::time::Instant::now", reason = "pure crate" },
+  { path = "std::env::var", reason = "pure crate" },
+  { path = "std::env::var_os", reason = "pure crate" },
+  { path = "std::env::vars", reason = "pure crate" },
+  { path = "std::fs::read", reason = "pure crate: data is compiled in" },
+  { path = "std::fs::read_to_string", reason = "pure crate" },
+  { path = "std::fs::write", reason = "pure crate" },
+  { path = "std::fs::read_dir", reason = "pure crate" },
+  { path = "std::fs::File::open", reason = "pure crate" },
+  { path = "std::fs::File::create", reason = "pure crate" },
+  { path = "std::process::Command::new", reason = "pure crate" },
+  { path = "std::net::TcpStream::connect", reason = "pure crate" },
+  { path = "std::net::UdpSocket::bind", reason = "pure crate" },
+]
+disallowed-types = [
+  { path = "std::collections::HashMap", reason = "use BTreeMap: deterministic order" },
+  { path = "std::collections::HashSet", reason = "use BTreeSet: deterministic order" },
+]
