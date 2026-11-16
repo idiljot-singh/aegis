@@ -1,0 +1,37 @@
+{
+  "realm": "aegis-dev",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "clients": [
+    {
+      "clientId": "aegis-api",
+      "name": "AEGIS API (dev-only)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "dev-only-client-secret",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:8080/api/v1/auth/callback",
+        "http://localhost:5173/api/v1/auth/callback"
+      ],
+      "webOrigins": [],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:8080/*##http://localhost:5173/*"
+      }
+    }
+  ],
+  "users": [
+    { "username": "admin@aegis.test", "email": "admin@aegis.test", "firstName": "Admin", "lastName": "Dev", "enabled": true, "emailVerified": true, "credentials": [{ "type": "password", "value": "dev-only-password", "temporary": false }] },
+    { "username": "analyst@aegis.test", "email": "analyst@aegis.test", "firstName": "Analyst", "lastName": "Dev", "enabled": true, "emailVerified": true, "credentials": [{ "type": "password", "value": "dev-only-password", "temporary": false }] },
+    { "username": "developer@aegis.test", "email": "developer@aegis.test", "firstName": "Developer", "lastName": "Dev", "enabled": true, "emailVerified": true, "credentials": [{ "type": "password", "value": "dev-only-password", "temporary": false }] },
+    { "username": "auditor@aegis.test", "email": "auditor@aegis.test", "firstName": "Auditor", "lastName": "Dev", "enabled": true, "emailVerified": true, "credentials": [{ "type": "password", "value": "dev-only-password", "temporary": false }] },
+    { "username": "outsider@aegis.test", "email": "outsider@aegis.test", "firstName": "Outsider", "lastName": "Dev", "enabled": true, "emailVerified": true, "credentials": [{ "type": "password", "value": "dev-only-password", "temporary": false }] }
+  ]
+}

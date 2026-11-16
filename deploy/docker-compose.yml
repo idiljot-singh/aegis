@@ -1,0 +1,78 @@
+# Development services only. All ports bind to 127.0.0.1. Credentials come from deploy/.env (dev-only values).
+name: aegis-dev
+
+services:
+  postgres:
+    image: postgres:16.16
+    ports: ["127.0.0.1:5432:5432"]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy deploy/.env.example to deploy/.env}
+      AEGIS_OWNER_PASSWORD: ${AEGIS_OWNER_PASSWORD:?}
+      AEGIS_APP_PASSWORD: ${AEGIS_APP_PASSWORD:?}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: start-dev --import-realm
+    ports: ["127.0.0.1:8081:8080"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME:?}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:?}
+      KC_HEALTH_ENABLED: "true" # management interface on 9000 inside the container, not published
+    volumes:
+      - ./keycloak/aegis-dev-realm.json:/opt/keycloak/data/import/aegis-dev-realm.json:ro
+    healthcheck:
+      # The image has no curl; probe /health/ready over bash /dev/tcp.
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /health/ready HTTP/1.0\r\n\r\n' >&3 &&
+          grep -q '"status": "UP"' <&3
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  # MinIO was archived upstream and its images are no longer published; SeaweedFS (Apache-2.0) replaces it.
+  objectstore:
+    image: chrislusf/seaweedfs:4.54
+    command: server -dir=/data -s3 -s3.port=9000 -ip.bind=0.0.0.0
+    ports: ["127.0.0.1:9000:9000"]
+    environment:
+      AWS_ACCESS_KEY_ID: ${OBJECTSTORE_ROOT_USER:?}
+      AWS_SECRET_ACCESS_KEY: ${OBJECTSTORE_ROOT_PASSWORD:?}
+    volumes:
+      - objectdata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9000/healthz"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  objectstore-init:
+    image: amazon/aws-cli:2.40.3
+    depends_on:
+      objectstore:
+        condition: service_healthy
+    restart: "no"
+    environment:
+      AWS_ACCESS_KEY_ID: ${OBJECTSTORE_ROOT_USER:?}
+      AWS_SECRET_ACCESS_KEY: ${OBJECTSTORE_ROOT_PASSWORD:?}
+      AWS_DEFAULT_REGION: us-east-1
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        aws --endpoint-url http://objectstore:9000 s3api head-bucket --bucket aegis-evidence 2>/dev/null ||
+        aws --endpoint-url http://objectstore:9000 s3api create-bucket --bucket aegis-evidence
+
+volumes:
+  pgdata:
+  objectdata:

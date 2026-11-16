@@ -1,0 +1,108 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  SQLX_OFFLINE: "true"
+
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # rust-toolchain.toml pins the version; rustup installs it on first cargo call.
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked -- --include-ignored
+      - name: Purity check
+        shell: bash
+        run: |
+          set -euo pipefail
+          for c in aegis-data aegis-engine aegis-scan; do
+            [ -d "crates/$c" ] || continue
+            [ -f "crates/$c/clippy.toml" ] || { echo "::error::$c is a pure crate and needs its own clippy.toml"; exit 1; }
+            bad=$(cargo tree -p "$c" -e normal --prefix none --format '{p}' | awk '{print $1}' \
+                  | grep -xE 'tokio|sqlx|reqwest|hyper|axum|mio|socket2' | sort -u || true)
+            if [ -n "$bad" ]; then echo "::error::pure crate $c depends on I/O crates: $bad"; exit 1; fi
+          done
+      - name: Crate header check
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in crates/*/src/lib.rs crates/*/src/main.rs; do
+            [ -f "$f" ] || continue
+            grep -q '^#!\[forbid(unsafe_code)\]' "$f" || { echo "::error::$f must start with #![forbid(unsafe_code)]"; exit 1; }
+          done
+          for m in crates/*/Cargo.toml; do
+            [ -f "$m" ] || continue
+            awk '/^\[lints\]/{l=1;next} /^\[/{l=0} l && /workspace *= *true/{ok=1} END{exit !ok}' "$m" \
+              || { echo "::error::$m needs [lints] workspace = true"; exit 1; }
+          done
+
+  supply-chain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: taiki-e/install-action@ab49d3c64680143e184118bed66a46419fc15519 # v2.90.5
+        with:
+          tool: cargo-deny@0.20.2,cargo-audit@0.23.0
+      - run: cargo deny check advisories bans licenses sources
+      - run: cargo audit
+
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --audit-level=high
+
+  sbom:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: taiki-e/install-action@ab49d3c64680143e184118bed66a46419fc15519 # v2.90.5
+        with:
+          tool: cargo-cyclonedx@0.5.10
+      - run: cargo cyclonedx --format json
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: npm ci && npm sbom --sbom-format cyclonedx > ../sbom-web.cdx.json
+        working-directory: web
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: |
+            **/*.cdx.json
+            sbom-web.cdx.json

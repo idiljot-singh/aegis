@@ -34,8 +34,8 @@ None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirme
 |---|---|---|---|---|
 | 0.1 | Prerequisites, git init, STATUS.md, memory note | Orchestrator | done | git, Node 24, npm 11, Docker 29 present. Rust and MSVC were missing at first, installed later the same day. ATLAS 2026.10 pinned in data/atlas |
 | 0.2 | ADRs, workspace and crate boundaries | Architect | done | 15 ADRs in docs/adr, 3 docs in docs/architecture. Adds 12th crate aegis-net (shared SSRF check). 5 owner questions open, see below |
-| 0.3 | Cargo workspace, lint config, docker-compose, CI | DevOps builder | doing | follows docs/architecture/phase-0-handoff.md part A |
-| 0.4 | `aegis-data` ATLAS loader and tests | Backend builder | todo | |
+| 0.3 | Cargo workspace, lint config, docker-compose, CI | DevOps builder | done | Compose validated and services ran healthy. MinIO is discontinued, replaced by SeaweedFS (S3-compatible). CI workflow is valid YAML but has never run (no GitHub remote yet). Workspace cannot build until crates/aegis-data exists; Cargo.lock to generate then |
+| 0.4 | `aegis-data` ATLAS loader and tests | Backend builder | doing | follows handoff part B |
 | 0.5 | `web/` scaffold | Frontend builder | done | lint, typecheck, test, build re-run and passing. 0 production vulnerabilities; 7 moderate in dev-only lint tooling (minimatch via typescript-eslint). Not yet checked in a real browser. shadcn components hand-written, jsx-a11y lint plugin absent (no ESLint 10 support) |
 | 0.6 | Gate | Security and QA | todo | |
 

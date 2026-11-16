@@ -1,0 +1,34 @@
+[graph]
+all-features = true
+
+[advisories]
+yanked = "deny"
+ignore = [] # any entry needs a reason comment and an ADR or STATUS note
+
+[licenses]
+allow = [
+  "MIT", "Apache-2.0", "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib",
+  "Unicode-3.0", "CDLA-Permissive-2.0",
+]
+confidence-threshold = 0.9
+
+[licenses.private]
+ignore = true # our own crates are publish = false and have no licence field yet
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true # our own path dependencies are unpublished
+deny = [
+  { crate = "openssl", reason = "use rustls (ADR 0001)" },
+  { crate = "openssl-sys", reason = "use rustls (ADR 0001)" },
+  { crate = "serde_yaml", reason = "archived (ADR 0011)" },
+  { crate = "serde_yml", reason = "soundness concerns (ADR 0011)" },
+  { crate = "sqlx", wrappers = ["aegis-db"], reason = "only aegis-db talks to PostgreSQL (ADR 0002)" },
+  { crate = "reqwest", wrappers = ["aegis-net"], reason = "only aegis-net makes outbound HTTP calls (ADR 0002)" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
