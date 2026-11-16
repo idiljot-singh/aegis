@@ -6,16 +6,15 @@ Status values: `todo`, `doing`, `done`, `blocked`. Update after every work packa
 
 ## Blockers
 
-- Rust toolchain and Visual Studio C++ Build Tools are not installed (checked 2026-11-16). Blocks 0.3 verification, 0.4, and everything in phase 1 onward.
-- Docker Desktop is installed but was not running. Needed for Postgres, Keycloak and MinIO in dev.
+None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirmed 2026-11-16. New shells may need the .cargo/bin folder in the user profile on PATH.
 
 ## Phase 0: Foundations
 
 | WP | Work | Agent | Status | Notes |
 |---|---|---|---|---|
 | 0.1 | Prerequisites, git init, STATUS.md, memory note | Orchestrator | done | git, Node 24, npm 11, Docker 29 present. Rust and MSVC missing (see Blockers). ATLAS 2026.10 pinned in data/atlas |
-| 0.2 | ADRs, workspace and crate boundaries | Architect | doing | started 2026-11-16 |
-| 0.3 | Cargo workspace, lint config, docker-compose, CI | DevOps builder | todo | |
+| 0.2 | ADRs, workspace and crate boundaries | Architect | done | 15 ADRs in docs/adr, 3 docs in docs/architecture. Adds 12th crate aegis-net (shared SSRF check). 5 owner questions open, see below |
+| 0.3 | Cargo workspace, lint config, docker-compose, CI | DevOps builder | doing | follows docs/architecture/phase-0-handoff.md part A |
 | 0.4 | `aegis-data` ATLAS loader and tests | Backend builder | todo | |
 | 0.5 | `web/` scaffold | Frontend builder | done | lint, typecheck, test, build re-run and passing. 0 production vulnerabilities; 7 moderate in dev-only lint tooling (minimatch via typescript-eslint). Not yet checked in a real browser. shadcn components hand-written, jsx-a11y lint plugin absent (no ESLint 10 support) |
 | 0.6 | Gate | Security and QA | todo | |
@@ -119,3 +118,16 @@ Status values: `todo`, `doing`, `done`, `blocked`. Update after every work packa
 - Target customer (leading candidate: small and mid-sized organisations). Revisit before phase 8.
 - Licence: open source or proprietary. Before first public release.
 - Hosting provider and production identity provider. WP 8.1.
+
+## Owner questions from the Architect (answer before phase 1)
+
+1. Show "undetermined" findings (missing facts, "answer X so we can decide") in threat profiles, or hide them? Architect recommends showing them.
+2. Every rule-set edit, even wording, needs a new version and fresh sign-off recorded in `rules/signoff.yaml`. Acceptable?
+3. Hosted edition, phase 1: one identity provider per deployment with customer single sign-on connected through it, or customers connect their own directly from day one?
+4. Asset types proposed: agent, application, model, dataset, tool, MCP server, knowledge base. Anything missing (for example training pipelines)?
+5. Only permissively licensed dependencies (MIT, Apache, BSD) until the licence decision. Acceptable?
+
+## Carry-over notes
+
+- Web app: add Vite dev proxy `/api` -> `http://localhost:8080` and the generated API client in phase 1 (handoff note for the frontend builder). No browser sign-in library, no `dangerouslySetInnerHTML`.
+- Plan deviations recorded in ADRs: ATLAS updates are reviewed releases, not a worker sync (ADR 0007); shared product content tables are global, not per tenant (ADR 0004); phase 0 exit checks counts measured from the pinned file, since the manifest has none.

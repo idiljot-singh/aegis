@@ -1,0 +1,48 @@
+# Architecture decision records
+
+An architecture decision record (ADR) is a short note that explains one important design choice: what was decided, why, what it costs, and what else was considered. Builders follow these records. If a record turns out wrong, a new record replaces it; old records are never edited silently.
+
+Every record has the same five parts: Status, Context, Decision, Consequences (good and bad), Alternatives considered. Each Decision starts with a plain-language summary, then the technical detail.
+
+| No. | Decision | Status |
+|---|---|---|
+| [0001](0001-language-and-stack.md) | Language and stack | Proposed |
+| [0002](0002-workspace-and-crate-boundaries.md) | Code split into crates, and which crates may touch the outside world | Proposed |
+| [0003](0003-two-editions-one-codebase.md) | Hosted and self-hosted editions from one build | Proposed |
+| [0004](0004-tenancy-and-row-level-security.md) | Keeping customers' data apart (tenancy) | Proposed |
+| [0005](0005-authentication-and-authorisation.md) | Sign-in, sessions, API tokens and roles | Proposed |
+| [0006](0006-rules-only-mapping.md) | Mapping assets to ATLAS with rules only | Proposed |
+| [0007](0007-atlas-releases-and-id-changes.md) | Handling ATLAS releases and changed IDs | Proposed |
+| [0008](0008-rule-format-and-versioning.md) | Rule file format, validation, versions and sign-off | Proposed |
+| [0009](0009-asset-model-and-vocabulary.md) | Asset types and the attribute vocabulary | Proposed |
+| [0010](0010-api-contract.md) | API contract generated from the Rust code | Proposed |
+| [0011](0011-untrusted-input.md) | Untrusted input policy | Proposed |
+| [0012](0012-llm-provider-abstraction.md) | Connecting any LLM, and working without one | Proposed |
+| [0013](0013-errors-logging-audit.md) | Errors, logs and the audit log | Proposed |
+| [0014](0014-postgres-as-the-only-state-store.md) | PostgreSQL as the only database, queue and session store | Proposed |
+| [0015](0015-testing-and-quality-gates.md) | Testing strategy and phase gates | Proposed |
+
+Status meanings: Proposed (builders follow it, the orchestrator may still reject it), Accepted, Superseded by NNNN.
+
+## Glossary
+
+- **ATLAS**: MITRE's public knowledge base of attacks on AI systems. It lists *tactics* (the attacker's goal, such as Initial Access), *techniques* (how they do it, such as LLM Prompt Injection, ID `AML.T0051`), *sub-techniques* (a narrower variant, ID like `AML.T0051.001`), *mitigations* (defences, ID like `AML.M0000`) and *case studies* (real incidents and exercises, ID like `AML.CS0000`).
+- **Asset**: something a customer registers in AEGIS: an AI agent, model, dataset, tool, MCP server, knowledge base or application.
+- **Attribute**: a fact about an asset from a fixed list, such as "reads untrusted input: yes". Rules test attributes.
+- **Rule**: a small, readable statement such as "if an agent reads untrusted input and can run shell commands, then technique X applies". The *rule set* is the whole collection, versioned and signed off by the product owner.
+- **Finding**: one result of an assessment: "technique X applies to asset Y because rule R matched these attribute values".
+- **Tenant**: one customer organisation. In the hosted edition many tenants share one installation; in the self-hosted edition there is exactly one.
+- **Crate**: a Rust package. The project is a *workspace*: one repository holding several crates that are built together.
+- **I/O**: input and output with the outside world: network, database, files, clock, environment variables. A *pure* crate does none of these, so the same input always gives the same output.
+- **RLS (row-level security)**: a PostgreSQL feature where the database itself hides rows that belong to other tenants.
+- **OIDC (OpenID Connect)** and **IdP (identity provider)**: the standard way to let an outside login service (Keycloak, Microsoft Entra ID, Google, Okta) prove who a user is. AEGIS never stores passwords.
+- **API token**: a long random secret that lets a script or AI client call AEGIS without a browser. *Scopes* limit what a token may do.
+- **MCP (Model Context Protocol)**: the protocol AI assistants such as Claude Code use to call outside tools. AEGIS offers an MCP server.
+- **LLM**: large language model. AEGIS can use one for its assistant, but never for mapping.
+- **OpenAPI**: a machine-readable description of every API endpoint, used to generate the front end's client code.
+- **SSRF (server-side request forgery)**: an attack where a user tricks the server into calling an internal address. Blocked by checking every outbound address.
+- **CSRF (cross-site request forgery)**: an attack where another website makes the user's browser send a request to AEGIS. Blocked with a per-session token.
+- **CI (continuous integration)**: the automatic checks GitHub runs on every change. A change cannot merge unless they pass.
+- **Golden test**: a test that compares output against a saved, reviewed "expected" file.
+- **Fuzzing**: feeding a parser huge numbers of random inputs to find crashes.
+- **SBOM**: software bill of materials, a list of every third-party component shipped.
