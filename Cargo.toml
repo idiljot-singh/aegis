@@ -26,7 +26,6 @@ base64 = "0.23"
 testcontainers-modules = { version = "0.15", features = ["postgres"] }
 # Phase 1 (WP 1.5, aegis-api and aegis-net).
 axum = "0.8"
-tower = "0.5"
 tower-http = { version = "0.7", features = ["fs"] }
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 utoipa = { version = "6", features = ["chrono", "uuid"] }

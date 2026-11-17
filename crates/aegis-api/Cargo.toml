@@ -10,7 +10,6 @@ aegis-data.workspace = true
 aegis-db.workspace = true
 aegis-net.workspace = true
 axum.workspace = true
-tower.workspace = true
 tower-http.workspace = true
 tokio = { workspace = true, features = ["net", "time", "signal"] }
 serde.workspace = true
