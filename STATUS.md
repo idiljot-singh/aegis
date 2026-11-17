@@ -8,7 +8,9 @@ Status values: `todo`, `doing`, `done`, `blocked`. Update after every work packa
 
 Last updated 2026-11-17. WP 1.1 (Architect) is done and checked: `docs/architecture/phase-1-handoff.md` plus ADRs 0017 to 0021 (Proposed). The handoff SQL was applied to a throwaway PostgreSQL 16 container: all DDL runs, and with the B2 grants, tenant isolation, composite-key link checks and the append-only audit log all held.
 
-Next step: WP 1.2 (Curator, Opus 5.5) from handoff Part D, then 1.2b owner sign-off. ADRs 0017 to 0021 accepted 2026-11-17 after owner answers.
+WP 1.2 done 2026-11-17: rule set aegis-core 1.0.0 (97 rules, 165 of 221 techniques, 56 judged not decidable), vocabulary v1 (48 attributes), review sheet `docs/methodology/review-sheets/rules-1.0.0.md`, reference agents in `rules/reference-agents/`. Orchestrator cross-checked every ATLAS ID and attribute against the pinned file. Unsigned.
+
+Next step: WP 1.2b, owner sign-off. Ask the owner the Curator judgement calls first (untrusted reach, parent plus sub-technique double scoring, control-like attributes, R-0506, long profiles, AML.T0024.002). WP 1.4 (aegis-db) is running in a worktree; merge after re-running its checks. Then 1.3 (engine): golden cases move from `rules/reference-agents/` into `crates/aegis-engine/tests/golden/`; fingerprint `cf0b5f70...` is final only when `aegis-cli rules fingerprint` matches.
 
 Sequencing (Architect): `rules/ruleset.yaml` and `rules/vocabulary.yaml` must exist before builders A and C can compile. Root `Cargo.toml` needs the dependencies in the handoff ground rules. CI needs OpenAPI freshness, session-SET grep, testcontainers and fuzz smoke steps.
 
@@ -36,7 +38,7 @@ None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirme
 | WP | Work | Agent | Status | Notes |
 |---|---|---|---|---|
 | 1.1 | Schema, RLS, OpenAPI contract, rule format, scoring | Architect | done | Handoff plus ADRs 0017 to 0021. SQL verified on PostgreSQL 16. Per-tenant grants are given as a table (B2), builder B writes them as SQL |
-| 1.2 | First rule set | Curator | todo | |
+| 1.2 | First rule set | Curator | done | 97 rules, 48 attributes, 56 techniques not decidable with reasons. `rules/signoff.yaml` is `[]` (unsigned) |
 | 1.2b | Rule set review and user sign-off | Orchestrator + user | todo | |
 | 1.3 | `aegis-engine` | Backend builder A | todo | |
 | 1.4 | `aegis-db`, migrations, audit log, snapshots | Backend builder B | todo | |
