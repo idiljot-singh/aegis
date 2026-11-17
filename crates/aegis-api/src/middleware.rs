@@ -199,6 +199,7 @@ pub(crate) async fn guard(State(st): State<AppState>, mut req: Request, next: Ne
     }
 }
 
+#[allow(clippy::result_large_err)] // the error is the response itself
 async fn guard_inner(st: &AppState, req: &mut Request) -> Result<(), Response> {
     let template = req
         .extensions()

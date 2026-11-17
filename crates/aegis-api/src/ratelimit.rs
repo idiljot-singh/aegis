@@ -53,7 +53,7 @@ impl Limiter {
         let now = Instant::now();
         let mut m = self.lock();
         m.calls = m.calls.wrapping_add(1);
-        if m.calls % 1024 == 0 {
+        if m.calls.is_multiple_of(1024) {
             m.buckets
                 .retain(|_, (_, t)| now.duration_since(*t) < Duration::from_secs(600));
             m.unauth.retain(|_, (t, _)| now.duration_since(*t) < WINDOW);
