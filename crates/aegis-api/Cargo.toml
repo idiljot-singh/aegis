@@ -21,7 +21,7 @@ secrecy.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 utoipa.workspace = true
-openidconnect.workspace = true
+jsonwebtoken.workspace = true
 http.workspace = true
 subtle.workspace = true
 sha2.workspace = true
@@ -34,7 +34,7 @@ testcontainers-modules.workspace = true
 hyper.workspace = true
 hyper-util.workspace = true
 http-body-util.workspace = true
-jsonwebtoken.workspace = true
+p256.workspace = true
 serde-saphyr.workspace = true
 
 [lints]

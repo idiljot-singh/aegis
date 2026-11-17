@@ -30,7 +30,6 @@ tower = "0.5"
 tower-http = { version = "0.7", features = ["fs"] }
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 utoipa = { version = "6", features = ["chrono", "uuid"] }
-openidconnect = { version = "4", default-features = false }
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 webpki-roots = "1"
@@ -39,7 +38,9 @@ subtle = "2"
 hyper = { version = "1", features = ["client", "http1"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
 http-body-util = "0.1"
-jsonwebtoken = { version = "12", features = ["rust_crypto"] }
+# ID token verification. Not openidconnect 4.1: it pins rsa 0.9 (RUSTSEC-2023-0071, no fix).
+jsonwebtoken = { version = "12", default-features = false, features = ["rust_crypto"] }
+p256 = { version = "0.14", features = ["pkcs8"] }
 
 aegis-data = { path = "crates/aegis-data" }
 aegis-db = { path = "crates/aegis-db" }
