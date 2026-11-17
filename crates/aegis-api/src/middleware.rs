@@ -71,14 +71,15 @@ pub(crate) async fn outer(State(st): State<AppState>, mut req: Request, next: Ne
         route = tracing::field::Empty, tenant_id = tracing::field::Empty,
         user_id = tracing::field::Empty, token_id = tracing::field::Empty,
         upstream_request_id = upstream.as_deref().unwrap_or(""));
+    let user_agent = req
+        .headers()
+        .get(header::USER_AGENT)
+        .and_then(|v| v.to_str().ok())
+        .map(|u| u.chars().take(200).collect());
     req.extensions_mut().insert(Info {
         request_id: id,
         ip,
-        user_agent: req
-            .headers()
-            .get(header::USER_AGENT)
-            .and_then(|v| v.to_str().ok())
-            .map(|u| u.chars().take(200).collect()),
+        user_agent,
     });
     let ip_key = ip.to_string();
     let run = async {
