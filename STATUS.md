@@ -16,12 +16,14 @@ WP 1.3 + 1.6 done and merged 2026-11-17 (eb5dece): engine and CLI. Orchestrator 
 
 WP 1.4 done 2026-11-17 (merged eca31fa): `aegis-db`, migrations 0001-0008, 16 testcontainers tests on PostgreSQL 16 (isolation of every tenant table, append-only, exact privilege list, definer functions). Orchestrator re-ran fmt, clippy, all 48 tests, cargo deny and the session-SET grep. The engine is reached through the `aegis_db::engine::Engine` trait; builder A implements it.
 
-Doing: WP 1.5 (builder C; builder A finished) in parallel worktrees, relaunched 2026-11-17 after the first attempt was lost to a session close with nothing committed. Resume a lost builder from its `worktree-agent-*` branch: `git log main..<branch>` shows its WIP commits and the last one says what comes next.
+WP 1.5 done and merged 2026-11-17 (cb0954d, b84b806): aegis-api and aegis-net. Orchestrator wired the real engine: the `Engine` adapter moved into `aegis-api/src/engine.rs` (programs may not depend on each other, ADR 0002); `aegis-cli/src/engine.rs` keeps a copy of `rule_set_info` only, which must stay identical. Re-ran fmt, clippy, cargo deny, OpenAPI freshness, and every test including the database and API suites: pass. OIDC uses `jsonwebtoken` 12 instead of `openidconnect` (RUSTSEC-2023-0071 in rsa 0.9), with the relying-party checks written in `crates/aegis-api/src/oidc.rs`; review this at the 1.7 gate.
 
-Paused 2026-11-17 for a restart (both trees clean):
-- Builder C: branch `worktree-agent-a770bbd7aa0b447da` at `7af1fb1`. aegis-net done with tests; aegis-api has config, errors and lib.rs route table, does not build yet. Next: middleware, ratelimit, auth, oidc, schema, routes, main.rs.
-- Both resumed after the restart in the same worktrees (builder A as the same agent, builder C as a new agent). If lost again, the branch's last WIP commit is the resume point. It replaced openidconnect with jsonwebtoken (rsa 0.9 advisory): the orchestrator checks this against the handoff at merge.
-- Relaunch each builder in a new worktree on its branch (or `git checkout` the branch there) with the same prompt plus "continue from the last WIP commit".
+Next: WP 1.7 phase 1 gate (Security and QA). Carry into it:
+- API exit test compares tenants A and B on a stub engine; switch it to the real engine and the golden snapshots.
+- aegis-db is missing `rule_set_exists(bundle_sha256)` (C3 step 4 not checked at start-up), a single-member lookup (`GET /session` pages through members), tenant count and invite-days for `tenant create`.
+- Not tested: rules-unsigned 503 path, each C3 start-up refusal, CLI migrate / tenant create / purge-expired, fuzz targets (Linux and nightly).
+- API deviations to confirm: 503 `idp_unavailable` on login before discovery, 413 for a body on a no-body route, 414 and 405 as problem JSON, no audit row for select-tenant with a foreign Origin.
+- Vocabulary in the API is objects keyed by name (not arrays), values sorted by name.
 
 Sequencing (Architect): `rules/ruleset.yaml` and `rules/vocabulary.yaml` must exist before builders A and C can compile. Root `Cargo.toml` needs the dependencies in the handoff ground rules. CI needs OpenAPI freshness, session-SET grep, testcontainers and fuzz smoke steps.
 
@@ -55,7 +57,7 @@ None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirme
 | 1.2b | Rule set review and user sign-off | Orchestrator + user | done | Owner approved all 2026-11-17; CLI fingerprint matched, `signoff.yaml` written |
 | 1.3 | `aegis-engine` | Backend builder A | done | Merged eb5dece. 21/21 golden assets match the Curator. Fuzz not run |
 | 1.4 | `aegis-db`, migrations, audit log, snapshots | Backend builder B | done | Runtime sqlx queries (no compile-time macros). No quota load tests yet (1.7 gate) |
-| 1.5 | `aegis-api` | Backend builder C | doing | Relaunched 2026-11-17 |
+| 1.5 | `aegis-api` | Backend builder C | done | Merged cb0954d, real engine wired b84b806. 49 operations in openapi.json |
 | 1.6 | `aegis-cli` | Backend builder A | done | Merged eb5dece. No integration tests for migrate, tenant create, purge-expired |
 | 1.7 | Gate | Security and QA | todo | |
 
