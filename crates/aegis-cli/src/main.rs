@@ -202,7 +202,7 @@ fn allow_unsigned_env() -> bool {
     std::env::var("AEGIS_ALLOW_UNSIGNED_RULES").is_ok_and(|v| v == "true")
 }
 
-fn read(path: &Path, limit: u64) -> Result<Vec<u8>, Fail> {
+pub(crate) fn read(path: &Path, limit: u64) -> Result<Vec<u8>, Fail> {
     let meta =
         std::fs::metadata(path).map_err(|e| Fail::invalid(format!("{}: {e}", path.display())))?;
     if meta.len() > limit {
