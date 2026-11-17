@@ -3,7 +3,16 @@ all-features = true
 
 [advisories]
 yanked = "deny"
-ignore = [] # any entry needs a reason comment and an ADR or STATUS note
+# Any entry needs a reason comment and an ADR or STATUS note.
+ignore = [
+  # chrono unmaintained (advisory published Nov 2026). Already a workspace dependency since
+  # phase 0 (aegis-data) and used by sqlx; no vulnerability. Replacement needs its own decision.
+  # STATUS note pending (orchestrator).
+  { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained, no vulnerability; replacement needs an ADR" },
+  # astral-tokio-tar unmaintained: dev-only, pulled by testcontainers for the aegis-db test suite;
+  # no tar data from untrusted sources is processed. STATUS note pending (orchestrator).
+  { id = "RUSTSEC-2026-0440", reason = "dev-only via testcontainers; unmaintained, no vulnerability" },
+]
 
 [licenses]
 allow = [
