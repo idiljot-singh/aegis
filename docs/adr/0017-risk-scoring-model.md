@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-11-16 (Architect, WP 1.1). Fills the gap left open in [ADR 0006](0006-rules-only-mapping.md) ("the risk scoring model is designed in WP 1.1"). Built in `aegis-engine` in WP 1.3. The weights and bands below need the product owner's agreement (owner questions in the WP 1.1 report).
+Accepted 2026-11-17 after owner answers on scoring, unknown sensitivity, undetermined findings and deletion. Proposed 2026-11-16 (Architect, WP 1.1). Fills the gap left open in [ADR 0006](0006-rules-only-mapping.md) ("the risk scoring model is designed in WP 1.1"). Built in `aegis-engine` in WP 1.3. The weights and bands below need the product owner's agreement (owner questions in the WP 1.1 report).
 
 ## Context
 

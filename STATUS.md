@@ -8,7 +8,7 @@ Status values: `todo`, `doing`, `done`, `blocked`. Update after every work packa
 
 Last updated 2026-11-17. WP 1.1 (Architect) is done and checked: `docs/architecture/phase-1-handoff.md` plus ADRs 0017 to 0021 (Proposed). The handoff SQL was applied to a throwaway PostgreSQL 16 container: all DDL runs, and with the B2 grants, tenant isolation, composite-key link checks and the append-only audit log all held.
 
-Next step: WP 1.2 (Curator, Opus 5.5) from handoff Part D, then 1.2b owner sign-off. The owner must answer the five scoring and deletion questions under "Owner questions from WP 1.1" before 1.3 and 1.4 start; accept ADRs 0017 to 0021 after those answers.
+Next step: WP 1.2 (Curator, Opus 5.5) from handoff Part D, then 1.2b owner sign-off. ADRs 0017 to 0021 accepted 2026-11-17 after owner answers.
 
 Sequencing (Architect): `rules/ruleset.yaml` and `rules/vocabulary.yaml` must exist before builders A and C can compile. Root `Cargo.toml` needs the dependencies in the handoff ground rules. CI needs OpenAPI freshness, session-SET grep, testcontainers and fuzz smoke steps.
 
@@ -140,13 +140,12 @@ None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirme
 5. Only permissively licensed dependencies (MIT, Apache, BSD) until the licence decision.
 6. GitHub remote created, private for now.
 
-## Owner questions from WP 1.1 (answer before 1.3 and 1.4)
-
-1. Technique score = how bad (1-5) x how proven in ATLAS (1-3) x data sensitivity (1-4); bands critical 40-60, high 20-39, medium 10-19, low 1-9. Architect recommends yes.
-2. Unanswered data sensitivity counts as the most sensitive level, so scores look worse until answered. Recommends yes.
-3. Not-yet-decidable techniques kept out of the main score and shown as "up to N more". Recommends yes.
-4. Deleted assets keep their past assessments for audit (soft delete), revisit for GDPR in WP 8.1. Recommends keep.
-5. (Can wait for phase 2) A defence in place halves the score, a verified one quarters it. Recommends yes for now, revisit in WP 2.1.
+Answered 2026-11-17 (ADR 0017 and the phase 1 handoff, all as the Architect recommended):
+7. Technique score = severity (1-5) x ATLAS maturity (1-3) x data sensitivity (1-4); bands critical 40-60, high 20-39, medium 10-19, low 1-9.
+8. Unanswered data sensitivity counts as the most sensitive level.
+9. Undetermined techniques stay out of the main score, shown as "up to N more".
+10. Deleted assets keep their past assessments (soft delete). Revisit for GDPR in WP 8.1.
+11. Phase 2: a defence in place halves a technique score, a verified one quarters it. Revisit in WP 2.1.
 
 ## Carry-over notes
 

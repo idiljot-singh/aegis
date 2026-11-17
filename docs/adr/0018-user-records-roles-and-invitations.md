@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-11-16 (Architect, WP 1.1). Settles the open point recorded in `STATUS.md` (the plan has `memberships(role)`, [ADR 0004](0004-tenancy-and-row-level-security.md) implies one role on the user record). Amends ADR 0004 (adds two functions to the list of pre-tenant lookups) and [ADR 0005](0005-authentication-and-authorisation.md) (when an invitation is accepted). Built in WP 1.4 and WP 1.5.
+Accepted 2026-11-17 after owner answers on scoring, unknown sensitivity, undetermined findings and deletion. Proposed 2026-11-16 (Architect, WP 1.1). Settles the open point recorded in `STATUS.md` (the plan has `memberships(role)`, [ADR 0004](0004-tenancy-and-row-level-security.md) implies one role on the user record). Amends ADR 0004 (adds two functions to the list of pre-tenant lookups) and [ADR 0005](0005-authentication-and-authorisation.md) (when an invitation is accepted). Built in WP 1.4 and WP 1.5.
 
 ## Context
 

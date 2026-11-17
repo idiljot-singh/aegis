@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-11-16 (Architect, WP 1.1). Resolves the carry-over note in `STATUS.md`: `web/README.md` mentions an API on another origin while [ADR 0001](0001-language-and-stack.md) says same origin, and the Content Security Policy in `web/index.html` is stricter than the one written in [ADR 0011](0011-untrusted-input.md). Amends the CSP string in ADR 0011 rule 4. Built in WP 1.5; the web README is corrected by the frontend builder in phase 2 (WP 2.4).
+Accepted 2026-11-17 after owner answers on scoring, unknown sensitivity, undetermined findings and deletion. Proposed 2026-11-16 (Architect, WP 1.1). Resolves the carry-over note in `STATUS.md`: `web/README.md` mentions an API on another origin while [ADR 0001](0001-language-and-stack.md) says same origin, and the Content Security Policy in `web/index.html` is stricter than the one written in [ADR 0011](0011-untrusted-input.md). Amends the CSP string in ADR 0011 rule 4. Built in WP 1.5; the web README is corrected by the frontend builder in phase 2 (WP 2.4).
 
 ## Context
 

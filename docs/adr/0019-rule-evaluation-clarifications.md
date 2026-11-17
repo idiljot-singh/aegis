@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-11-16 (Architect, WP 1.1). Amends [ADR 0008](0008-rule-format-and-versioning.md) where it left a choice open or contained a mistake, and states how [ADR 0006](0006-rules-only-mapping.md)'s finding contents are stored. Nothing in the rule file format changes; two validation checks are added. Built in WP 1.3; the Curator follows it from WP 1.2.
+Accepted 2026-11-17 after owner answers on scoring, unknown sensitivity, undetermined findings and deletion. Proposed 2026-11-16 (Architect, WP 1.1). Amends [ADR 0008](0008-rule-format-and-versioning.md) where it left a choice open or contained a mistake, and states how [ADR 0006](0006-rules-only-mapping.md)'s finding contents are stored. Nothing in the rule file format changes; two validation checks are added. Built in WP 1.3; the Curator follows it from WP 1.2.
 
 ## Context
 

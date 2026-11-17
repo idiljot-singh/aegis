@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, 2026-11-16 (Architect, WP 1.1). Amends [ADR 0011](0011-untrusted-input.md) rule 6 (which destinations are allowed) for one case. Moves the first build of `aegis-net` ([ADR 0002](0002-workspace-and-crate-boundaries.md)) into phase 1, WP 1.5.
+Accepted 2026-11-17 after owner answers on scoring, unknown sensitivity, undetermined findings and deletion. Proposed 2026-11-16 (Architect, WP 1.1). Amends [ADR 0011](0011-untrusted-input.md) rule 6 (which destinations are allowed) for one case. Moves the first build of `aegis-net` ([ADR 0002](0002-workspace-and-crate-boundaries.md)) into phase 1, WP 1.5.
 
 ## Context
 

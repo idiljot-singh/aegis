@@ -22,11 +22,11 @@ Every record has the same five parts: Status, Context, Decision, Consequences (g
 | [0014](0014-postgres-as-the-only-state-store.md) | PostgreSQL as the only database, queue and session store | Accepted |
 | [0015](0015-testing-and-quality-gates.md) | Testing strategy and phase gates | Accepted |
 | [0016](0016-pipeline-and-platform-asset-types.md) | Two more asset types: pipeline and ML platform (amends 0009) | Accepted |
-| [0017](0017-risk-scoring-model.md) | Risk scoring model | Proposed |
-| [0018](0018-user-records-roles-and-invitations.md) | Where a user's role is stored, and how people join a tenant (amends 0004, 0005) | Proposed |
-| [0019](0019-rule-evaluation-clarifications.md) | Rule evaluation clarifications (amends 0008) | Proposed |
-| [0020](0020-same-origin-and-security-headers.md) | Same origin for web app and API, and the exact security headers (amends 0011) | Proposed |
-| [0021](0021-identity-provider-calls-through-aegis-net.md) | Calls to the identity provider go through `aegis-net` (amends 0011) | Proposed |
+| [0017](0017-risk-scoring-model.md) | Risk scoring model | Accepted |
+| [0018](0018-user-records-roles-and-invitations.md) | Where a user's role is stored, and how people join a tenant (amends 0004, 0005) | Accepted |
+| [0019](0019-rule-evaluation-clarifications.md) | Rule evaluation clarifications (amends 0008) | Accepted |
+| [0020](0020-same-origin-and-security-headers.md) | Same origin for web app and API, and the exact security headers (amends 0011) | Accepted |
+| [0021](0021-identity-provider-calls-through-aegis-net.md) | Calls to the identity provider go through `aegis-net` (amends 0011) | Accepted |
 
 Status meanings: Proposed (builders follow it, the orchestrator may still reject it), Accepted, Superseded by NNNN.
 
