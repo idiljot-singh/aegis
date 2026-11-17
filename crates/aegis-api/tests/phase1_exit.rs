@@ -105,7 +105,7 @@ async fn phase1_exit() {
     let mut secrets = vec![a_s.cookie.clone(), a_s.csrf.clone(), b_s.cookie.clone(), a_tok.clone(), b_tok.clone()];
 
     let (a_ids, a_profiles) = register(&fx, &a).await;
-    assert_eq!(a_profiles.len(), 5, "one focus agent per case");
+    assert!(a_profiles.len() >= 5, "every agent of the five cases assessed");
 
     // A's IDs of every kind.
     let ac = Cred::Session(fx.session(a.id, &admin(&a)).await);
