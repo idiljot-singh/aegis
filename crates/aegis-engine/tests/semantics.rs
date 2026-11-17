@@ -1,4 +1,5 @@
 //! Evaluation semantics (A6, A7, A9) against the fixture rules in `tests/fixtures/semantics.yaml`.
+#![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
 use aegis_engine::{
     Assessment, Bundle, ControlState, ControlStates, FindingStatus, Rating, Tri, assess,

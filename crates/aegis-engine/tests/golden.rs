@@ -1,5 +1,6 @@
 //! Golden tests (A13): the five reference agents (Part D5), every asset, one insta snapshot each,
 //! cross-checked against the Curator's reference results in `rules/reference-agents/*/expected.yaml`.
+#![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
 use aegis_engine::{
     Assessment, ControlStates, assess, bundled, offline_graph, parse_offline_file, validate_graph,

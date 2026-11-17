@@ -1,4 +1,5 @@
 //! Validation tests (A13): the shipped bundle, and one failing fixture per check.
+#![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
 use aegis_engine::{RuleErrorCode, bundled, bundled_files, validate_bundle};
 

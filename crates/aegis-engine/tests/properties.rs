@@ -1,4 +1,5 @@
 //! Property tests (A13): determinism, order independence, monotonicity, stored-input round trip.
+#![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
 use aegis_engine::{
     AssetGraphInput, Bundle, ControlStates, assess, bundled, bundled_files, canonical_json,
