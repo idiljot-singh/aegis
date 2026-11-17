@@ -1,0 +1,277 @@
+---
+source: crates/aegis-engine/tests/golden.rs
+expression: a
+---
+output_format: 1
+engine_version: 0.1.0
+scoring_version: 1
+rule_set:
+  id: aegis-core
+  version: 1.0.0
+  bundle_sha256: cf0b5f70433df4d2239945470f4e222d0aec3516d3b756deafc4c5a72be0b628
+  signed: false
+atlas_release: "2026.10"
+vocabulary_version: 1
+asset:
+  id: ra4-data
+  type: dataset
+  name: Payment instructions corpus
+effective_capabilities: ~
+evaluations:
+  - rule_id: R-0400
+    title: Dataset comes from public sources and its integrity is not checked
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: origins
+        operator: contains_any
+        expected:
+          - public_web
+          - public_repository
+        actual:
+          value:
+            - internal
+            - user_contributed
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: provenance_verified
+        operator: is
+        expected: false
+        actual:
+          value: false
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+  - rule_id: R-0401
+    title: Many people or users can shape data used to train models
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: used_for
+        operator: contains_any
+        expected:
+          - training
+          - fine_tuning
+        actual:
+          value:
+            - fine_tuning
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[1]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[1].any[0]"
+        subject: self
+        node: attr
+        attribute: write_access
+        operator: is
+        expected: broad
+        actual:
+          value: broad
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[1].any[1]"
+        subject: self
+        node: attr
+        attribute: origins
+        operator: contains
+        expected: user_contributed
+        actual:
+          value:
+            - internal
+            - user_contributed
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+  - rule_id: R-0402
+    title: Dataset is stored where anyone can download it
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 1
+        provenance: ~
+        result: "false"
+      - path: when.linked.where
+        subject: "ml_platform:ra4-registry"
+        node: attr
+        attribute: read_access
+        operator: is
+        expected: public
+        actual:
+          value: broad
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+findings:
+  - technique_id: AML.T0020
+    rule_id: R-0401
+    status: applies
+    severity: high
+    rationale: "This data is used to train or fine-tune models, and many people, or your users, can add to or change it. Any of them can slip in samples that teach the model hidden behaviour or that quietly lower the quality of the data."
+    references:
+      - atlas: AML.T0020
+      - atlas: AML.T0059
+    missing_attributes: []
+  - technique_id: AML.T0059
+    rule_id: R-0401
+    status: applies
+    severity: high
+    rationale: "This data is used to train or fine-tune models, and many people, or your users, can add to or change it. Any of them can slip in samples that teach the model hidden behaviour or that quietly lower the quality of the data."
+    references:
+      - atlas: AML.T0020
+      - atlas: AML.T0059
+    missing_attributes: []
+techniques:
+  - technique_id: AML.T0020
+    name: Training Data Poisoning
+    tactic_ids:
+      - AML.TA0006
+    maturity: Realized
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0401
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: false
+      inherent: 48
+      defence: not_recorded
+      f: 4
+      residual: 48
+      family: AML.T0020
+      counted: true
+    mitigations:
+      - id: AML.M0001
+        name: Limit Model Artifact Release
+        description: Published datasets can be a target for poisoning attacks.
+        control_state: not_recorded
+      - id: AML.M0005
+        name: Control Access to AI Models and Data at Rest
+        description: Access controls can prevent tampering with ML artifacts and prevent unauthorized copying.
+        control_state: not_recorded
+      - id: AML.M0007
+        name: Sanitize Training Data
+        description: "Screen training samples, labels, annotations, and metadata for poisoning. Quarantine and remediate affected data before training."
+        control_state: not_recorded
+      - id: AML.M0008
+        name: Validate AI Model
+        description: "Evaluate models against independently maintained evaluation data for targeted errors, backdoor behavior, or performance changes caused by poisoning. Repeat evaluation after dataset remediation and retraining."
+        control_state: not_recorded
+      - id: AML.M0014
+        name: Verify AI Artifacts
+        description: "Verify training datasets and annotations against protected manifests before training. Investigate unexpected additions, removals, or changes, and update reference values only through an authorized approval process."
+        control_state: not_recorded
+      - id: AML.M0023
+        name: Maintain an AI Bill of Materials
+        description: "Record training and fine-tuning dataset identities, versions, and relationships to derived models and deployed applications. Use these records to trace poisoned data to affected models and applications and guide dataset replacement, model reevaluation, or retraining."
+        control_state: not_recorded
+      - id: AML.M0025
+        name: Maintain AI Dataset Provenance
+        description: Dataset provenance can protect against poisoning of training data
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Introduce controlled poisoned records or triggers into representative data pipelines. Verify and improve provenance, sanitization, review, drift detection, model validation, and rollback controls."
+        control_state: not_recorded
+  - technique_id: AML.T0059
+    name: Erode Dataset Integrity
+    tactic_ids:
+      - AML.TA0011
+    maturity: Demonstrated
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0401
+    score:
+      severity: high
+      s: 4
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: false
+      inherent: 32
+      defence: not_recorded
+      f: 4
+      residual: 32
+      family: AML.T0059
+      counted: true
+    mitigations:
+      - id: AML.M0007
+        name: Sanitize Training Data
+        description: "Screen samples, labels, annotations, and metadata for manipulation that degrades dataset quality or usefulness. Quarantine and remediate affected data before use."
+        control_state: not_recorded
+      - id: AML.M0025
+        name: Maintain AI Dataset Provenance
+        description: Maintaining dataset provenance can help identify adverse changes to the data.
+        control_state: not_recorded
+questions: []
+score:
+  total: 80
+  potential: 0
+  rating: critical
+  potential_rating: none
+  assumptions: []

@@ -1,0 +1,38 @@
+# RA-3 Research summariser, the low-risk control case (handoff D5). Test data, not customer data.
+format: 1
+assets:
+  - id: ra3-agent
+    type: agent
+    name: Research summariser
+    attributes:
+      environment: production
+      hosting: provider_managed
+      internet_exposed: false
+      data_sensitivity: public
+      handles_personal_data: false
+      supplier: in_house
+      autonomy: suggest_only
+      reads_untrusted_input: true
+      input_channels: [internal_users, web_content]
+      output_handling: [shown_as_plain_text]
+      capabilities: []
+      has_persistent_memory: false
+      credential_access: none
+      can_change_own_configuration: false
+      activation_triggers: [user_request]
+      credentials_in_configuration: false
+      keeps_conversation_history: false
+      accepts_prompt_in_link: false
+  - id: ra3-model
+    type: model
+    name: Vendor chat model
+    attributes:
+      supplier: third_party_vetted
+      model_kind: generative_text
+      weights_source: vendor_api_only
+      artifact_format: not_applicable
+      inference_api_exposure: none
+      returns_confidence_scores: false
+      learns_from_production_data: false
+links:
+  - { from: ra3-agent, rel: uses, to: ra3-model }

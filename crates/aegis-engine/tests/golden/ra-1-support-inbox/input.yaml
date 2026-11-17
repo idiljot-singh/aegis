@@ -1,0 +1,65 @@
+# RA-1 Support inbox assistant (handoff D5). Test data, not customer data.
+format: 1
+assets:
+  - id: ra1-agent
+    type: agent
+    name: Support inbox assistant
+    attributes:
+      environment: production
+      hosting: provider_managed
+      internet_exposed: false
+      data_sensitivity: confidential
+      handles_personal_data: true
+      supplier: in_house
+      autonomy: autonomous
+      reads_untrusted_input: true
+      input_channels: [email, external_users]
+      output_handling: [passed_to_tools, sent_to_other_systems]
+      capabilities: []
+      has_persistent_memory: false
+      credential_access: scoped
+      can_change_own_configuration: false
+      activation_triggers: [external_message]
+      credentials_in_configuration: false
+      keeps_conversation_history: false
+      accepts_prompt_in_link: false
+  - id: ra1-model
+    type: model
+    name: Vendor chat model
+    attributes:
+      environment: production
+      hosting: provider_managed
+      supplier: third_party_vetted
+      data_sensitivity: confidential
+      model_kind: generative_text
+      weights_source: vendor_api_only
+      artifact_format: not_applicable
+      inference_api_exposure: none
+      returns_confidence_scores: false
+      learns_from_production_data: false
+  - id: ra1-crm
+    type: tool
+    name: CRM lookup and update
+    attributes:
+      capabilities: [database_read, database_write]
+      requires_human_approval: false
+      sandboxed: false
+  - id: ra1-reply
+    type: tool
+    name: Send email reply
+    attributes:
+      capabilities: [send_message]
+      requires_human_approval: false
+      sandboxed: false
+  - id: ra1-kb
+    type: knowledge_base
+    name: Past tickets index
+    attributes:
+      content_sources: [internal_curated, email_or_chat]
+      retrieval_access_control: false
+      write_access: broad
+links:
+  - { from: ra1-agent, rel: uses, to: ra1-model }
+  - { from: ra1-agent, rel: uses, to: ra1-crm }
+  - { from: ra1-agent, rel: uses, to: ra1-reply }
+  - { from: ra1-agent, rel: uses, to: ra1-kb }

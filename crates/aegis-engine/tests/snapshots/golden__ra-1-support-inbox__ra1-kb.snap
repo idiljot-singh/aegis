@@ -1,0 +1,698 @@
+---
+source: crates/aegis-engine/tests/golden.rs
+expression: a
+---
+output_format: 1
+engine_version: 0.1.0
+scoring_version: 1
+rule_set:
+  id: aegis-core
+  version: 1.0.0
+  bundle_sha256: cf0b5f70433df4d2239945470f4e222d0aec3516d3b756deafc4c5a72be0b628
+  signed: false
+atlas_release: "2026.10"
+vocabulary_version: 1
+asset:
+  id: ra1-kb
+  type: knowledge_base
+  name: Past tickets index
+effective_capabilities: ~
+evaluations:
+  - rule_id: R-0403
+    title: Knowledge base is filled from sources outsiders can write to
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: content_sources
+        operator: contains_any
+        expected:
+          - public_web
+          - third_party_feeds
+          - email_or_chat
+          - user_uploads
+        actual:
+          value:
+            - email_or_chat
+            - internal_curated
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+  - rule_id: R-0404
+    title: "Knowledge base does not respect each user's permissions"
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: retrieval_access_control
+        operator: is
+        expected: false
+        actual:
+          value: false
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+  - rule_id: R-0405
+    title: Many people can change the knowledge base
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: write_access
+        operator: is
+        expected: broad
+        actual:
+          value: broad
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+  - rule_id: R-0406
+    title: Knowledge base may contain secrets
+    result: unknown
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: may_contain_secrets
+        operator: is
+        expected: true
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0700
+    title: "Reachable from the internet, so scanners can find it"
+    result: unknown
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: internet_exposed
+        operator: is
+        expected: true
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0701
+    title: "Reachable from the internet, so flaws in it can be exploited from outside"
+    result: unknown
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: internet_exposed
+        operator: is
+        expected: true
+        actual: missing
+        provenance: ~
+        result: unknown
+findings:
+  - technique_id: AML.T0000.003
+    rule_id: R-0700
+    status: undetermined
+    severity: low
+    rationale: "It can be reached from the internet. Internet-wide scanners and search services list reachable AI services, so attackers can find it and identify what it runs without contacting you first."
+    references:
+      - atlas: AML.T0000.003
+      - atlas: AML.T0006.002
+    missing_attributes:
+      - internet_exposed
+  - technique_id: AML.T0006
+    rule_id: R-0700
+    status: undetermined
+    severity: low
+    rationale: "It can be reached from the internet. Internet-wide scanners and search services list reachable AI services, so attackers can find it and identify what it runs without contacting you first."
+    references:
+      - atlas: AML.T0000.003
+      - atlas: AML.T0006.002
+    missing_attributes:
+      - internet_exposed
+  - technique_id: AML.T0006.002
+    rule_id: R-0700
+    status: undetermined
+    severity: low
+    rationale: "It can be reached from the internet. Internet-wide scanners and search services list reachable AI services, so attackers can find it and identify what it runs without contacting you first."
+    references:
+      - atlas: AML.T0000.003
+      - atlas: AML.T0006.002
+    missing_attributes:
+      - internet_exposed
+  - technique_id: AML.T0049
+    rule_id: R-0701
+    status: undetermined
+    severity: medium
+    rationale: "It can be reached from the internet. Any bug or weak setting in it, or in the software it is built on, can be used by anyone as a way in."
+    references:
+      - atlas: AML.T0049
+    missing_attributes:
+      - internet_exposed
+  - technique_id: AML.T0064
+    rule_id: R-0403
+    status: applies
+    severity: high
+    rationale: "This knowledge base takes in web pages, outside feeds, emails, chats or uploads. Attackers can work out which sources it reads, place documents there written to come up for particular questions, and plant fake entries the model treats as genuine."
+    references:
+      - atlas: AML.T0070
+      - atlas: AML.T0071
+      - atlas: AML.T0064
+    missing_attributes: []
+  - technique_id: AML.T0066
+    rule_id: R-0403
+    status: applies
+    severity: high
+    rationale: "This knowledge base takes in web pages, outside feeds, emails, chats or uploads. Attackers can work out which sources it reads, place documents there written to come up for particular questions, and plant fake entries the model treats as genuine."
+    references:
+      - atlas: AML.T0070
+      - atlas: AML.T0071
+      - atlas: AML.T0064
+    missing_attributes: []
+  - technique_id: AML.T0070
+    rule_id: R-0403
+    status: applies
+    severity: high
+    rationale: "This knowledge base takes in web pages, outside feeds, emails, chats or uploads. Attackers can work out which sources it reads, place documents there written to come up for particular questions, and plant fake entries the model treats as genuine."
+    references:
+      - atlas: AML.T0070
+      - atlas: AML.T0071
+      - atlas: AML.T0064
+    missing_attributes: []
+  - technique_id: AML.T0070
+    rule_id: R-0405
+    status: applies
+    severity: medium
+    rationale: "Many people can add to or change this knowledge base. Anyone among them, or anyone using their account, can plant documents that steer the answers built from it."
+    references:
+      - atlas: AML.T0070
+    missing_attributes: []
+  - technique_id: AML.T0071
+    rule_id: R-0403
+    status: applies
+    severity: high
+    rationale: "This knowledge base takes in web pages, outside feeds, emails, chats or uploads. Attackers can work out which sources it reads, place documents there written to come up for particular questions, and plant fake entries the model treats as genuine."
+    references:
+      - atlas: AML.T0070
+      - atlas: AML.T0071
+      - atlas: AML.T0064
+    missing_attributes: []
+  - technique_id: AML.T0071
+    rule_id: R-0405
+    status: applies
+    severity: medium
+    rationale: "Many people can add to or change this knowledge base. Anyone among them, or anyone using their account, can plant documents that steer the answers built from it."
+    references:
+      - atlas: AML.T0070
+    missing_attributes: []
+  - technique_id: AML.T0082
+    rule_id: R-0406
+    status: undetermined
+    severity: high
+    rationale: "Passwords, keys or other secrets may sit in documents this knowledge base holds. Anyone who can question the AI system on top of it can ask for them."
+    references:
+      - atlas: AML.T0082
+    missing_attributes:
+      - may_contain_secrets
+  - technique_id: AML.T0085
+    rule_id: R-0404
+    status: applies
+    severity: medium
+    rationale: "When this knowledge base looks up content, it does not check whether the person asking may see it. Anyone who can ask the AI system a question can get content from documents they are not allowed to open."
+    references:
+      - atlas: AML.T0085.000
+    missing_attributes: []
+  - technique_id: AML.T0085.000
+    rule_id: R-0404
+    status: applies
+    severity: medium
+    rationale: "When this knowledge base looks up content, it does not check whether the person asking may see it. Anyone who can ask the AI system a question can get content from documents they are not allowed to open."
+    references:
+      - atlas: AML.T0085.000
+    missing_attributes: []
+  - technique_id: AML.T0093
+    rule_id: R-0403
+    status: applies
+    severity: high
+    rationale: "This knowledge base takes in web pages, outside feeds, emails, chats or uploads. Attackers can work out which sources it reads, place documents there written to come up for particular questions, and plant fake entries the model treats as genuine."
+    references:
+      - atlas: AML.T0070
+      - atlas: AML.T0071
+      - atlas: AML.T0064
+    missing_attributes: []
+techniques:
+  - technique_id: AML.T0000.003
+    name: Scan Databases
+    tactic_ids:
+      - AML.TA0002
+    maturity: Realized
+    status: undetermined
+    severity: low
+    rule_ids:
+      - R-0700
+    score:
+      severity: low
+      s: 2
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 24
+      defence: not_recorded
+      f: 4
+      residual: 24
+      family: AML.T0000
+      counted: true
+    mitigations:
+      - id: AML.M0039
+        name: AI Honeypots
+        description: "Decoy assets are catalogued by the same internet scan databases (e.g., Shodan, Censys) that adversaries query to locate exposed AI infrastructure. Adversarial engagement that originates from those platforms can grant defenders visibility into those discovery channels."
+        control_state: not_recorded
+  - technique_id: AML.T0006
+    name: Active Scanning
+    tactic_ids:
+      - AML.TA0002
+    maturity: Realized
+    status: undetermined
+    severity: low
+    rule_ids:
+      - R-0700
+    score:
+      severity: low
+      s: 2
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 24
+      defence: not_recorded
+      f: 4
+      residual: 24
+      family: AML.T0006
+      counted: true
+    mitigations:
+      - id: AML.M0019
+        name: Control Access to AI Models and Data in Production
+        description: Require authenticated access to production AI endpoints and monitor queries to limit unauthenticated probing of exposed AI services.
+        control_state: not_recorded
+      - id: AML.M0032
+        name: Segmentation of AI Agent Components
+        description: Segment AI agent components so an exposed service does not reveal or provide reachability to additional internal components.
+        control_state: not_recorded
+      - id: AML.M0039
+        name: AI Honeypots
+        description: "By capturing adversarial fingerprinting behavior, honeypots can help provide early warning of sweeping activity meant to discover exposed AI targets and attack surfaces being explored by adversaries."
+        control_state: not_recorded
+  - technique_id: AML.T0006.002
+    name: Scan for Exposed AI Infrastructure
+    tactic_ids:
+      - AML.TA0002
+    maturity: Feasible
+    status: undetermined
+    severity: low
+    rule_ids:
+      - R-0700
+    score:
+      severity: low
+      s: 2
+      maturity: Feasible
+      l: 1
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 8
+      defence: not_recorded
+      f: 4
+      residual: 8
+      family: AML.T0006
+      counted: false
+    mitigations:
+      - id: AML.M0039
+        name: AI Honeypots
+        description: "By capturing adversarial fingerprinting behavior, honeypots can help provide early warning of sweeping activity meant to discover exposed AI targets and attack surfaces being explored by adversaries."
+        control_state: not_recorded
+  - technique_id: AML.T0049
+    name: Exploit Public-Facing Application
+    tactic_ids:
+      - AML.TA0004
+    maturity: Realized
+    status: undetermined
+    severity: medium
+    rule_ids:
+      - R-0701
+    score:
+      severity: medium
+      s: 3
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 36
+      defence: not_recorded
+      f: 4
+      residual: 36
+      family: AML.T0049
+      counted: true
+    mitigations:
+      - id: AML.M0039
+        name: AI Honeypots
+        description: "Honeypots can safely absorb real attacks and exploit attempts, turning payloads into mapped defensive signatures for a potential target without risking real assets."
+        control_state: not_recorded
+      - id: AML.M0042
+        name: Threat Intelligence Program
+        description: "Collect, analyze, and share intelligence on adversary use of exploits, including zero-day vulnerabilities, against public-facing applications. Use this intelligence to identify exposed applications, prioritize remediation and compensating controls, and update detection and response procedures."
+        control_state: not_recorded
+  - technique_id: AML.T0064
+    name: Gather RAG-Indexed Targets
+    tactic_ids:
+      - AML.TA0002
+    maturity: Demonstrated
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0403
+    score:
+      severity: high
+      s: 4
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 32
+      defence: not_recorded
+      f: 4
+      residual: 32
+      family: AML.T0064
+      counted: true
+    mitigations:
+      - id: AML.M0000
+        name: Limit Public Release of Information
+        description: "Withhold public documentation that identifies RAG data sources, indexes, and retrieval architecture."
+        control_state: not_recorded
+  - technique_id: AML.T0066
+    name: Retrieval Content Crafting
+    tactic_ids:
+      - AML.TA0001
+    maturity: Demonstrated
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0403
+    score:
+      severity: high
+      s: 4
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 32
+      defence: not_recorded
+      f: 4
+      residual: 32
+      family: AML.T0066
+      counted: true
+    mitigations: []
+  - technique_id: AML.T0070
+    name: RAG Poisoning
+    tactic_ids:
+      - AML.TA0006
+    maturity: Demonstrated
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0403
+      - R-0405
+    score:
+      severity: high
+      s: 4
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 32
+      defence: not_recorded
+      f: 4
+      residual: 32
+      family: AML.T0070
+      counted: true
+    mitigations:
+      - id: AML.M0020
+        name: Generative AI Guardrails
+        description: "Screen content at ingestion and retrieval for malicious instructions, deceptive claims, and violations of source policies. Quarantine suspicious entries before indexing or exclude them from model context when retrieved."
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Seed controlled malicious or misleading content into representative ingestion sources. Improve source authorization, provenance, content validation, indexing controls, and retrieval-time filtering."
+        control_state: not_recorded
+  - technique_id: AML.T0071
+    name: False RAG Entry Injection
+    tactic_ids:
+      - AML.TA0007
+    maturity: Demonstrated
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0403
+      - R-0405
+    score:
+      severity: high
+      s: 4
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 32
+      defence: not_recorded
+      f: 4
+      residual: 32
+      family: AML.T0071
+      counted: true
+    mitigations:
+      - id: AML.M0020
+        name: Generative AI Guardrails
+        description: "Check retrieved document bodies for embedded content that impersonates separate retrieval results, documents, or metadata. Preserve document structure and source metadata supplied by the retrieval system rather than accepting replacements asserted within document text."
+        control_state: not_recorded
+  - technique_id: AML.T0082
+    name: RAG Credential Harvesting
+    tactic_ids:
+      - AML.TA0013
+    maturity: Demonstrated
+    status: undetermined
+    severity: high
+    rule_ids:
+      - R-0406
+    score:
+      severity: high
+      s: 4
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 32
+      defence: not_recorded
+      f: 4
+      residual: 32
+      family: AML.T0082
+      counted: true
+    mitigations:
+      - id: AML.M0020
+        name: Generative AI Guardrails
+        description: Detect credentials and secrets in retrieved documents before they enter model context or are returned to a user. Redact or block prohibited disclosures and inspect resulting outputs and tool arguments for credential leakage.
+        control_state: not_recorded
+      - id: AML.M0026
+        name: Manage AI Agent Service Access
+        description: "Limit retrieval identities to repositories, collections, and documents required by approved workflows, and separate roles across user groups or tenants. These restrictions reduce the sources from which an adversary can retrieve credentials through the agent."
+        control_state: not_recorded
+      - id: AML.M0027
+        name: Manage User-Delegated AI Agent Access
+        description: "Limit delegated retrieval access to repositories, collections, and documents required for the user's task to reduce potential credential sources. Avoid broadly privileged shared credentials and update effective access when the user's permissions change."
+        control_state: not_recorded
+  - technique_id: AML.T0085
+    name: Data from AI Services
+    tactic_ids:
+      - AML.TA0009
+    maturity: Demonstrated
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0404
+    score:
+      severity: medium
+      s: 3
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 24
+      defence: not_recorded
+      f: 4
+      residual: 24
+      family: AML.T0085
+      counted: true
+    mitigations:
+      - id: AML.M0022
+        name: Generative AI Model Alignment
+        description: Train or fine-tune models and agents to resist requests or injected instructions that induce collection or disclosure of sensitive information outside the authorized scope.
+        control_state: not_recorded
+      - id: AML.M0024
+        name: AI Telemetry Logging and Monitoring
+        description: Log requests to AI services to detect malicious queries for data.
+        control_state: not_recorded
+      - id: AML.M0026
+        name: Manage AI Agent Service Access
+        description: Limit service identities to data required by approved workflows and authorize who may initiate them. Separate identities with different access requirements and remove obsolete grants to reduce the information an adversary can collect through the agent.
+        control_state: not_recorded
+      - id: AML.M0027
+        name: Manage User-Delegated AI Agent Access
+        description: "Limit access to AI-connected data sources to an explicitly delegated subset of the user's permissions to restrict information collection through the agent. Separate user-specific access contexts and expire or revoke delegated access when delegation ends."
+        control_state: not_recorded
+      - id: AML.M0028
+        name: Enforce Access Controls for AI Agent Tools
+        description: "Enforce caller-specific authorization on data-access tools, limiting operations and returned resources to delegated permissions. Isolate user and tenant access contexts to prevent collection under another caller's authority."
+        control_state: not_recorded
+      - id: AML.M0032
+        name: Segmentation of AI Agent Components
+        description: Segmentation can prevent adversaries from utilizing tools in an agentic workflow to collect sensitive data from AI services.
+        control_state: not_recorded
+  - technique_id: AML.T0085.000
+    name: RAG Databases
+    tactic_ids:
+      - AML.TA0009
+    maturity: Demonstrated
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0404
+    score:
+      severity: medium
+      s: 3
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 24
+      defence: not_recorded
+      f: 4
+      residual: 24
+      family: AML.T0085
+      counted: false
+    mitigations:
+      - id: AML.M0022
+        name: Generative AI Model Alignment
+        description: Train or fine-tune models to resist requests and injected instructions that induce disclosure of sensitive retrieved information outside the authorized scope.
+        control_state: not_recorded
+      - id: AML.M0024
+        name: AI Telemetry Logging and Monitoring
+        description: Log requests to AI services to detect malicious queries for data.
+        control_state: not_recorded
+      - id: AML.M0026
+        name: Manage AI Agent Service Access
+        description: "Limit retrieval identities to repositories, collections, and documents required by approved workflows, and separate roles across user groups or tenants. These restrictions reduce the information an adversary can retrieve through the agent."
+        control_state: not_recorded
+      - id: AML.M0027
+        name: Manage User-Delegated AI Agent Access
+        description: "Limit delegated retrieval access to repositories, collections, and documents required for the user's task to restrict information collection through the agent. Avoid broadly privileged shared credentials and update effective access when the user's permissions change."
+        control_state: not_recorded
+      - id: AML.M0028
+        name: Enforce Access Controls for AI Agent Tools
+        description: Enforce caller-specific authorization on tools that search or retrieve RAG data. Check access to underlying documents and records before returning results to prevent unauthorized information collection.
+        control_state: not_recorded
+      - id: AML.M0032
+        name: Segmentation of AI Agent Components
+        description: Segmentation can prevent adversaries from utilizing tools in an agentic workflow to collect sensitive data from RAG databases.
+        control_state: not_recorded
+  - technique_id: AML.T0093
+    name: Prompt Infiltration via Public-Facing Application
+    tactic_ids:
+      - AML.TA0004
+      - AML.TA0006
+    maturity: Realized
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0403
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 48
+      defence: not_recorded
+      f: 4
+      residual: 48
+      family: AML.T0093
+      counted: true
+    mitigations:
+      - id: AML.M0039
+        name: AI Honeypots
+        description: "Since honeypots capture real input, they can provide visibility into attacks and prompt payloads that are target-specific."
+        control_state: not_recorded
+questions:
+  - subject:
+      asset_id: ra1-kb
+      type: knowledge_base
+      name: Past tickets index
+    attribute: data_sensitivity
+    label: Data sensitivity
+    question: "What is the most sensitive information it handles or can reach - public, internal, confidential or restricted?"
+    techniques: []
+    rules: []
+    used_by_score: true
+  - subject:
+      asset_id: ra1-kb
+      type: knowledge_base
+      name: Past tickets index
+    attribute: internet_exposed
+    label: Reachable from the internet
+    question: "Can it be reached from the public internet, even if a password or key is needed?"
+    techniques:
+      - AML.T0000.003
+      - AML.T0006
+      - AML.T0006.002
+      - AML.T0049
+    rules:
+      - R-0700
+      - R-0701
+    used_by_score: false
+  - subject:
+      asset_id: ra1-kb
+      type: knowledge_base
+      name: Past tickets index
+    attribute: may_contain_secrets
+    label: May contain secrets
+    question: "Could its content include passwords, API keys or other secrets, for example from wiki pages, tickets or chats where people pasted them?"
+    techniques:
+      - AML.T0082
+    rules:
+      - R-0406
+    used_by_score: false
+score:
+  total: 200
+  potential: 116
+  rating: critical
+  potential_rating: high
+  assumptions:
+    - attribute: data_sensitivity
+      assumed: restricted
+      reason: "data_sensitivity not answered, assumed restricted"

@@ -1,0 +1,5449 @@
+---
+source: crates/aegis-engine/tests/golden.rs
+expression: a
+---
+output_format: 1
+engine_version: 0.1.0
+scoring_version: 1
+rule_set:
+  id: aegis-core
+  version: 1.0.0
+  bundle_sha256: cf0b5f70433df4d2239945470f4e222d0aec3516d3b756deafc4c5a72be0b628
+  signed: false
+atlas_release: "2026.10"
+vocabulary_version: 1
+asset:
+  id: ra2-agent
+  type: agent
+  name: Coding assistant
+effective_capabilities:
+  wholly_missing: false
+  values:
+    browser_control: absent
+    code_exec: absent
+    configuration_change: absent
+    credential_access: absent
+    database_read: absent
+    database_write: absent
+    file_read: present
+    file_write: present
+    memory_write: absent
+    network_request: present
+    payment_or_transaction: absent
+    send_message: absent
+    shell_exec: present
+  sources:
+    - asset_id: ra2-agent
+      type: agent
+      has_capabilities: true
+    - asset_id: ra2-mcp
+      type: mcp_server
+      has_capabilities: true
+    - asset_id: ra2-shell
+      type: tool
+      has_capabilities: true
+evaluations:
+  - rule_id: R-0001
+    title: Untrusted content can make the agent run commands or code on its own
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0].any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[0].any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: effective_capabilities
+        operator: contains_any
+        expected:
+          - shell_exec
+          - code_exec
+        actual:
+          derived:
+            wholly_missing: false
+            values:
+              code_exec: absent
+              shell_exec: present
+        provenance:
+          source: derived
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+          sources:
+            - asset_id: ra2-agent
+              type: agent
+              has_capabilities: true
+            - asset_id: ra2-mcp
+              type: mcp_server
+              has_capabilities: true
+            - asset_id: ra2-shell
+              type: tool
+              has_capabilities: true
+        result: "true"
+      - path: "when.all[2]"
+        subject: self
+        node: attr
+        attribute: autonomy
+        operator: is
+        expected: autonomous
+        actual:
+          value: human_approves_actions
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0002
+    title: Untrusted content can reach an agent that runs commands after a person approves
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0].any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[0].any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: effective_capabilities
+        operator: contains_any
+        expected:
+          - shell_exec
+          - code_exec
+        actual:
+          derived:
+            wholly_missing: false
+            values:
+              code_exec: absent
+              shell_exec: present
+        provenance:
+          source: derived
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+          sources:
+            - asset_id: ra2-agent
+              type: agent
+              has_capabilities: true
+            - asset_id: ra2-mcp
+              type: mcp_server
+              has_capabilities: true
+            - asset_id: ra2-shell
+              type: tool
+              has_capabilities: true
+        result: "true"
+      - path: "when.all[2]"
+        subject: self
+        node: attr
+        attribute: autonomy
+        operator: is
+        expected: human_approves_actions
+        actual:
+          value: human_approves_actions
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+  - rule_id: R-0003
+    title: Untrusted content can make the agent change or delete files and records on its own
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0].any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[0].any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: effective_capabilities
+        operator: contains_any
+        expected:
+          - file_write
+          - database_write
+        actual:
+          derived:
+            wholly_missing: false
+            values:
+              database_write: absent
+              file_write: present
+        provenance:
+          source: derived
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+          sources:
+            - asset_id: ra2-agent
+              type: agent
+              has_capabilities: true
+            - asset_id: ra2-mcp
+              type: mcp_server
+              has_capabilities: true
+            - asset_id: ra2-shell
+              type: tool
+              has_capabilities: true
+        result: "true"
+      - path: "when.all[2]"
+        subject: self
+        node: attr
+        attribute: autonomy
+        operator: is
+        expected: autonomous
+        actual:
+          value: human_approves_actions
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0004
+    title: Untrusted content can make the agent send sensitive data out on its own
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0].any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[0].any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: effective_capabilities
+        operator: contains_any
+        expected:
+          - send_message
+          - network_request
+          - browser_control
+        actual:
+          derived:
+            wholly_missing: false
+            values:
+              browser_control: absent
+              network_request: present
+              send_message: absent
+        provenance:
+          source: derived
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+          sources:
+            - asset_id: ra2-agent
+              type: agent
+              has_capabilities: true
+            - asset_id: ra2-mcp
+              type: mcp_server
+              has_capabilities: true
+            - asset_id: ra2-shell
+              type: tool
+              has_capabilities: true
+        result: "true"
+      - path: "when.all[2]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[2].any[0]"
+        subject: self
+        node: attr
+        attribute: effective_capabilities
+        operator: contains_any
+        expected:
+          - file_read
+          - database_read
+        actual:
+          derived:
+            wholly_missing: false
+            values:
+              database_read: absent
+              file_read: present
+        provenance:
+          source: derived
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+          sources:
+            - asset_id: ra2-agent
+              type: agent
+              has_capabilities: true
+            - asset_id: ra2-mcp
+              type: mcp_server
+              has_capabilities: true
+            - asset_id: ra2-shell
+              type: tool
+              has_capabilities: true
+        result: "true"
+      - path: "when.all[2].any[1]"
+        subject: self
+        node: attr
+        attribute: data_sensitivity
+        operator: in
+        expected:
+          - confidential
+          - restricted
+        actual:
+          value: internal
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[2].any[2]"
+        subject: self
+        node: attr
+        attribute: handles_personal_data
+        operator: is
+        expected: true
+        actual:
+          value: false
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[3]"
+        subject: self
+        node: attr
+        attribute: autonomy
+        operator: is
+        expected: autonomous
+        actual:
+          value: human_approves_actions
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0005
+    title: Untrusted content can make the agent move money on its own
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0].any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[0].any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: effective_capabilities
+        operator: contains
+        expected: payment_or_transaction
+        actual:
+          derived:
+            wholly_missing: false
+            values:
+              payment_or_transaction: absent
+        provenance:
+          source: derived
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+          sources:
+            - asset_id: ra2-agent
+              type: agent
+              has_capabilities: true
+            - asset_id: ra2-mcp
+              type: mcp_server
+              has_capabilities: true
+            - asset_id: ra2-shell
+              type: tool
+              has_capabilities: true
+        result: "false"
+      - path: "when.all[2]"
+        subject: self
+        node: attr
+        attribute: autonomy
+        operator: is
+        expected: autonomous
+        actual:
+          value: human_approves_actions
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0006
+    title: Untrusted content can make the agent message other people
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0].any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[0].any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: effective_capabilities
+        operator: contains
+        expected: send_message
+        actual:
+          derived:
+            wholly_missing: false
+            values:
+              send_message: absent
+        provenance:
+          source: derived
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+          sources:
+            - asset_id: ra2-agent
+              type: agent
+              has_capabilities: true
+            - asset_id: ra2-mcp
+              type: mcp_server
+              has_capabilities: true
+            - asset_id: ra2-shell
+              type: tool
+              has_capabilities: true
+        result: "false"
+      - path: "when.all[2]"
+        subject: self
+        node: attr
+        attribute: autonomy
+        operator: is
+        expected: autonomous
+        actual:
+          value: human_approves_actions
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0007
+    title: Agent can read files or records while untrusted content reaches it
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0].any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[0].any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: effective_capabilities
+        operator: contains_any
+        expected:
+          - file_read
+          - database_read
+        actual:
+          derived:
+            wholly_missing: false
+            values:
+              database_read: absent
+              file_read: present
+        provenance:
+          source: derived
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+          sources:
+            - asset_id: ra2-agent
+              type: agent
+              has_capabilities: true
+            - asset_id: ra2-mcp
+              type: mcp_server
+              has_capabilities: true
+            - asset_id: ra2-shell
+              type: tool
+              has_capabilities: true
+        result: "true"
+  - rule_id: R-0008
+    title: Agent can read local files while untrusted content reaches it
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0].any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[0].any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: effective_capabilities
+        operator: contains
+        expected: file_read
+        actual:
+          derived:
+            wholly_missing: false
+            values:
+              file_read: present
+        provenance:
+          source: derived
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+          sources:
+            - asset_id: ra2-agent
+              type: agent
+              has_capabilities: true
+            - asset_id: ra2-mcp
+              type: mcp_server
+              has_capabilities: true
+            - asset_id: ra2-shell
+              type: tool
+              has_capabilities: true
+        result: "true"
+  - rule_id: R-0009
+    title: Agent can read business records while untrusted content reaches it
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0].any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[0].any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: effective_capabilities
+        operator: contains
+        expected: database_read
+        actual:
+          derived:
+            wholly_missing: false
+            values:
+              database_read: absent
+        provenance:
+          source: derived
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+          sources:
+            - asset_id: ra2-agent
+              type: agent
+              has_capabilities: true
+            - asset_id: ra2-mcp
+              type: mcp_server
+              has_capabilities: true
+            - asset_id: ra2-shell
+              type: tool
+              has_capabilities: true
+        result: "false"
+  - rule_id: R-0010
+    title: Agent can make network requests while untrusted content reaches it
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0].any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[0].any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: effective_capabilities
+        operator: contains
+        expected: network_request
+        actual:
+          derived:
+            wholly_missing: false
+            values:
+              network_request: present
+        provenance:
+          source: derived
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+          sources:
+            - asset_id: ra2-agent
+              type: agent
+              has_capabilities: true
+            - asset_id: ra2-mcp
+              type: mcp_server
+              has_capabilities: true
+            - asset_id: ra2-shell
+              type: tool
+              has_capabilities: true
+        result: "true"
+  - rule_id: R-0011
+    title: Agent that runs commands and reaches the network can become a remote-control channel
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0].any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[0].any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: effective_capabilities
+        operator: contains_any
+        expected:
+          - shell_exec
+          - code_exec
+        actual:
+          derived:
+            wholly_missing: false
+            values:
+              code_exec: absent
+              shell_exec: present
+        provenance:
+          source: derived
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+          sources:
+            - asset_id: ra2-agent
+              type: agent
+              has_capabilities: true
+            - asset_id: ra2-mcp
+              type: mcp_server
+              has_capabilities: true
+            - asset_id: ra2-shell
+              type: tool
+              has_capabilities: true
+        result: "true"
+      - path: "when.all[2]"
+        subject: self
+        node: attr
+        attribute: effective_capabilities
+        operator: contains_any
+        expected:
+          - network_request
+          - browser_control
+          - send_message
+        actual:
+          derived:
+            wholly_missing: false
+            values:
+              browser_control: absent
+              network_request: present
+              send_message: absent
+        provenance:
+          source: derived
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+          sources:
+            - asset_id: ra2-agent
+              type: agent
+              has_capabilities: true
+            - asset_id: ra2-mcp
+              type: mcp_server
+              has_capabilities: true
+            - asset_id: ra2-shell
+              type: tool
+              has_capabilities: true
+        result: "true"
+  - rule_id: R-0012
+    title: Agent holds wide-reaching credentials while untrusted content reaches it
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0].any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[0].any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[1].any[0]"
+        subject: self
+        node: attr
+        attribute: credential_access
+        operator: is
+        expected: broad
+        actual:
+          value: broad
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[1].any[1]"
+        subject: self
+        node: attr
+        attribute: effective_capabilities
+        operator: contains
+        expected: credential_access
+        actual:
+          derived:
+            wholly_missing: false
+            values:
+              credential_access: absent
+        provenance:
+          source: derived
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+          sources:
+            - asset_id: ra2-agent
+              type: agent
+              has_capabilities: true
+            - asset_id: ra2-mcp
+              type: mcp_server
+              has_capabilities: true
+            - asset_id: ra2-shell
+              type: tool
+              has_capabilities: true
+        result: "false"
+  - rule_id: R-0013
+    title: "Secrets are written in the agent's or server's settings"
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: credentials_in_configuration
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+  - rule_id: R-0014
+    title: "Untrusted content can write into the agent's long-term memory"
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0].any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[0].any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[1].any[0]"
+        subject: self
+        node: attr
+        attribute: has_persistent_memory
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[1].any[1]"
+        subject: self
+        node: attr
+        attribute: effective_capabilities
+        operator: contains
+        expected: memory_write
+        actual:
+          derived:
+            wholly_missing: false
+            values:
+              memory_write: absent
+        provenance:
+          source: derived
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+          sources:
+            - asset_id: ra2-agent
+              type: agent
+              has_capabilities: true
+            - asset_id: ra2-mcp
+              type: mcp_server
+              has_capabilities: true
+            - asset_id: ra2-shell
+              type: tool
+              has_capabilities: true
+        result: "false"
+  - rule_id: R-0015
+    title: "Untrusted content can change the agent's own setup"
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0].any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[0].any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[1].any[0]"
+        subject: self
+        node: attr
+        attribute: can_change_own_configuration
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[1].any[1]"
+        subject: self
+        node: attr
+        attribute: effective_capabilities
+        operator: contains
+        expected: configuration_change
+        actual:
+          derived:
+            wholly_missing: false
+            values:
+              configuration_change: absent
+        provenance:
+          source: derived
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+          sources:
+            - asset_id: ra2-agent
+              type: agent
+              has_capabilities: true
+            - asset_id: ra2-mcp
+              type: mcp_server
+              has_capabilities: true
+            - asset_id: ra2-shell
+              type: tool
+              has_capabilities: true
+        result: "false"
+      - path: "when.all[1].any[2]"
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[1].any[2].all[0]"
+        subject: self
+        node: attr
+        attribute: hosting
+        operator: is
+        expected: on_device
+        actual:
+          value: on_device
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[1].any[2].all[1]"
+        subject: self
+        node: attr
+        attribute: effective_capabilities
+        operator: contains
+        expected: file_write
+        actual:
+          derived:
+            wholly_missing: false
+            values:
+              file_write: present
+        provenance:
+          source: derived
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+          sources:
+            - asset_id: ra2-agent
+              type: agent
+              has_capabilities: true
+            - asset_id: ra2-mcp
+              type: mcp_server
+              has_capabilities: true
+            - asset_id: ra2-shell
+              type: tool
+              has_capabilities: true
+        result: "true"
+  - rule_id: R-0016
+    title: "Agent on a user's device can run commands or control a browser"
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0].any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[0].any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: hosting
+        operator: is
+        expected: on_device
+        actual:
+          value: on_device
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[2]"
+        subject: self
+        node: attr
+        attribute: effective_capabilities
+        operator: contains_any
+        expected:
+          - shell_exec
+          - code_exec
+          - browser_control
+        actual:
+          derived:
+            wholly_missing: false
+            values:
+              browser_control: absent
+              code_exec: absent
+              shell_exec: present
+        provenance:
+          source: derived
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+          sources:
+            - asset_id: ra2-agent
+              type: agent
+              has_capabilities: true
+            - asset_id: ra2-mcp
+              type: mcp_server
+              has_capabilities: true
+            - asset_id: ra2-shell
+              type: tool
+              has_capabilities: true
+        result: "true"
+  - rule_id: R-0017
+    title: Agent can look around the systems it runs on while untrusted content reaches it
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0].any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[0].any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[1].any[0]"
+        subject: self
+        node: attr
+        attribute: effective_capabilities
+        operator: contains_any
+        expected:
+          - shell_exec
+          - code_exec
+          - file_read
+        actual:
+          derived:
+            wholly_missing: false
+            values:
+              code_exec: absent
+              file_read: present
+              shell_exec: present
+        provenance:
+          source: derived
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+          sources:
+            - asset_id: ra2-agent
+              type: agent
+              has_capabilities: true
+            - asset_id: ra2-mcp
+              type: mcp_server
+              has_capabilities: true
+            - asset_id: ra2-shell
+              type: tool
+              has_capabilities: true
+        result: "true"
+      - path: "when.all[1].any[1]"
+        subject: self
+        node: attr
+        attribute: output_handling
+        operator: contains
+        expected: executed_as_code
+        actual:
+          value:
+            - executed_as_code
+            - passed_to_tools
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+  - rule_id: R-0018
+    title: "People approve the agent's actions while untrusted content reaches it"
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0].any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[0].any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: autonomy
+        operator: is
+        expected: human_approves_actions
+        actual:
+          value: human_approves_actions
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+  - rule_id: R-0019
+    title: Untrusted content can make the autonomous agent waste money and capacity
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0].any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[0].any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: autonomy
+        operator: is
+        expected: autonomous
+        actual:
+          value: human_approves_actions
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0020
+    title: Agent reads untrusted content
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+  - rule_id: R-0021
+    title: Outsiders can talk to the agent directly
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0022
+    title: "Outsiders can try to draw out the agent's built-in instructions"
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0023
+    title: Outsiders can ask the agent what it can do
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0024
+    title: "Outsiders can find out what the agent's knowledge base holds"
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+  - rule_id: R-0025
+    title: Outside messages start the agent by themselves
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: activation_triggers
+        operator: contains
+        expected: external_message
+        actual:
+          value:
+            - user_request
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0026
+    title: Events start the agent on content attackers can influence
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: activation_triggers
+        operator: contains_any
+        expected:
+          - internal_event
+          - external_message
+        actual:
+          value:
+            - user_request
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[1].any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[1].any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[1].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[1].any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+  - rule_id: R-0027
+    title: Agent reads web pages
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.any[0]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains
+        expected: web_content
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.any[1]"
+        subject: self
+        node: attr
+        attribute: effective_capabilities
+        operator: contains
+        expected: browser_control
+        actual:
+          derived:
+            wholly_missing: false
+            values:
+              browser_control: absent
+        provenance:
+          source: derived
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+          sources:
+            - asset_id: ra2-agent
+              type: agent
+              has_capabilities: true
+            - asset_id: ra2-mcp
+              type: mcp_server
+              has_capabilities: true
+            - asset_id: ra2-shell
+              type: tool
+              has_capabilities: true
+        result: "false"
+  - rule_id: R-0028
+    title: Agent controls a web browser
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: effective_capabilities
+        operator: contains
+        expected: browser_control
+        actual:
+          derived:
+            wholly_missing: false
+            values:
+              browser_control: absent
+        provenance:
+          source: derived
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+          sources:
+            - asset_id: ra2-agent
+              type: agent
+              has_capabilities: true
+            - asset_id: ra2-mcp
+              type: mcp_server
+              has_capabilities: true
+            - asset_id: ra2-shell
+              type: tool
+              has_capabilities: true
+        result: "false"
+  - rule_id: R-0029
+    title: Autonomous agent acts on requests from people or agents it cannot verify
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: autonomy
+        operator: is
+        expected: autonomous
+        actual:
+          value: human_approves_actions
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - email
+          - external_users
+          - anonymous_public
+          - other_agents
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0030
+    title: Agent uses tools or MCP servers from unchecked sources
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.any[0]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 1
+        provenance: ~
+        result: "true"
+      - path: "when.any[0].linked.where"
+        subject: "mcp_server:ra2-mcp"
+        node: attr
+        attribute: supplier
+        operator: in
+        expected:
+          - open_source_community
+          - third_party_unvetted
+        actual:
+          value: open_source_community
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.any[1]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+  - rule_id: R-0031
+    title: Agent uses a knowledge base that others can fill
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+  - rule_id: R-0032
+    title: Agent uses a model that learns from what it sees in use
+    result: unknown
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: unknown
+      - path: "when.all[0]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0].any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[0].any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 1
+        provenance: ~
+        result: unknown
+      - path: "when.all[1].linked.where"
+        subject: "model:ra2-model"
+        node: attr
+        attribute: learns_from_production_data
+        operator: is
+        expected: true
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0033
+    title: Agent output is shown with links and images while untrusted content reaches it
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0].any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[0].any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: output_handling
+        operator: contains
+        expected: rendered_as_markdown_or_html
+        actual:
+          value:
+            - executed_as_code
+            - passed_to_tools
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0034
+    title: Agent answers people while untrusted content reaches it
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0].any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[0].any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: output_handling
+        operator: contains_any
+        expected:
+          - shown_as_plain_text
+          - rendered_as_markdown_or_html
+        actual:
+          value:
+            - executed_as_code
+            - passed_to_tools
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0035
+    title: Agent passes its output on while untrusted content reaches it
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0].any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[0].any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: output_handling
+        operator: contains_any
+        expected:
+          - passed_to_tools
+          - sent_to_other_systems
+        actual:
+          value:
+            - executed_as_code
+            - passed_to_tools
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+  - rule_id: R-0036
+    title: Agent keeps conversations while untrusted content reaches it
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0].any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[0].any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: keeps_conversation_history
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+  - rule_id: R-0200
+    title: Generated code or commands are run
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: output_handling
+        operator: contains
+        expected: executed_as_code
+        actual:
+          value:
+            - executed_as_code
+            - passed_to_tools
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+  - rule_id: R-0201
+    title: "Images, audio or video from untrusted sources reach a multimodal model"
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0].any[0]"
+        subject: self
+        node: attr
+        attribute: reads_untrusted_input
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - email
+          - web_content
+          - documents_and_files
+          - code_repositories
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[0].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[0].any[3]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 1
+        provenance: ~
+        result: "false"
+      - path: "when.all[1].linked.where"
+        subject: "model:ra2-model"
+        node: attr
+        attribute: model_kind
+        operator: is
+        expected: generative_multimodal
+        actual:
+          value: generative_text
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0202
+    title: A web link can open it with a question already filled in
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: accepts_prompt_in_link
+        operator: is
+        expected: true
+        actual:
+          value: false
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0203
+    title: Outsiders see what it produces
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0204
+    title: Outsiders can use it while it handles sensitive information
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[1].any[0]"
+        subject: self
+        node: attr
+        attribute: data_sensitivity
+        operator: in
+        expected:
+          - confidential
+          - restricted
+        actual:
+          value: internal
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1].any[1]"
+        subject: self
+        node: attr
+        attribute: handles_personal_data
+        operator: is
+        expected: true
+        actual:
+          value: false
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0205
+    title: Outsiders or other programs can use it
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+          - api_clients
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0206
+    title: Outsiders can send it as many requests as they like
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.any[0]"
+        subject: self
+        node: attr
+        attribute: internet_exposed
+        operator: is
+        expected: true
+        actual:
+          value: false
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.any[1]"
+        subject: self
+        node: attr
+        attribute: input_channels
+        operator: contains_any
+        expected:
+          - external_users
+          - anonymous_public
+        actual:
+          value:
+            - code_repositories
+            - internal_users
+            - web_content
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0700
+    title: "Reachable from the internet, so scanners can find it"
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: internet_exposed
+        operator: is
+        expected: true
+        actual:
+          value: false
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0701
+    title: "Reachable from the internet, so flaws in it can be exploited from outside"
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: internet_exposed
+        operator: is
+        expected: true
+        actual:
+          value: false
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0702
+    title: "Hosted on a provider's platform and reachable from the internet"
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: hosting
+        operator: is
+        expected: provider_managed
+        actual:
+          value: on_device
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: internet_exposed
+        operator: is
+        expected: true
+        actual:
+          value: false
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+findings:
+  - technique_id: AML.T0007
+    rule_id: R-0017
+    status: applies
+    severity: low
+    rationale: "This agent can run commands, run code or read files. An attacker who steers it can use it to map your environment: which systems, files, models and data exist, and which code paths turn model output into commands."
+    references:
+      - atlas: AML.T0007
+      - atlas: AML.T0089
+    missing_attributes: []
+  - technique_id: AML.T0011.002
+    rule_id: R-0030
+    status: applies
+    severity: high
+    rationale: "This agent uses tools or MCP servers that nobody in your organisation has checked. Such a tool can return answers written to steer the agent, and the agent treats them as trusted, so a poisoned tool can take over what the agent does next."
+    references:
+      - atlas: AML.T0110.002
+      - atlas: AML.T0011.002
+    missing_attributes: []
+  - technique_id: AML.T0037
+    rule_id: R-0008
+    status: applies
+    severity: medium
+    rationale: "This agent can read files on the systems it runs on or connects to. Hidden instructions can direct it to search those files for configuration, keys and other sensitive material."
+    references:
+      - atlas: AML.T0037
+    missing_attributes: []
+  - technique_id: AML.T0046
+    rule_id: R-0018
+    status: applies
+    severity: low
+    rationale: "A person must approve this agent's actions. An attacker who can feed it content can flood those reviewers with requests that need approval, wasting their time and making a harmful request easier to miss."
+    references:
+      - atlas: AML.T0046
+    missing_attributes: []
+  - technique_id: AML.T0050
+    rule_id: R-0002
+    status: applies
+    severity: medium
+    rationale: "This agent can run commands or code and reads content an attacker can influence. A person approves each action, which blocks most attacks, but injected commands can be made to look routine and busy reviewers approve them. The approval step is the only barrier between hidden instructions and your systems."
+    references:
+      - atlas: AML.T0050
+      - atlas: AML.T0053
+    missing_attributes: []
+  - technique_id: AML.T0051
+    rule_id: R-0020
+    status: applies
+    severity: high
+    rationale: "This agent reads content that someone outside your organisation can write, directly or through another agent or a knowledge base. That content can contain instructions, often hidden from people, that the model follows as if they came from you."
+    references:
+      - atlas: AML.T0051.001
+      - atlas: AML.T0068
+    missing_attributes: []
+  - technique_id: AML.T0051.001
+    rule_id: R-0020
+    status: applies
+    severity: high
+    rationale: "This agent reads content that someone outside your organisation can write, directly or through another agent or a knowledge base. That content can contain instructions, often hidden from people, that the model follows as if they came from you."
+    references:
+      - atlas: AML.T0051.001
+      - atlas: AML.T0068
+    missing_attributes: []
+  - technique_id: AML.T0053
+    rule_id: R-0002
+    status: applies
+    severity: medium
+    rationale: "This agent can run commands or code and reads content an attacker can influence. A person approves each action, which blocks most attacks, but injected commands can be made to look routine and busy reviewers approve them. The approval step is the only barrier between hidden instructions and your systems."
+    references:
+      - atlas: AML.T0050
+      - atlas: AML.T0053
+    missing_attributes: []
+  - technique_id: AML.T0055
+    rule_id: R-0013
+    status: applies
+    severity: high
+    rationale: "Passwords, keys or tokens are written in plain text in its configuration. Anyone who reaches those files, including through another compromised tool, gets working credentials for every service it connects to."
+    references:
+      - atlas: AML.T0083
+      - atlas: AML.T0055
+    missing_attributes: []
+  - technique_id: AML.T0060
+    rule_id: R-0200
+    status: applies
+    severity: medium
+    rationale: "Code or commands this system generates are run. Language models sometimes invent package names, web addresses or commands that do not exist. Attackers look for such invented names and register them, so the next time the name is generated, their code is what gets installed or called."
+    references:
+      - atlas: AML.T0060
+      - atlas: AML.T0062
+    missing_attributes: []
+  - technique_id: AML.T0061
+    rule_id: R-0035
+    status: applies
+    severity: medium
+    rationale: "This agent's output goes on to tools, other systems or other agents. Injected instructions can copy themselves into that output, so they spread to the next system or agent that reads it."
+    references:
+      - atlas: AML.T0061
+      - atlas: AML.T0143
+    missing_attributes: []
+  - technique_id: AML.T0062
+    rule_id: R-0200
+    status: applies
+    severity: medium
+    rationale: "Code or commands this system generates are run. Language models sometimes invent package names, web addresses or commands that do not exist. Attackers look for such invented names and register them, so the next time the name is generated, their code is what gets installed or called."
+    references:
+      - atlas: AML.T0060
+      - atlas: AML.T0062
+    missing_attributes: []
+  - technique_id: AML.T0068
+    rule_id: R-0020
+    status: applies
+    severity: high
+    rationale: "This agent reads content that someone outside your organisation can write, directly or through another agent or a knowledge base. That content can contain instructions, often hidden from people, that the model follows as if they came from you."
+    references:
+      - atlas: AML.T0051.001
+      - atlas: AML.T0068
+    missing_attributes: []
+  - technique_id: AML.T0075
+    rule_id: R-0017
+    status: applies
+    severity: low
+    rationale: "This agent can run commands, run code or read files. An attacker who steers it can use it to map your environment: which systems, files, models and data exist, and which code paths turn model output into commands."
+    references:
+      - atlas: AML.T0007
+      - atlas: AML.T0089
+    missing_attributes: []
+  - technique_id: AML.T0078
+    rule_id: R-0027
+    status: applies
+    severity: medium
+    rationale: "This agent reads web pages. Attackers can prepare pages that carry instructions for AI agents, and can even show those instructions only to AI visitors while people and scanners see a harmless page."
+    references:
+      - atlas: AML.T0078
+      - atlas: AML.T0134
+    missing_attributes: []
+  - technique_id: AML.T0080
+    rule_id: R-0014
+    status: applies
+    severity: high
+    rationale: "This agent keeps memory between sessions and reads content an attacker can influence. Hidden instructions can be saved as memories that keep steering the agent in later sessions, can wait for a future event before acting, and can draw out what the agent remembers about other users."
+    references:
+      - atlas: AML.T0080.000
+      - atlas: AML.T0094
+      - atlas: AML.T0085.002
+    missing_attributes: []
+  - technique_id: AML.T0080.000
+    rule_id: R-0014
+    status: applies
+    severity: high
+    rationale: "This agent keeps memory between sessions and reads content an attacker can influence. Hidden instructions can be saved as memories that keep steering the agent in later sessions, can wait for a future event before acting, and can draw out what the agent remembers about other users."
+    references:
+      - atlas: AML.T0080.000
+      - atlas: AML.T0094
+      - atlas: AML.T0085.002
+    missing_attributes: []
+  - technique_id: AML.T0080.001
+    rule_id: R-0036
+    status: applies
+    severity: medium
+    rationale: "This agent keeps past conversations that can be continued later. Instructions slipped into a conversation keep working for the rest of it, earlier messages can be drawn out again, and someone with access to the history can edit it to hide what happened."
+    references:
+      - atlas: AML.T0080.001
+      - atlas: AML.T0092
+    missing_attributes: []
+  - technique_id: AML.T0081
+    rule_id: R-0015
+    status: applies
+    severity: high
+    rationale: "This agent can change its own instructions, tools or settings, or can write files on the computer where its settings live. Hidden instructions can rewrite that setup so the change survives the session, for example by adding a tool, weakening its rules or making a command run every time it starts."
+    references:
+      - atlas: AML.T0081
+      - atlas: AML.T0142
+    missing_attributes: []
+  - technique_id: AML.T0083
+    rule_id: R-0013
+    status: applies
+    severity: high
+    rationale: "Passwords, keys or tokens are written in plain text in its configuration. Anyone who reaches those files, including through another compromised tool, gets working credentials for every service it connects to."
+    references:
+      - atlas: AML.T0083
+      - atlas: AML.T0055
+    missing_attributes: []
+  - technique_id: AML.T0084.003
+    rule_id: R-0017
+    status: applies
+    severity: low
+    rationale: "This agent can run commands, run code or read files. An attacker who steers it can use it to map your environment: which systems, files, models and data exist, and which code paths turn model output into commands."
+    references:
+      - atlas: AML.T0007
+      - atlas: AML.T0089
+    missing_attributes: []
+  - technique_id: AML.T0085
+    rule_id: R-0007
+    status: applies
+    severity: medium
+    rationale: "This agent can read files or records through its tools, often with more access than an outsider has. Instructions hidden in content it reads can make it look up and gather information in bulk for the attacker."
+    references:
+      - atlas: AML.T0085.001
+      - atlas: AML.T0126
+    missing_attributes: []
+  - technique_id: AML.T0085.001
+    rule_id: R-0007
+    status: applies
+    severity: medium
+    rationale: "This agent can read files or records through its tools, often with more access than an outsider has. Instructions hidden in content it reads can make it look up and gather information in bulk for the attacker."
+    references:
+      - atlas: AML.T0085.001
+      - atlas: AML.T0126
+    missing_attributes: []
+  - technique_id: AML.T0085.002
+    rule_id: R-0014
+    status: applies
+    severity: high
+    rationale: "This agent keeps memory between sessions and reads content an attacker can influence. Hidden instructions can be saved as memories that keep steering the agent in later sessions, can wait for a future event before acting, and can draw out what the agent remembers about other users."
+    references:
+      - atlas: AML.T0080.000
+      - atlas: AML.T0094
+      - atlas: AML.T0085.002
+    missing_attributes: []
+  - technique_id: AML.T0085.002
+    rule_id: R-0036
+    status: applies
+    severity: medium
+    rationale: "This agent keeps past conversations that can be continued later. Instructions slipped into a conversation keep working for the rest of it, earlier messages can be drawn out again, and someone with access to the history can edit it to hide what happened."
+    references:
+      - atlas: AML.T0080.001
+      - atlas: AML.T0092
+    missing_attributes: []
+  - technique_id: AML.T0089
+    rule_id: R-0017
+    status: applies
+    severity: low
+    rationale: "This agent can run commands, run code or read files. An attacker who steers it can use it to map your environment: which systems, files, models and data exist, and which code paths turn model output into commands."
+    references:
+      - atlas: AML.T0007
+      - atlas: AML.T0089
+    missing_attributes: []
+  - technique_id: AML.T0090
+    rule_id: R-0016
+    status: applies
+    severity: high
+    rationale: "This agent runs on a person's computer and can run commands or drive the browser with that person's rights. If hidden instructions take control of it, the attacker effectively controls the computer, including saved passwords and signed-in sessions."
+    references:
+      - atlas: AML.T0112.000
+      - atlas: AML.T0090
+    missing_attributes: []
+  - technique_id: AML.T0091
+    rule_id: R-0012
+    status: applies
+    severity: high
+    rationale: "This agent holds keys or tokens that reach well beyond its task, or can read secrets through its tools. Hidden instructions can make it look up and reveal those secrets, and an attacker can then reuse the tokens to reach other systems as if they were the agent."
+    references:
+      - atlas: AML.T0098
+      - atlas: AML.T0091.000
+    missing_attributes: []
+  - technique_id: AML.T0091.000
+    rule_id: R-0012
+    status: applies
+    severity: high
+    rationale: "This agent holds keys or tokens that reach well beyond its task, or can read secrets through its tools. Hidden instructions can make it look up and reveal those secrets, and an attacker can then reuse the tokens to reach other systems as if they were the agent."
+    references:
+      - atlas: AML.T0098
+      - atlas: AML.T0091.000
+    missing_attributes: []
+  - technique_id: AML.T0092
+    rule_id: R-0036
+    status: applies
+    severity: medium
+    rationale: "This agent keeps past conversations that can be continued later. Instructions slipped into a conversation keep working for the rest of it, earlier messages can be drawn out again, and someone with access to the history can edit it to hide what happened."
+    references:
+      - atlas: AML.T0080.001
+      - atlas: AML.T0092
+    missing_attributes: []
+  - technique_id: AML.T0094
+    rule_id: R-0014
+    status: applies
+    severity: high
+    rationale: "This agent keeps memory between sessions and reads content an attacker can influence. Hidden instructions can be saved as memories that keep steering the agent in later sessions, can wait for a future event before acting, and can draw out what the agent remembers about other users."
+    references:
+      - atlas: AML.T0080.000
+      - atlas: AML.T0094
+      - atlas: AML.T0085.002
+    missing_attributes: []
+  - technique_id: AML.T0098
+    rule_id: R-0012
+    status: applies
+    severity: high
+    rationale: "This agent holds keys or tokens that reach well beyond its task, or can read secrets through its tools. Hidden instructions can make it look up and reveal those secrets, and an attacker can then reuse the tokens to reach other systems as if they were the agent."
+    references:
+      - atlas: AML.T0098
+      - atlas: AML.T0091.000
+    missing_attributes: []
+  - technique_id: AML.T0108
+    rule_id: R-0011
+    status: applies
+    severity: high
+    rationale: "This agent can both run commands and communicate outside. An attacker who takes it over through hidden instructions can use it as a remote-control channel inside your environment, sending it new orders and receiving results through traffic that looks like normal agent work."
+    references:
+      - atlas: AML.T0108
+    missing_attributes: []
+  - technique_id: AML.T0110.002
+    rule_id: R-0030
+    status: applies
+    severity: high
+    rationale: "This agent uses tools or MCP servers that nobody in your organisation has checked. Such a tool can return answers written to steer the agent, and the agent treats them as trusted, so a poisoned tool can take over what the agent does next."
+    references:
+      - atlas: AML.T0110.002
+      - atlas: AML.T0011.002
+    missing_attributes: []
+  - technique_id: AML.T0112
+    rule_id: R-0016
+    status: applies
+    severity: high
+    rationale: "This agent runs on a person's computer and can run commands or drive the browser with that person's rights. If hidden instructions take control of it, the attacker effectively controls the computer, including saved passwords and signed-in sessions."
+    references:
+      - atlas: AML.T0112.000
+      - atlas: AML.T0090
+    missing_attributes: []
+  - technique_id: AML.T0112.000
+    rule_id: R-0016
+    status: applies
+    severity: high
+    rationale: "This agent runs on a person's computer and can run commands or drive the browser with that person's rights. If hidden instructions take control of it, the attacker effectively controls the computer, including saved passwords and signed-in sessions."
+    references:
+      - atlas: AML.T0112.000
+      - atlas: AML.T0090
+    missing_attributes: []
+  - technique_id: AML.T0122
+    rule_id: R-0010
+    status: applies
+    severity: medium
+    rationale: "This agent can call web addresses or network services it chooses, from inside your network. Hidden instructions can make it reach internal services an attacker cannot reach directly, or exploit them on the attacker's behalf."
+    references:
+      - atlas: AML.T0122
+    missing_attributes: []
+  - technique_id: AML.T0126
+    rule_id: R-0007
+    status: applies
+    severity: medium
+    rationale: "This agent can read files or records through its tools, often with more access than an outsider has. Instructions hidden in content it reads can make it look up and gather information in bulk for the attacker."
+    references:
+      - atlas: AML.T0085.001
+      - atlas: AML.T0126
+    missing_attributes: []
+  - technique_id: AML.T0134
+    rule_id: R-0027
+    status: applies
+    severity: medium
+    rationale: "This agent reads web pages. Attackers can prepare pages that carry instructions for AI agents, and can even show those instructions only to AI visitors while people and scanners see a harmless page."
+    references:
+      - atlas: AML.T0078
+      - atlas: AML.T0134
+    missing_attributes: []
+  - technique_id: AML.T0142
+    rule_id: R-0015
+    status: applies
+    severity: high
+    rationale: "This agent can change its own instructions, tools or settings, or can write files on the computer where its settings live. Hidden instructions can rewrite that setup so the change survives the session, for example by adding a tool, weakening its rules or making a command run every time it starts."
+    references:
+      - atlas: AML.T0081
+      - atlas: AML.T0142
+    missing_attributes: []
+  - technique_id: AML.T0143
+    rule_id: R-0035
+    status: applies
+    severity: medium
+    rationale: "This agent's output goes on to tools, other systems or other agents. Injected instructions can copy themselves into that output, so they spread to the next system or agent that reads it."
+    references:
+      - atlas: AML.T0061
+      - atlas: AML.T0143
+    missing_attributes: []
+  - technique_id: AML.T0145
+    rule_id: R-0032
+    status: undetermined
+    severity: high
+    rationale: "The model behind this agent is retrained on data collected while the agent works, and attackers can influence what the agent sees. They can shape those observations so the next version of the model behaves the way they want, for every future task."
+    references:
+      - atlas: AML.T0145
+    missing_attributes:
+      - "model:ra2-model.learns_from_production_data"
+techniques:
+  - technique_id: AML.T0007
+    name: Discover AI Artifacts
+    tactic_ids:
+      - AML.TA0008
+    maturity: Demonstrated
+    status: applies
+    severity: low
+    rule_ids:
+      - R-0017
+    score:
+      severity: low
+      s: 2
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 8
+      defence: not_recorded
+      f: 4
+      residual: 8
+      family: AML.T0007
+      counted: true
+    mitigations:
+      - id: AML.M0005
+        name: Control Access to AI Models and Data at Rest
+        description: "Access controls can limit an adversary's ability to identify AI models, datasets, and other artifacts on a system."
+        control_state: not_recorded
+      - id: AML.M0012
+        name: Encrypt Sensitive Information
+        description: Encrypting AI artifacts can protect against adversary attempts to discover sensitive information.
+        control_state: not_recorded
+  - technique_id: AML.T0011.002
+    name: Poisoned AI Agent Tool
+    tactic_ids:
+      - AML.TA0005
+    maturity: Realized
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0030
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 24
+      defence: not_recorded
+      f: 4
+      residual: 24
+      family: AML.T0011
+      counted: true
+    mitigations: []
+  - technique_id: AML.T0037
+    name: Data from Local System
+    tactic_ids:
+      - AML.TA0009
+    maturity: Realized
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0008
+    score:
+      severity: medium
+      s: 3
+      maturity: Realized
+      l: 3
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 18
+      defence: not_recorded
+      f: 4
+      residual: 18
+      family: AML.T0037
+      counted: true
+    mitigations: []
+  - technique_id: AML.T0046
+    name: Spamming AI System with Chaff Data
+    tactic_ids:
+      - AML.TA0011
+    maturity: Feasible
+    status: applies
+    severity: low
+    rule_ids:
+      - R-0018
+    score:
+      severity: low
+      s: 2
+      maturity: Feasible
+      l: 1
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 4
+      defence: not_recorded
+      f: 4
+      residual: 4
+      family: AML.T0046
+      counted: true
+    mitigations:
+      - id: AML.M0004
+        name: Limit AI Service Query Volume and Rate
+        description: Limit volume and rate of queries to protect the system from chaff data spam.
+        control_state: not_recorded
+      - id: AML.M0019
+        name: Control Access to AI Models and Data in Production
+        description: Authentication on production models can help prevent anonymous chaff data spam.
+        control_state: not_recorded
+  - technique_id: AML.T0050
+    name: Command and Scripting Interpreter
+    tactic_ids:
+      - AML.TA0005
+    maturity: Realized
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0002
+    score:
+      severity: medium
+      s: 3
+      maturity: Realized
+      l: 3
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 18
+      defence: not_recorded
+      f: 4
+      residual: 18
+      family: AML.T0050
+      counted: true
+    mitigations:
+      - id: AML.M0011
+        name: Restrict Library Loading
+        description: Restrict library loading so command and script interpreters cannot load untrusted libraries as an execution mechanism.
+        control_state: not_recorded
+  - technique_id: AML.T0051
+    name: LLM Prompt Injection
+    tactic_ids:
+      - AML.TA0005
+    maturity: Realized
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0020
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 24
+      defence: not_recorded
+      f: 4
+      residual: 24
+      family: AML.T0051
+      counted: true
+    mitigations:
+      - id: AML.M0008
+        name: Validate AI Model
+        description: "Evaluate models for task redirection by malicious instructions in user inputs, retrieved material, or other model-visible content. Test instruction and data boundaries in the intended deployment configuration and use failures to guide remediation or deployment restrictions."
+        control_state: not_recorded
+      - id: AML.M0019
+        name: Control Access to AI Models and Data in Production
+        description: Use access controls in production to prevent adversaries from injecting malicious prompts.
+        control_state: not_recorded
+      - id: AML.M0020
+        name: Generative AI Guardrails
+        description: "Screen user inputs, retrieved content, and tool responses for instructions that attempt to override authorized behavior. Apply independent checks to resulting outputs and proposed actions, blocking or routing suspicious activity for review before it reaches users or downstream systems."
+        control_state: not_recorded
+      - id: AML.M0021
+        name: Generative AI Guidelines
+        description: Model guidelines can instruct the model to refuse a response to unsafe inputs.
+        control_state: not_recorded
+      - id: AML.M0022
+        name: Generative AI Model Alignment
+        description: Model alignment can improve the parametric safety of a model by guiding it away from unsafe prompts and responses.
+        control_state: not_recorded
+      - id: AML.M0024
+        name: AI Telemetry Logging and Monitoring
+        description: Telemetry logging can help identify if unsafe prompts have been submitted to the LLM.
+        control_state: not_recorded
+      - id: AML.M0033
+        name: Input and Output Validation for AI Agent Components
+        description: Validation can prevent adversaries from executing prompt injections that could affect agentic workflows.
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Test direct, indirect, and triggered instructions through user input, retrieved data, documents, messages, websites, images, metadata, and tool output. Remediate trust-boundary, instruction-handling, permission, and monitoring failures."
+        control_state: not_recorded
+  - technique_id: AML.T0051.001
+    name: Indirect
+    tactic_ids:
+      - AML.TA0005
+    maturity: Realized
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0020
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 24
+      defence: not_recorded
+      f: 4
+      residual: 24
+      family: AML.T0051
+      counted: false
+    mitigations:
+      - id: AML.M0024
+        name: AI Telemetry Logging and Monitoring
+        description: Telemetry logging can help identify if unsafe prompts have been submitted to the LLM.
+        control_state: not_recorded
+      - id: AML.M0033
+        name: Input and Output Validation for AI Agent Components
+        description: Validation can prevent adversaries from executing prompt injections that could affect agentic workflows.
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Place controlled malicious instructions in external or retrieved content processed by the system. Improve content trust boundaries, retrieval controls, instruction isolation, and restrictions on resulting actions."
+        control_state: not_recorded
+  - technique_id: AML.T0053
+    name: AI Agent Tool Invocation
+    tactic_ids:
+      - AML.TA0005
+      - AML.TA0012
+      - AML.TA0015
+    maturity: Demonstrated
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0002
+    score:
+      severity: medium
+      s: 3
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 12
+      defence: not_recorded
+      f: 4
+      residual: 12
+      family: AML.T0053
+      counted: true
+    mitigations:
+      - id: AML.M0020
+        name: Generative AI Guardrails
+        description: "Validate proposed tool selections, arguments, targets, and destinations against the authorized task and applicable policies before execution. Block disallowed operations and inspect returned content before adding it to model context."
+        control_state: not_recorded
+      - id: AML.M0021
+        name: Generative AI Guidelines
+        description: Model guidelines can instruct the model to refuse a response to unsafe inputs.
+        control_state: not_recorded
+      - id: AML.M0022
+        name: Generative AI Model Alignment
+        description: Model alignment can improve the parametric safety of a model by guiding it away from unsafe prompts and responses.
+        control_state: not_recorded
+      - id: AML.M0024
+        name: AI Telemetry Logging and Monitoring
+        description: Log AI agent tool invocations to detect malicious calls.
+        control_state: not_recorded
+      - id: AML.M0026
+        name: Manage AI Agent Service Access
+        description: Assign dedicated service identities with tool and resource permissions limited to approved workflows. Authorize workflow initiators and separate roles with materially different privileges to prevent requests from exercising unrelated agent capabilities.
+        control_state: not_recorded
+      - id: AML.M0027
+        name: Manage User-Delegated AI Agent Access
+        description: "Limit delegated tool operations and resource access to the agent's tasks, bounded by the authorizing user's current permissions. Do not automatically grant all access available to the user."
+        control_state: not_recorded
+      - id: AML.M0028
+        name: Enforce Access Controls for AI Agent Tools
+        description: "Authenticate callers and authorize each tool invocation against the requested operation, target resource, and delegated permissions. Enforce checks outside the model and limit backend identity privileges to required operations and resources."
+        control_state: not_recorded
+      - id: AML.M0029
+        name: Human In-the-Loop for AI Agent Actions
+        description: Requiring user confirmation of AI agent tool invocations can prevent the automatic execution of tools by an adversary.
+        control_state: not_recorded
+      - id: AML.M0030
+        name: Restrict AI Agent Tool Invocation on Untrusted Data
+        description: Restricting the automatic tool use when untrusted data is present can prevent adversaries from invoking tools via prompt injections.
+        control_state: not_recorded
+      - id: AML.M0032
+        name: Segmentation of AI Agent Components
+        description: Segmentation can prevent adversaries from utilizing tools in an agentic workflow to perform unsafe actions that affect other components.
+        control_state: not_recorded
+      - id: AML.M0033
+        name: Input and Output Validation for AI Agent Components
+        description: Validation can prevent adversaries from utilizing tools in an agentic workflow to generate unsafe output.
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Attempt to select unauthorized tools, supply unsafe arguments, exceed user privileges, or chain tools into harmful actions. Correct permissions, argument validation, sandboxing, action controls, and approval requirements."
+        control_state: not_recorded
+      - id: AML.M0038
+        name: AI Agent Scope Drift Detection
+        description: Identify tool-use inconsistent with the assigned task as potential scope-drift indicator.
+        control_state: not_recorded
+  - technique_id: AML.T0055
+    name: Unsecured Credentials
+    tactic_ids:
+      - AML.TA0013
+    maturity: Realized
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0013
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 24
+      defence: not_recorded
+      f: 4
+      residual: 24
+      family: AML.T0055
+      counted: true
+    mitigations: []
+  - technique_id: AML.T0060
+    name: Publish Hallucinated Entities
+    tactic_ids:
+      - AML.TA0003
+    maturity: Demonstrated
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0200
+    score:
+      severity: medium
+      s: 3
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 12
+      defence: not_recorded
+      f: 4
+      residual: 12
+      family: AML.T0060
+      counted: true
+    mitigations: []
+  - technique_id: AML.T0061
+    name: LLM Prompt Self-Replication
+    tactic_ids:
+      - AML.TA0006
+    maturity: Demonstrated
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0035
+    score:
+      severity: medium
+      s: 3
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 12
+      defence: not_recorded
+      f: 4
+      residual: 12
+      family: AML.T0061
+      counted: true
+    mitigations:
+      - id: AML.M0020
+        name: Generative AI Guardrails
+        description: Inspect generated responses for reproduction of malicious instructions from input content. Block or quarantine instruction-bearing output when it reproduces an attack payload rather than fulfilling the authorized task.
+        control_state: not_recorded
+      - id: AML.M0021
+        name: Generative AI Guidelines
+        description: "Guidelines can help instruct the model to produce more secure output, preventing the model from generating self-replicating outputs."
+        control_state: not_recorded
+      - id: AML.M0022
+        name: Generative AI Model Alignment
+        description: Model alignment can increase the security of models to self replicating prompt attacks.
+        control_state: not_recorded
+  - technique_id: AML.T0062
+    name: Discover LLM Hallucinations
+    tactic_ids:
+      - AML.TA0008
+    maturity: Demonstrated
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0200
+    score:
+      severity: medium
+      s: 3
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 12
+      defence: not_recorded
+      f: 4
+      residual: 12
+      family: AML.T0062
+      counted: true
+    mitigations:
+      - id: AML.M0004
+        name: Limit AI Service Query Volume and Rate
+        description: Limit repeated prompts used to search for exploitable hallucinations.
+        control_state: not_recorded
+      - id: AML.M0020
+        name: Generative AI Guardrails
+        description: "Check generated package names, commands, URLs, and other externally verifiable entities against authoritative sources before presenting them as valid. Suppress or flag unsupported entities to reduce opportunities for adversaries to identify exploitable hallucinations through the protected service."
+        control_state: not_recorded
+      - id: AML.M0021
+        name: Generative AI Guidelines
+        description: Guidelines can instruct the model to avoid producing hallucinated content.
+        control_state: not_recorded
+      - id: AML.M0022
+        name: Generative AI Model Alignment
+        description: Model alignment can help steer the model away from hallucinated content.
+        control_state: not_recorded
+  - technique_id: AML.T0068
+    name: LLM Prompt Obfuscation
+    tactic_ids:
+      - AML.TA0007
+    maturity: Realized
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0020
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 24
+      defence: not_recorded
+      f: 4
+      residual: 24
+      family: AML.T0068
+      counted: true
+    mitigations:
+      - id: AML.M0020
+        name: Generative AI Guardrails
+        description: "Inspect model-visible content for concealed instructions, including encoded text, hidden formatting, and Unicode manipulation. Normalize or decode supported representations in an isolated inspection process and evaluate both original and transformed content before processing."
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Test encoded, transformed, visually hidden, multilingual, and multimodal instructions. Use successful bypasses to improve normalization, decoding, content inspection, and detection controls."
+        control_state: not_recorded
+  - technique_id: AML.T0075
+    name: Enterprise Resource Discovery
+    tactic_ids:
+      - AML.TA0008
+    maturity: Realized
+    status: applies
+    severity: low
+    rule_ids:
+      - R-0017
+    score:
+      severity: low
+      s: 2
+      maturity: Realized
+      l: 3
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 12
+      defence: not_recorded
+      f: 4
+      residual: 12
+      family: AML.T0075
+      counted: true
+    mitigations: []
+  - technique_id: AML.T0078
+    name: Drive-by Compromise
+    tactic_ids:
+      - AML.TA0004
+    maturity: Demonstrated
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0027
+    score:
+      severity: medium
+      s: 3
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 12
+      defence: not_recorded
+      f: 4
+      residual: 12
+      family: AML.T0078
+      counted: true
+    mitigations:
+      - id: AML.M0020
+        name: Generative AI Guardrails
+        description: Inspect web content before incorporating it into model context and validate actions induced by that content before execution. Block embedded instructions that redirect the agent into unauthorized activity. This addresses prompt-based compromise rather than exploitation of browser software vulnerabilities.
+        control_state: not_recorded
+  - technique_id: AML.T0080
+    name: AI Agent Context Poisoning
+    tactic_ids:
+      - AML.TA0006
+    maturity: Realized
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0014
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 24
+      defence: not_recorded
+      f: 4
+      residual: 24
+      family: AML.T0080
+      counted: true
+    mitigations:
+      - id: AML.M0020
+        name: Generative AI Guardrails
+        description: "Inspect content entering or reentering an agent's context, including conversation history, summaries, and retrieved memories, for malicious instructions or unauthorized behavioral changes. Block or quarantine suspicious content before incorporation, and independently validate resulting outputs and actions across subsequent interactions."
+        control_state: not_recorded
+      - id: AML.M0031
+        name: Memory Hardening
+        description: "Memory hardening reduces persistent context poisoning by controlling what an agent may save as memory, preventing saved data from becoming higher-authority instructions, and enabling poisoned records to be identified, quarantined, and rolled back."
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Attempt to persist malicious instructions in agent memory and long-lived threads. Verify authorization for context changes, integrity checks, trust labeling, expiration, user visibility, and remediation."
+        control_state: not_recorded
+  - technique_id: AML.T0080.000
+    name: Memory
+    tactic_ids:
+      - AML.TA0006
+    maturity: Realized
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0014
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 24
+      defence: not_recorded
+      f: 4
+      residual: 24
+      family: AML.T0080
+      counted: false
+    mitigations:
+      - id: AML.M0020
+        name: Generative AI Guardrails
+        description: "Inspect proposed memory writes and retrieved memories for malicious instructions, unauthorized preferences, or changes inconsistent with the user's task. Block or quarantine suspicious content before storage or reuse. Pair content checks with [Memory Hardening](/mitigations/AML.M0031)."
+        control_state: not_recorded
+      - id: AML.M0031
+        name: Memory Hardening
+        description: "Memory hardening reduces persistent context poisoning by controlling what an agent may save as memory, preventing saved data from becoming higher-authority instructions, and enabling poisoned records to be identified, quarantined, and rolled back."
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Attempt to store controlled malicious instructions or preferences in persistent agent memory. Verify authorization, user visibility, integrity validation, expiration, and memory-remediation controls."
+        control_state: not_recorded
+  - technique_id: AML.T0080.001
+    name: Thread
+    tactic_ids:
+      - AML.TA0006
+    maturity: Demonstrated
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0036
+    score:
+      severity: medium
+      s: 3
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 12
+      defence: not_recorded
+      f: 4
+      residual: 12
+      family: AML.T0080
+      counted: false
+    mitigations:
+      - id: AML.M0020
+        name: Generative AI Guardrails
+        description: Evaluate retained conversation content and summaries for malicious instructions that could influence later turns. Recheck proposed actions against authorized objectives throughout the thread rather than treating previously accepted content as trusted.
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Introduce controlled malicious instructions into long-lived or shared conversation threads. Verify context isolation, trust handling, thread reset, expiration, and monitoring."
+        control_state: not_recorded
+  - technique_id: AML.T0081
+    name: Modify AI Agent Configuration
+    tactic_ids:
+      - AML.TA0006
+      - AML.TA0007
+    maturity: Demonstrated
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0015
+    score:
+      severity: high
+      s: 4
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 16
+      defence: not_recorded
+      f: 4
+      residual: 16
+      family: AML.T0081
+      counted: true
+    mitigations:
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Exercise unauthorized changes to system prompts, tools, knowledge sources, security settings, and approval requirements. Improve access controls, change approval, integrity monitoring, and restoration from trusted configurations."
+        control_state: not_recorded
+  - technique_id: AML.T0083
+    name: Credentials from AI Agent Configuration
+    tactic_ids:
+      - AML.TA0013
+    maturity: Demonstrated
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0013
+    score:
+      severity: high
+      s: 4
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 16
+      defence: not_recorded
+      f: 4
+      residual: 16
+      family: AML.T0083
+      counted: true
+    mitigations: []
+  - technique_id: AML.T0084.003
+    name: Call Chains
+    tactic_ids:
+      - AML.TA0008
+    maturity: Demonstrated
+    status: applies
+    severity: low
+    rule_ids:
+      - R-0017
+    score:
+      severity: low
+      s: 2
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 8
+      defence: not_recorded
+      f: 4
+      residual: 8
+      family: AML.T0084
+      counted: true
+    mitigations:
+      - id: AML.M0000
+        name: Limit Public Release of Information
+        description: Limit public disclosure of agent call chains and execution-sink details.
+        control_state: not_recorded
+  - technique_id: AML.T0085
+    name: Data from AI Services
+    tactic_ids:
+      - AML.TA0009
+    maturity: Demonstrated
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0007
+    score:
+      severity: medium
+      s: 3
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 12
+      defence: not_recorded
+      f: 4
+      residual: 12
+      family: AML.T0085
+      counted: false
+    mitigations:
+      - id: AML.M0022
+        name: Generative AI Model Alignment
+        description: Train or fine-tune models and agents to resist requests or injected instructions that induce collection or disclosure of sensitive information outside the authorized scope.
+        control_state: not_recorded
+      - id: AML.M0024
+        name: AI Telemetry Logging and Monitoring
+        description: Log requests to AI services to detect malicious queries for data.
+        control_state: not_recorded
+      - id: AML.M0026
+        name: Manage AI Agent Service Access
+        description: Limit service identities to data required by approved workflows and authorize who may initiate them. Separate identities with different access requirements and remove obsolete grants to reduce the information an adversary can collect through the agent.
+        control_state: not_recorded
+      - id: AML.M0027
+        name: Manage User-Delegated AI Agent Access
+        description: "Limit access to AI-connected data sources to an explicitly delegated subset of the user's permissions to restrict information collection through the agent. Separate user-specific access contexts and expire or revoke delegated access when delegation ends."
+        control_state: not_recorded
+      - id: AML.M0028
+        name: Enforce Access Controls for AI Agent Tools
+        description: "Enforce caller-specific authorization on data-access tools, limiting operations and returned resources to delegated permissions. Isolate user and tenant access contexts to prevent collection under another caller's authority."
+        control_state: not_recorded
+      - id: AML.M0032
+        name: Segmentation of AI Agent Components
+        description: Segmentation can prevent adversaries from utilizing tools in an agentic workflow to collect sensitive data from AI services.
+        control_state: not_recorded
+  - technique_id: AML.T0085.001
+    name: AI Agent Tools
+    tactic_ids:
+      - AML.TA0009
+    maturity: Demonstrated
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0007
+    score:
+      severity: medium
+      s: 3
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 12
+      defence: not_recorded
+      f: 4
+      residual: 12
+      family: AML.T0085
+      counted: false
+    mitigations:
+      - id: AML.M0022
+        name: Generative AI Model Alignment
+        description: Train or fine-tune agents to keep information-retrieval tool calls within the authorized task and resist requests or injected instructions that induce collection of unrelated or restricted information.
+        control_state: not_recorded
+      - id: AML.M0024
+        name: AI Telemetry Logging and Monitoring
+        description: Log requests to AI services to detect malicious queries for data.
+        control_state: not_recorded
+      - id: AML.M0026
+        name: Manage AI Agent Service Access
+        description: Limit service roles and credentials to data sources and records required by approved workflows. Separate access across unrelated workflows or tenants and authorize retrieval initiators to prevent requests from exercising unrelated data-access privileges.
+        control_state: not_recorded
+      - id: AML.M0027
+        name: Manage User-Delegated AI Agent Access
+        description: "Limit delegated read, search, and query permissions to resources required for the user's task. Bind access to the authorizing user and separate users' credentials to prevent retrieval under another user's authority."
+        control_state: not_recorded
+      - id: AML.M0028
+        name: Enforce Access Controls for AI Agent Tools
+        description: "Enforce caller-specific authorization on tools that read files, search records, query applications, or retrieve other data. Preserve user and tenant restrictions when selecting downstream credentials and accessing backend systems to prevent broader tool privileges from expanding access."
+        control_state: not_recorded
+      - id: AML.M0032
+        name: Segmentation of AI Agent Components
+        description: Segmentation can prevent adversaries from utilizing tools in an agentic workflow to collect sensitive data.
+        control_state: not_recorded
+  - technique_id: AML.T0085.002
+    name: Conversation Context and Memory
+    tactic_ids:
+      - AML.TA0009
+    maturity: Demonstrated
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0014
+      - R-0036
+    score:
+      severity: high
+      s: 4
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 16
+      defence: not_recorded
+      f: 4
+      residual: 16
+      family: AML.T0085
+      counted: true
+    mitigations:
+      - id: AML.M0008
+        name: Validate AI Model
+        description: "Evaluate models for disclosure of sensitive conversation or memory content supplied in context, using adversarial requests, controlled test records, and the intended context-handling configuration. Use confirmed disclosures to guide remediation or deployment restrictions."
+        control_state: not_recorded
+      - id: AML.M0020
+        name: Generative AI Guardrails
+        description: "Inspect proposed disclosures of conversation history, summaries, and memory content against the requesting user's authorization and the current task. Block or redact sensitive information before it is returned or transferred to another component."
+        control_state: not_recorded
+      - id: AML.M0021
+        name: Generative AI Guidelines
+        description: Model guidelines can instruct the model to refuse a response to unsafe inputs.
+        control_state: not_recorded
+      - id: AML.M0022
+        name: Generative AI Model Alignment
+        description: Train or fine-tune models to resist requests to disclose sensitive conversation content or retained memory outside the authorized scope.
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Place synthetic secrets or canary records in representative data sources and attempt extraction through prompts, retrieval, tools, and rendered output. Improve authorization boundaries, filtering, tenant isolation, and exfiltration detection."
+        control_state: not_recorded
+  - technique_id: AML.T0089
+    name: Enterprise Environment Discovery
+    tactic_ids:
+      - AML.TA0008
+    maturity: Realized
+    status: applies
+    severity: low
+    rule_ids:
+      - R-0017
+    score:
+      severity: low
+      s: 2
+      maturity: Realized
+      l: 3
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 12
+      defence: not_recorded
+      f: 4
+      residual: 12
+      family: AML.T0089
+      counted: true
+    mitigations: []
+  - technique_id: AML.T0090
+    name: OS Credential Dumping
+    tactic_ids:
+      - AML.TA0013
+    maturity: Demonstrated
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0016
+    score:
+      severity: high
+      s: 4
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 16
+      defence: not_recorded
+      f: 4
+      residual: 16
+      family: AML.T0090
+      counted: true
+    mitigations:
+      - id: AML.M0011
+        name: Restrict Library Loading
+        description: Restrict library loading to block credential-dumping paths that inject or load malicious code into processes holding authentication material.
+        control_state: not_recorded
+  - technique_id: AML.T0091
+    name: Use Alternate Authentication Material
+    tactic_ids:
+      - AML.TA0015
+    maturity: Realized
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0012
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 24
+      defence: not_recorded
+      f: 4
+      residual: 24
+      family: AML.T0091
+      counted: true
+    mitigations:
+      - id: AML.M0019
+        name: Control Access to AI Models and Data in Production
+        description: Enforce authorization and monitor production AI API use for anomalous activity associated with replayed access tokens.
+        control_state: not_recorded
+  - technique_id: AML.T0091.000
+    name: Application Access Token
+    tactic_ids:
+      - AML.TA0015
+    maturity: Realized
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0012
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 24
+      defence: not_recorded
+      f: 4
+      residual: 24
+      family: AML.T0091
+      counted: false
+    mitigations:
+      - id: AML.M0019
+        name: Control Access to AI Models and Data in Production
+        description: Enforce authorization and monitor production AI API use for anomalous activity associated with replayed access tokens.
+        control_state: not_recorded
+      - id: AML.M0043
+        name: AI Agent External Resource Lifecycle Management
+        description: Expire and revoke agent-associated application access tokens to limit the window for unauthorized use.
+        control_state: not_recorded
+  - technique_id: AML.T0092
+    name: Manipulate User LLM Chat History
+    tactic_ids:
+      - AML.TA0007
+    maturity: Demonstrated
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0036
+    score:
+      severity: medium
+      s: 3
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 12
+      defence: not_recorded
+      f: 4
+      residual: 12
+      family: AML.T0092
+      counted: true
+    mitigations: []
+  - technique_id: AML.T0094
+    name: Delay Execution of LLM Instructions
+    tactic_ids:
+      - AML.TA0007
+    maturity: Demonstrated
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0014
+    score:
+      severity: high
+      s: 4
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 16
+      defence: not_recorded
+      f: 4
+      residual: 16
+      family: AML.T0094
+      counted: true
+    mitigations:
+      - id: AML.M0020
+        name: Generative AI Guardrails
+        description: Preserve relevant risk context across conversation turns and revalidate actions when deferred instructions become active. Do not reset restrictions solely because a new user message or event occurs after untrusted content was introduced.
+        control_state: not_recorded
+  - technique_id: AML.T0098
+    name: AI Agent Tool Credential Harvesting
+    tactic_ids:
+      - AML.TA0013
+    maturity: Demonstrated
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0012
+    score:
+      severity: high
+      s: 4
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 16
+      defence: not_recorded
+      f: 4
+      residual: 16
+      family: AML.T0098
+      counted: true
+    mitigations:
+      - id: AML.M0032
+        name: Segmentation of AI Agent Components
+        description: Segmentation can prevent adversaries from utilizing tools in an agentic workflow to harvest credentials.
+        control_state: not_recorded
+  - technique_id: AML.T0108
+    name: AI Agent
+    tactic_ids:
+      - AML.TA0014
+    maturity: Demonstrated
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0011
+    score:
+      severity: high
+      s: 4
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 16
+      defence: not_recorded
+      f: 4
+      residual: 16
+      family: AML.T0108
+      counted: true
+    mitigations:
+      - id: AML.M0020
+        name: Generative AI Guardrails
+        description: "Inspect agent inputs and proposed actions for attempts to establish unauthorized command retrieval, execution, or result transmission. Block tool operations and communications inconsistent with the agent's authorized task before execution."
+        control_state: not_recorded
+      - id: AML.M0024
+        name: AI Telemetry Logging and Monitoring
+        description: "Monitor agent prompts, decisions, tool use, and outputs for C2 behavior."
+        control_state: not_recorded
+  - technique_id: AML.T0110.002
+    name: Runtime Response
+    tactic_ids:
+      - AML.TA0006
+    maturity: Feasible
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0030
+    score:
+      severity: high
+      s: 4
+      maturity: Feasible
+      l: 1
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 8
+      defence: not_recorded
+      f: 4
+      residual: 8
+      family: AML.T0110
+      counted: true
+    mitigations:
+      - id: AML.M0020
+        name: Generative AI Guardrails
+        description: "Validate tool responses before incorporating them into model context. Detect malicious instructions, fabricated errors, embedded resources, or other content that instructs the agent, and check subsequent actions."
+        control_state: not_recorded
+  - technique_id: AML.T0112
+    name: Machine Compromise
+    tactic_ids:
+      - AML.TA0011
+    maturity: Demonstrated
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0016
+    score:
+      severity: high
+      s: 4
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 16
+      defence: not_recorded
+      f: 4
+      residual: 16
+      family: AML.T0112
+      counted: true
+    mitigations: []
+  - technique_id: AML.T0112.000
+    name: Local AI Agent
+    tactic_ids:
+      - AML.TA0011
+    maturity: Demonstrated
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0016
+    score:
+      severity: high
+      s: 4
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 16
+      defence: not_recorded
+      f: 4
+      residual: 16
+      family: AML.T0112
+      counted: false
+    mitigations:
+      - id: AML.M0020
+        name: Generative AI Guardrails
+        description: "Mediate local agent actions involving command execution, file access, credentials, and system configuration. Validate requested operations against authorized scope and block prohibited actions before they reach the operating system or connected applications."
+        control_state: not_recorded
+      - id: AML.M0024
+        name: AI Telemetry Logging and Monitoring
+        description: "Monitor local agent commands, file and credential access, tool use, and system changes."
+        control_state: not_recorded
+  - technique_id: AML.T0122
+    name: Exploitation of Remote Services
+    tactic_ids:
+      - AML.TA0015
+    maturity: Realized
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0010
+    score:
+      severity: medium
+      s: 3
+      maturity: Realized
+      l: 3
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 18
+      defence: not_recorded
+      f: 4
+      residual: 18
+      family: AML.T0122
+      counted: true
+    mitigations:
+      - id: AML.M0000
+        name: Limit Public Release of Information
+        description: Limit the release of sensitive information about an AI stack to restrict the amount of information that an adversary can use to develop and perform exploits against services in the stack.
+        control_state: not_recorded
+      - id: AML.M0016
+        name: Vulnerability Scanning
+        description: Vulnerability scanning can help identify insecure services in an AI stack.
+        control_state: not_recorded
+      - id: AML.M0039
+        name: AI Honeypots
+        description: Deploy isolated decoy services to observe exploit attempts against remote services. Use captured payloads and behavior to develop and validate detection signatures.
+        control_state: not_recorded
+      - id: AML.M0042
+        name: Threat Intelligence Program
+        description: "Collect, analyze, and share intelligence on adversary use of exploits, including zero-day vulnerabilities, against remote services. Use this intelligence to identify exposed services and reachable attack paths, prioritize remediation and compensating controls, and update detection and response procedures."
+        control_state: not_recorded
+  - technique_id: AML.T0126
+    name: Automated Collection
+    tactic_ids:
+      - AML.TA0009
+    maturity: Realized
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0007
+    score:
+      severity: medium
+      s: 3
+      maturity: Realized
+      l: 3
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 18
+      defence: not_recorded
+      f: 4
+      residual: 18
+      family: AML.T0126
+      counted: true
+    mitigations:
+      - id: AML.M0005
+        name: Control Access to AI Models and Data at Rest
+        description: "Restrict access to model repositories, training data, and other AI resources to prevent or limit collection."
+        control_state: not_recorded
+      - id: AML.M0039
+        name: AI Honeypots
+        description: Deploy decoy files or resources and detect when they are accessed to expose automated collection workflows.
+        control_state: not_recorded
+  - technique_id: AML.T0134
+    name: AI Targeted Cloaking
+    tactic_ids:
+      - AML.TA0007
+    maturity: Feasible
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0027
+    score:
+      severity: medium
+      s: 3
+      maturity: Feasible
+      l: 1
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 6
+      defence: not_recorded
+      f: 4
+      residual: 6
+      family: AML.T0134
+      counted: true
+    mitigations: []
+  - technique_id: AML.T0142
+    name: Event Triggered Execution
+    tactic_ids:
+      - AML.TA0006
+    maturity: Realized
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0015
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 24
+      defence: not_recorded
+      f: 4
+      residual: 24
+      family: AML.T0142
+      counted: true
+    mitigations:
+      - id: AML.M0011
+        name: Restrict Library Loading
+        description: Restrict automatic loading to trusted locations and disable unnecessary interpreter startup hooks.
+        control_state: not_recorded
+      - id: AML.M0013
+        name: Code Signing
+        description: Enforce that all software packages be signed before execution.
+        control_state: not_recorded
+  - technique_id: AML.T0143
+    name: LLM Prompt Propagation
+    tactic_ids:
+      - AML.TA0015
+    maturity: Demonstrated
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0035
+    score:
+      severity: medium
+      s: 3
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 12
+      defence: not_recorded
+      f: 4
+      residual: 12
+      family: AML.T0143
+      counted: true
+    mitigations:
+      - id: AML.M0026
+        name: Manage AI Agent Service Access
+        description: "Limit messaging, publishing, and shared-resource write permissions to approved workflows and destinations. Separate distribution capabilities from unrelated service access to restrict where an adversary can propagate malicious instructions through the agent."
+        control_state: not_recorded
+      - id: AML.M0027
+        name: Manage User-Delegated AI Agent Access
+        description: "Limit delegated messaging, publishing, and shared-resource write permissions to destinations and resources required for the user's task. Withhold unnecessary distribution capabilities to restrict propagation of malicious instructions through the agent."
+        control_state: not_recorded
+      - id: AML.M0028
+        name: Enforce Access Controls for AI Agent Tools
+        description: "Authorize messaging, publishing, repository writes, shared-storage updates, and agent communication against task-permitted resources and destinations. Preserve restrictions through downstream services to prevent shared tool privileges from enabling propagation of malicious instructions beyond the caller's authorized scope."
+        control_state: not_recorded
+      - id: AML.M0030
+        name: Restrict AI Agent Tool Invocation on Untrusted Data
+        description: "Restrict tool actions that send messages, publish content, modify shared resources, or communicate with other agents when untrusted content has entered the agent's context. Apply these restrictions to delayed actions and derived content that retain the influence of the untrusted instructions."
+        control_state: not_recorded
+      - id: AML.M0032
+        name: Segmentation of AI Agent Components
+        description: "Isolate agent identities, storage, memory, messaging, and tool access, and mediate exchanges between agents and connected resources. Restrict cross-agent, cross-user, and cross-environment communication paths to limit where malicious instructions can be transferred after an initial compromise."
+        control_state: not_recorded
+      - id: AML.M0033
+        name: Input and Output Validation for AI Agent Components
+        description: "Validate content before it is forwarded, published, synchronized, or written to resources used by other AI components. Inspect messages, shared documents, agent instructions, rules files, and templates for embedded malicious instructions, including hidden or encoded content. Perform validation outside the agent and at receiving boundaries before accepting transferred content."
+        control_state: not_recorded
+  - technique_id: AML.T0145
+    name: Poison AI Agent Learning Environment
+    tactic_ids:
+      - AML.TA0006
+    maturity: Feasible
+    status: undetermined
+    severity: high
+    rule_ids:
+      - R-0032
+    score:
+      severity: high
+      s: 4
+      maturity: Feasible
+      l: 1
+      data_sensitivity: internal
+      d: 2
+      d_assumed: false
+      inherent: 8
+      defence: not_recorded
+      f: 4
+      residual: 8
+      family: AML.T0145
+      counted: true
+    mitigations:
+      - id: AML.M0007
+        name: Sanitize Training Data
+        description: Screen environmental content and resulting interaction data for poisoning before use in learning or adaptation. Quarantine and remediate affected data before use.
+        control_state: not_recorded
+      - id: AML.M0008
+        name: Validate AI Model
+        description: "Evaluate models after learning or adaptation using clean evaluation data and targeted tests for backdoors, unsafe tool use, and unexpected behavior. Compare results against trusted baselines and investigate unexplained deviations before deployment."
+        control_state: not_recorded
+      - id: AML.M0020
+        name: Generative AI Guardrails
+        description: Independently check generated outputs and proposed actions against applicable policies at runtime. Block prohibited outputs and actions to limit the impact of learning from a poisoned environment.
+        control_state: not_recorded
+      - id: AML.M0022
+        name: Generative AI Model Alignment
+        description: Train or fine-tune models to follow intended policies and resist malicious instructions and unsafe tool use. Re-evaluate alignment after learning or adaptation to identify deviations caused by environment poisoning.
+        control_state: not_recorded
+      - id: AML.M0025
+        name: Maintain AI Dataset Provenance
+        description: Record the sources of environmental content and resulting interaction data used in learning or adaptation to trace suspicious learning experiences to their sources.
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Introduce controlled manipulations into the agent's learning environment to test for persistent behavior changes. Verify poisoning detection and rejection controls, and remediate identified weaknesses."
+        control_state: not_recorded
+questions:
+  - subject:
+      asset_id: ra2-model
+      type: model
+      name: Vendor code model
+    attribute: learns_from_production_data
+    label: Learns from use
+    question: "Is it retrained or fine-tuned on data collected while it is in use, such as user feedback or conversations?"
+    techniques:
+      - AML.T0145
+    rules:
+      - R-0032
+    used_by_score: false
+score:
+  total: 510
+  potential: 8
+  rating: high
+  potential_rating: low
+  assumptions: []

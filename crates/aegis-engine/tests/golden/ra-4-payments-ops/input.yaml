@@ -1,0 +1,98 @@
+# RA-4 Payments operations agent (handoff D5). Test data, not customer data.
+format: 1
+assets:
+  - id: ra4-agent
+    type: agent
+    name: Payments operations agent
+    attributes:
+      environment: production
+      hosting: self_hosted_cloud
+      internet_exposed: false
+      data_sensitivity: restricted
+      handles_personal_data: true
+      supplier: in_house
+      autonomy: autonomous
+      reads_untrusted_input: false
+      input_channels: [other_agents, api_clients]
+      output_handling: [passed_to_tools]
+      capabilities: [payment_or_transaction, database_read]
+      has_persistent_memory: false
+      credential_access: broad
+      can_change_own_configuration: false
+      activation_triggers: [internal_event]
+      credentials_in_configuration: false
+      keeps_conversation_history: false
+      accepts_prompt_in_link: false
+  - id: ra4-intake
+    type: agent
+    name: Document intake agent
+    attributes:
+      environment: production
+      data_sensitivity: confidential
+      autonomy: autonomous
+      reads_untrusted_input: true
+      input_channels: [email, documents_and_files]
+      output_handling: [sent_to_other_systems]
+      capabilities: [file_read]
+      credential_access: scoped
+      activation_triggers: [external_message]
+  - id: ra4-ledger
+    type: tool
+    name: Ledger write
+    attributes:
+      capabilities: [payment_or_transaction, database_write]
+      requires_human_approval: false
+      sandboxed: false
+  - id: ra4-model
+    type: model
+    name: Fine-tuned payments model
+    attributes:
+      hosting: self_hosted_cloud
+      supplier: in_house
+      model_kind: generative_text
+      weights_source: fine_tuned_in_house
+      artifact_format: pickle_based
+      inference_api_exposure: internal
+      returns_confidence_scores: false
+      learns_from_production_data: true
+  - id: ra4-data
+    type: dataset
+    name: Payment instructions corpus
+    attributes:
+      data_sensitivity: restricted
+      origins: [internal, user_contributed]
+      used_for: [fine_tuning]
+      provenance_verified: false
+      write_access: broad
+  - id: ra4-pipeline
+    type: pipeline
+    name: Fine-tuning pipeline
+    attributes:
+      environment: production
+      hosting: self_hosted_cloud
+      supplier: in_house
+      change_access: broad
+      processes_external_artifacts: false
+      dependencies_pinned: false
+      holds_deployment_credentials: true
+  - id: ra4-registry
+    type: ml_platform
+    name: Model and data registry
+    attributes:
+      hosting: self_hosted_cloud
+      internet_exposed: true
+      supplier: open_source_community
+      platform_kind: [model_registry, dataset_store]
+      publish_access: broad
+      read_access: broad
+      artifacts_checked_before_use: false
+links:
+  - { from: ra4-agent, rel: uses, to: ra4-model }
+  - { from: ra4-agent, rel: uses, to: ra4-ledger }
+  - { from: ra4-agent, rel: uses, to: ra4-intake }
+  - { from: ra4-model, rel: trained_on, to: ra4-data }
+  - { from: ra4-model, rel: stored_in, to: ra4-registry }
+  - { from: ra4-data, rel: stored_in, to: ra4-registry }
+  - { from: ra4-pipeline, rel: produces, to: ra4-model }
+  - { from: ra4-pipeline, rel: consumes, to: ra4-data }
+  - { from: ra4-pipeline, rel: runs_on, to: ra4-registry }

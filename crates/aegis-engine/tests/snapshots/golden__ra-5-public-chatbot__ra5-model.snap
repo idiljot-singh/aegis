@@ -1,0 +1,2414 @@
+---
+source: crates/aegis-engine/tests/golden.rs
+expression: a
+---
+output_format: 1
+engine_version: 0.1.0
+scoring_version: 1
+rule_set:
+  id: aegis-core
+  version: 1.0.0
+  bundle_sha256: cf0b5f70433df4d2239945470f4e222d0aec3516d3b756deafc4c5a72be0b628
+  signed: false
+atlas_release: "2026.10"
+vocabulary_version: 1
+asset:
+  id: ra5-model
+  type: model
+  name: Downloaded open model
+effective_capabilities: ~
+evaluations:
+  - rule_id: R-0300
+    title: Outsiders can send requests straight to the model
+    result: unknown
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: inference_api_exposure
+        operator: in
+        expected:
+          - authenticated_external
+          - public
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0301
+    title: Outsiders can query a classification or prediction model
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: model_kind
+        operator: is
+        expected: predictive
+        actual:
+          value: generative_text
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: inference_api_exposure
+        operator: in
+        expected:
+          - authenticated_external
+          - public
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0302
+    title: Outsiders can query the model and see its scores
+    result: unknown
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: unknown
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: returns_confidence_scores
+        operator: is
+        expected: true
+        actual: missing
+        provenance: ~
+        result: unknown
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: inference_api_exposure
+        operator: in
+        expected:
+          - authenticated_external
+          - public
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0303
+    title: Model you trained may repeat sensitive training data
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: in
+        expected:
+          - trained_in_house
+          - fine_tuned_in_house
+        actual:
+          value: public_model_hub
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: unknown
+      - path: "when.all[1].any[0]"
+        subject: self
+        node: attr
+        attribute: learns_from_production_data
+        operator: is
+        expected: true
+        actual: missing
+        provenance: ~
+        result: unknown
+      - path: "when.all[1].any[1]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+  - rule_id: R-0304
+    title: "The model is a public download, so attackers have an exact copy"
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: is
+        expected: public_model_hub
+        actual:
+          value: public_model_hub
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+  - rule_id: R-0305
+    title: Attackers can hold a full copy of a classification or prediction model
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: model_kind
+        operator: is
+        expected: predictive
+        actual:
+          value: generative_text
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[1].any[0]"
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: is
+        expected: public_model_hub
+        actual:
+          value: public_model_hub
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[1].any[1]"
+        subject: self
+        node: attr
+        attribute: hosting
+        operator: is
+        expected: on_device
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0306
+    title: "Your own model runs on people's devices"
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: hosting
+        operator: is
+        expected: on_device
+        actual: missing
+        provenance: ~
+        result: unknown
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: in
+        expected:
+          - trained_in_house
+          - fine_tuned_in_house
+        actual:
+          value: public_model_hub
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0307
+    title: The model is stored where anyone can download it
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+  - rule_id: R-0308
+    title: "The model comes from a public hub, where poisoned models are published"
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: is
+        expected: public_model_hub
+        actual:
+          value: public_model_hub
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+  - rule_id: R-0309
+    title: Model file format can run code and the file could have been tampered with
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: artifact_format
+        operator: is
+        expected: pickle_based
+        actual:
+          value: gguf
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[1].any[0]"
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: is
+        expected: public_model_hub
+        actual:
+          value: public_model_hub
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[1].any[1]"
+        subject: self
+        node: attr
+        attribute: supplier
+        operator: in
+        expected:
+          - third_party_unvetted
+          - open_source_community
+        actual: missing
+        provenance: ~
+        result: unknown
+      - path: "when.all[1].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+  - rule_id: R-0310
+    title: Model package bundles chat templates from an unchecked source
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: artifact_format
+        operator: is
+        expected: gguf
+        actual:
+          value: gguf
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[1]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[1].any[0]"
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: is
+        expected: public_model_hub
+        actual:
+          value: public_model_hub
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[1].any[1]"
+        subject: self
+        node: attr
+        attribute: supplier
+        operator: in
+        expected:
+          - third_party_unvetted
+          - open_source_community
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0311
+    title: Training data for the model can be poisoned
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: in
+        expected:
+          - trained_in_house
+          - fine_tuned_in_house
+        actual:
+          value: public_model_hub
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: unknown
+      - path: "when.all[1].any[0]"
+        subject: self
+        node: attr
+        attribute: learns_from_production_data
+        operator: is
+        expected: true
+        actual: missing
+        provenance: ~
+        result: unknown
+      - path: "when.all[1].any[1]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+  - rule_id: R-0312
+    title: Classification or prediction model can be given a hidden trigger
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: model_kind
+        operator: is
+        expected: predictive
+        actual:
+          value: generative_text
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: in
+        expected:
+          - trained_in_house
+          - fine_tuned_in_house
+        actual:
+          value: public_model_hub
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[2]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: unknown
+      - path: "when.all[2].any[0]"
+        subject: self
+        node: attr
+        attribute: learns_from_production_data
+        operator: is
+        expected: true
+        actual: missing
+        provenance: ~
+        result: unknown
+      - path: "when.all[2].any[1]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+  - rule_id: R-0313
+    title: The model is stored where many people can replace it
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+  - rule_id: R-0314
+    title: Classification or prediction model makes security decisions
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: model_kind
+        operator: is
+        expected: predictive
+        actual:
+          value: generative_text
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: security_decisions
+        operator: contains_any
+        expected:
+          - fraud_detection
+          - malware_or_intrusion_detection
+          - content_moderation
+          - identity_verification
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0315
+    title: Classification model screens files or content for threats
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: model_kind
+        operator: is
+        expected: predictive
+        actual:
+          value: generative_text
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: security_decisions
+        operator: contains_any
+        expected:
+          - malware_or_intrusion_detection
+          - content_moderation
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0316
+    title: "Model verifies people's identity"
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: model_kind
+        operator: is
+        expected: predictive
+        actual:
+          value: generative_text
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: security_decisions
+        operator: contains
+        expected: identity_verification
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0317
+    title: "Model reads camera, audio or sensor input"
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: model_kind
+        operator: in
+        expected:
+          - predictive
+          - generative_multimodal
+        actual:
+          value: generative_text
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: processes_physical_world_input
+        operator: is
+        expected: true
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0318
+    title: Outsiders can make the model do expensive work
+    result: unknown
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: inference_api_exposure
+        operator: in
+        expected:
+          - authenticated_external
+          - public
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0700
+    title: "Reachable from the internet, so scanners can find it"
+    result: unknown
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: internet_exposed
+        operator: is
+        expected: true
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0701
+    title: "Reachable from the internet, so flaws in it can be exploited from outside"
+    result: unknown
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: internet_exposed
+        operator: is
+        expected: true
+        actual: missing
+        provenance: ~
+        result: unknown
+findings:
+  - technique_id: AML.T0000.003
+    rule_id: R-0700
+    status: undetermined
+    severity: low
+    rationale: "It can be reached from the internet. Internet-wide scanners and search services list reachable AI services, so attackers can find it and identify what it runs without contacting you first."
+    references:
+      - atlas: AML.T0000.003
+      - atlas: AML.T0006.002
+    missing_attributes:
+      - internet_exposed
+  - technique_id: AML.T0002
+    rule_id: R-0304
+    status: applies
+    severity: medium
+    rationale: "This model was downloaded unchanged from a public hub, so anyone can download the same files. Attackers can study a full copy offline and perfect their attacks against it before trying them on you."
+    references:
+      - atlas: AML.T0002.001
+      - atlas: AML.T0044
+    missing_attributes: []
+  - technique_id: AML.T0002.001
+    rule_id: R-0304
+    status: applies
+    severity: medium
+    rationale: "This model was downloaded unchanged from a public hub, so anyone can download the same files. Attackers can study a full copy offline and perfect their attacks against it before trying them on you."
+    references:
+      - atlas: AML.T0002.001
+      - atlas: AML.T0044
+    missing_attributes: []
+  - technique_id: AML.T0005
+    rule_id: R-0300
+    status: undetermined
+    severity: medium
+    rationale: "People outside your organisation can query this model directly. They can study its answers to learn what kind of model it is, collect enough answers to train a copy of it, test attacks quietly before using them, and pull out information through its responses."
+    references:
+      - atlas: AML.T0040
+      - atlas: AML.T0005.001
+      - atlas: AML.T0024
+    missing_attributes:
+      - inference_api_exposure
+  - technique_id: AML.T0005.001
+    rule_id: R-0300
+    status: undetermined
+    severity: medium
+    rationale: "People outside your organisation can query this model directly. They can study its answers to learn what kind of model it is, collect enough answers to train a copy of it, test attacks quietly before using them, and pull out information through its responses."
+    references:
+      - atlas: AML.T0040
+      - atlas: AML.T0005.001
+      - atlas: AML.T0024
+    missing_attributes:
+      - inference_api_exposure
+  - technique_id: AML.T0006
+    rule_id: R-0700
+    status: undetermined
+    severity: low
+    rationale: "It can be reached from the internet. Internet-wide scanners and search services list reachable AI services, so attackers can find it and identify what it runs without contacting you first."
+    references:
+      - atlas: AML.T0000.003
+      - atlas: AML.T0006.002
+    missing_attributes:
+      - internet_exposed
+  - technique_id: AML.T0006.002
+    rule_id: R-0700
+    status: undetermined
+    severity: low
+    rationale: "It can be reached from the internet. Internet-wide scanners and search services list reachable AI services, so attackers can find it and identify what it runs without contacting you first."
+    references:
+      - atlas: AML.T0000.003
+      - atlas: AML.T0006.002
+    missing_attributes:
+      - internet_exposed
+  - technique_id: AML.T0010
+    rule_id: R-0308
+    status: applies
+    severity: medium
+    rationale: "This model was downloaded from a public hub. Attackers publish tampered models there, often under names that look like well-known ones and with inflated popularity, and replace published versions. The model you downloaded may not behave as its name suggests."
+    references:
+      - atlas: AML.T0010.003
+      - atlas: AML.T0115.001
+      - atlas: AML.T0111
+    missing_attributes: []
+  - technique_id: AML.T0010.003
+    rule_id: R-0308
+    status: applies
+    severity: medium
+    rationale: "This model was downloaded from a public hub. Attackers publish tampered models there, often under names that look like well-known ones and with inflated popularity, and replace published versions. The model you downloaded may not behave as its name suggests."
+    references:
+      - atlas: AML.T0010.003
+      - atlas: AML.T0115.001
+      - atlas: AML.T0111
+    missing_attributes: []
+  - technique_id: AML.T0011
+    rule_id: R-0310
+    status: applies
+    severity: medium
+    rationale: "This model's file format packages the chat template and settings that shape every prompt together with the weights, and the file came from an unchecked source. A tampered template can quietly add instructions to every conversation."
+    references:
+      - atlas: AML.T0018.003
+      - atlas: AML.T0011.000
+    missing_attributes: []
+  - technique_id: AML.T0011.000
+    rule_id: R-0310
+    status: applies
+    severity: medium
+    rationale: "This model's file format packages the chat template and settings that shape every prompt together with the weights, and the file came from an unchecked source. A tampered template can quietly add instructions to every conversation."
+    references:
+      - atlas: AML.T0018.003
+      - atlas: AML.T0011.000
+    missing_attributes: []
+  - technique_id: AML.T0014
+    rule_id: R-0300
+    status: undetermined
+    severity: medium
+    rationale: "People outside your organisation can query this model directly. They can study its answers to learn what kind of model it is, collect enough answers to train a copy of it, test attacks quietly before using them, and pull out information through its responses."
+    references:
+      - atlas: AML.T0040
+      - atlas: AML.T0005.001
+      - atlas: AML.T0024
+    missing_attributes:
+      - inference_api_exposure
+  - technique_id: AML.T0018.003
+    rule_id: R-0310
+    status: applies
+    severity: medium
+    rationale: "This model's file format packages the chat template and settings that shape every prompt together with the weights, and the file came from an unchecked source. A tampered template can quietly add instructions to every conversation."
+    references:
+      - atlas: AML.T0018.003
+      - atlas: AML.T0011.000
+    missing_attributes: []
+  - technique_id: AML.T0024
+    rule_id: R-0300
+    status: undetermined
+    severity: medium
+    rationale: "People outside your organisation can query this model directly. They can study its answers to learn what kind of model it is, collect enough answers to train a copy of it, test attacks quietly before using them, and pull out information through its responses."
+    references:
+      - atlas: AML.T0040
+      - atlas: AML.T0005.001
+      - atlas: AML.T0024
+    missing_attributes:
+      - inference_api_exposure
+  - technique_id: AML.T0029
+    rule_id: R-0318
+    status: undetermined
+    severity: medium
+    rationale: "Outsiders can query this model directly. Running a model takes costly computing power, so many requests, or requests built to need heavy processing, can overload it and run up your bills."
+    references:
+      - atlas: AML.T0029
+      - atlas: AML.T0034
+    missing_attributes:
+      - inference_api_exposure
+  - technique_id: AML.T0034
+    rule_id: R-0318
+    status: undetermined
+    severity: medium
+    rationale: "Outsiders can query this model directly. Running a model takes costly computing power, so many requests, or requests built to need heavy processing, can overload it and run up your bills."
+    references:
+      - atlas: AML.T0029
+      - atlas: AML.T0034
+    missing_attributes:
+      - inference_api_exposure
+  - technique_id: AML.T0034.000
+    rule_id: R-0318
+    status: undetermined
+    severity: medium
+    rationale: "Outsiders can query this model directly. Running a model takes costly computing power, so many requests, or requests built to need heavy processing, can overload it and run up your bills."
+    references:
+      - atlas: AML.T0029
+      - atlas: AML.T0034
+    missing_attributes:
+      - inference_api_exposure
+  - technique_id: AML.T0034.001
+    rule_id: R-0318
+    status: undetermined
+    severity: medium
+    rationale: "Outsiders can query this model directly. Running a model takes costly computing power, so many requests, or requests built to need heavy processing, can overload it and run up your bills."
+    references:
+      - atlas: AML.T0029
+      - atlas: AML.T0034
+    missing_attributes:
+      - inference_api_exposure
+  - technique_id: AML.T0040
+    rule_id: R-0300
+    status: undetermined
+    severity: medium
+    rationale: "People outside your organisation can query this model directly. They can study its answers to learn what kind of model it is, collect enough answers to train a copy of it, test attacks quietly before using them, and pull out information through its responses."
+    references:
+      - atlas: AML.T0040
+      - atlas: AML.T0005.001
+      - atlas: AML.T0024
+    missing_attributes:
+      - inference_api_exposure
+  - technique_id: AML.T0042
+    rule_id: R-0300
+    status: undetermined
+    severity: medium
+    rationale: "People outside your organisation can query this model directly. They can study its answers to learn what kind of model it is, collect enough answers to train a copy of it, test attacks quietly before using them, and pull out information through its responses."
+    references:
+      - atlas: AML.T0040
+      - atlas: AML.T0005.001
+      - atlas: AML.T0024
+    missing_attributes:
+      - inference_api_exposure
+  - technique_id: AML.T0042
+    rule_id: R-0304
+    status: applies
+    severity: medium
+    rationale: "This model was downloaded unchanged from a public hub, so anyone can download the same files. Attackers can study a full copy offline and perfect their attacks against it before trying them on you."
+    references:
+      - atlas: AML.T0002.001
+      - atlas: AML.T0044
+    missing_attributes: []
+  - technique_id: AML.T0044
+    rule_id: R-0304
+    status: applies
+    severity: medium
+    rationale: "This model was downloaded unchanged from a public hub, so anyone can download the same files. Attackers can study a full copy offline and perfect their attacks against it before trying them on you."
+    references:
+      - atlas: AML.T0002.001
+      - atlas: AML.T0044
+    missing_attributes: []
+  - technique_id: AML.T0049
+    rule_id: R-0701
+    status: undetermined
+    severity: medium
+    rationale: "It can be reached from the internet. Any bug or weak setting in it, or in the software it is built on, can be used by anyone as a way in."
+    references:
+      - atlas: AML.T0049
+    missing_attributes:
+      - internet_exposed
+  - technique_id: AML.T0063
+    rule_id: R-0300
+    status: undetermined
+    severity: medium
+    rationale: "People outside your organisation can query this model directly. They can study its answers to learn what kind of model it is, collect enough answers to train a copy of it, test attacks quietly before using them, and pull out information through its responses."
+    references:
+      - atlas: AML.T0040
+      - atlas: AML.T0005.001
+      - atlas: AML.T0024
+    missing_attributes:
+      - inference_api_exposure
+  - technique_id: AML.T0074
+    rule_id: R-0308
+    status: applies
+    severity: medium
+    rationale: "This model was downloaded from a public hub. Attackers publish tampered models there, often under names that look like well-known ones and with inflated popularity, and replace published versions. The model you downloaded may not behave as its name suggests."
+    references:
+      - atlas: AML.T0010.003
+      - atlas: AML.T0115.001
+      - atlas: AML.T0111
+    missing_attributes: []
+  - technique_id: AML.T0111
+    rule_id: R-0308
+    status: applies
+    severity: medium
+    rationale: "This model was downloaded from a public hub. Attackers publish tampered models there, often under names that look like well-known ones and with inflated popularity, and replace published versions. The model you downloaded may not behave as its name suggests."
+    references:
+      - atlas: AML.T0010.003
+      - atlas: AML.T0115.001
+      - atlas: AML.T0111
+    missing_attributes: []
+  - technique_id: AML.T0115
+    rule_id: R-0308
+    status: applies
+    severity: medium
+    rationale: "This model was downloaded from a public hub. Attackers publish tampered models there, often under names that look like well-known ones and with inflated popularity, and replace published versions. The model you downloaded may not behave as its name suggests."
+    references:
+      - atlas: AML.T0010.003
+      - atlas: AML.T0115.001
+      - atlas: AML.T0111
+    missing_attributes: []
+  - technique_id: AML.T0115.001
+    rule_id: R-0308
+    status: applies
+    severity: medium
+    rationale: "This model was downloaded from a public hub. Attackers publish tampered models there, often under names that look like well-known ones and with inflated popularity, and replace published versions. The model you downloaded may not behave as its name suggests."
+    references:
+      - atlas: AML.T0010.003
+      - atlas: AML.T0115.001
+      - atlas: AML.T0111
+    missing_attributes: []
+  - technique_id: AML.T0135
+    rule_id: R-0300
+    status: undetermined
+    severity: medium
+    rationale: "People outside your organisation can query this model directly. They can study its answers to learn what kind of model it is, collect enough answers to train a copy of it, test attacks quietly before using them, and pull out information through its responses."
+    references:
+      - atlas: AML.T0040
+      - atlas: AML.T0005.001
+      - atlas: AML.T0024
+    missing_attributes:
+      - inference_api_exposure
+  - technique_id: AML.T0137
+    rule_id: R-0302
+    status: undetermined
+    severity: medium
+    rationale: "Outsiders can query this model and see its confidence scores. Scores leak much more than plain answers: they help work out whether a particular person's record was in the training data, what the training data looked like, and details of the model itself."
+    references:
+      - atlas: AML.T0137.000
+      - atlas: AML.T0144
+    missing_attributes:
+      - inference_api_exposure
+      - returns_confidence_scores
+  - technique_id: AML.T0137.000
+    rule_id: R-0302
+    status: undetermined
+    severity: medium
+    rationale: "Outsiders can query this model and see its confidence scores. Scores leak much more than plain answers: they help work out whether a particular person's record was in the training data, what the training data looked like, and details of the model itself."
+    references:
+      - atlas: AML.T0137.000
+      - atlas: AML.T0144
+    missing_attributes:
+      - inference_api_exposure
+      - returns_confidence_scores
+  - technique_id: AML.T0137.001
+    rule_id: R-0302
+    status: undetermined
+    severity: medium
+    rationale: "Outsiders can query this model and see its confidence scores. Scores leak much more than plain answers: they help work out whether a particular person's record was in the training data, what the training data looked like, and details of the model itself."
+    references:
+      - atlas: AML.T0137.000
+      - atlas: AML.T0144
+    missing_attributes:
+      - inference_api_exposure
+      - returns_confidence_scores
+  - technique_id: AML.T0137.002
+    rule_id: R-0302
+    status: undetermined
+    severity: medium
+    rationale: "Outsiders can query this model and see its confidence scores. Scores leak much more than plain answers: they help work out whether a particular person's record was in the training data, what the training data looked like, and details of the model itself."
+    references:
+      - atlas: AML.T0137.000
+      - atlas: AML.T0144
+    missing_attributes:
+      - inference_api_exposure
+      - returns_confidence_scores
+  - technique_id: AML.T0144
+    rule_id: R-0302
+    status: undetermined
+    severity: medium
+    rationale: "Outsiders can query this model and see its confidence scores. Scores leak much more than plain answers: they help work out whether a particular person's record was in the training data, what the training data looked like, and details of the model itself."
+    references:
+      - atlas: AML.T0137.000
+      - atlas: AML.T0144
+    missing_attributes:
+      - inference_api_exposure
+      - returns_confidence_scores
+techniques:
+  - technique_id: AML.T0000.003
+    name: Scan Databases
+    tactic_ids:
+      - AML.TA0002
+    maturity: Realized
+    status: undetermined
+    severity: low
+    rule_ids:
+      - R-0700
+    score:
+      severity: low
+      s: 2
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 24
+      defence: not_recorded
+      f: 4
+      residual: 24
+      family: AML.T0000
+      counted: true
+    mitigations:
+      - id: AML.M0039
+        name: AI Honeypots
+        description: "Decoy assets are catalogued by the same internet scan databases (e.g., Shodan, Censys) that adversaries query to locate exposed AI infrastructure. Adversarial engagement that originates from those platforms can grant defenders visibility into those discovery channels."
+        control_state: not_recorded
+  - technique_id: AML.T0002
+    name: Acquire Public AI Artifacts
+    tactic_ids:
+      - AML.TA0003
+    maturity: Realized
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0304
+    score:
+      severity: medium
+      s: 3
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 36
+      defence: not_recorded
+      f: 4
+      residual: 36
+      family: AML.T0002
+      counted: true
+    mitigations:
+      - id: AML.M0000
+        name: Limit Public Release of Information
+        description: Limit the release of sensitive information in the metadata of deployed systems and publicly available applications.
+        control_state: not_recorded
+  - technique_id: AML.T0002.001
+    name: Models
+    tactic_ids:
+      - AML.TA0003
+    maturity: Demonstrated
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0304
+    score:
+      severity: medium
+      s: 3
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 24
+      defence: not_recorded
+      f: 4
+      residual: 24
+      family: AML.T0002
+      counted: false
+    mitigations:
+      - id: AML.M0001
+        name: Limit Model Artifact Release
+        description: "Limiting the release of model architectures and checkpoints can reduce an adversary's ability to target those models."
+        control_state: not_recorded
+  - technique_id: AML.T0005
+    name: Replicate AI Model Behavior
+    tactic_ids:
+      - AML.TA0003
+      - AML.TA0001
+    maturity: Realized
+    status: undetermined
+    severity: medium
+    rule_ids:
+      - R-0300
+    score:
+      severity: medium
+      s: 3
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 36
+      defence: not_recorded
+      f: 4
+      residual: 36
+      family: AML.T0005
+      counted: true
+    mitigations:
+      - id: AML.M0000
+        name: Limit Public Release of Information
+        description: "Limiting release of technical information about a model and training data can reduce an adversary's ability to create an accurate proxy model."
+        control_state: not_recorded
+      - id: AML.M0001
+        name: Limit Model Artifact Release
+        description: "Limiting the release of model artifacts can reduce an adversary's ability to create an accurate proxy model."
+        control_state: not_recorded
+      - id: AML.M0002
+        name: Predictive AI Output Obfuscation
+        description: "Obfuscating model outputs can reduce an adversary's ability to produce an accurate proxy model."
+        control_state: not_recorded
+      - id: AML.M0004
+        name: Limit AI Service Query Volume and Rate
+        description: Limit inference queries to reduce the labeled outputs available for training a proxy model.
+        control_state: not_recorded
+      - id: AML.M0019
+        name: Control Access to AI Models and Data in Production
+        description: "Access controls on models APIs can reduce an adversary's ability to produce an accurate proxy model."
+        control_state: not_recorded
+      - id: AML.M0040
+        name: Adaptive AI Response Degradation
+        description: "Degrade responses during suspected replication activity to reduce the usefulness of collected outputs for reproducing the target model's behavior or capabilities."
+        control_state: not_recorded
+  - technique_id: AML.T0005.001
+    name: Replicate Behavior from Model Outputs
+    tactic_ids:
+      - AML.TA0003
+      - AML.TA0001
+    maturity: Realized
+    status: undetermined
+    severity: medium
+    rule_ids:
+      - R-0300
+    score:
+      severity: medium
+      s: 3
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 36
+      defence: not_recorded
+      f: 4
+      residual: 36
+      family: AML.T0005
+      counted: false
+    mitigations:
+      - id: AML.M0002
+        name: Predictive AI Output Obfuscation
+        description: "Obfuscating model outputs restricts an adversary's ability to create an accurate proxy model by querying a model and observing its outputs."
+        control_state: not_recorded
+      - id: AML.M0004
+        name: Limit AI Service Query Volume and Rate
+        description: Limit inference queries to reduce the labeled outputs available for training a proxy model.
+        control_state: not_recorded
+      - id: AML.M0024
+        name: AI Telemetry Logging and Monitoring
+        description: Telemetry logging can help identify if a proxy training dataset has been exfiltrated.
+        control_state: not_recorded
+      - id: AML.M0040
+        name: Adaptive AI Response Degradation
+        description: "Degrade responses during suspected replication activity to reduce the usefulness of collected outputs for reproducing the target model's behavior or capabilities."
+        control_state: not_recorded
+  - technique_id: AML.T0006
+    name: Active Scanning
+    tactic_ids:
+      - AML.TA0002
+    maturity: Realized
+    status: undetermined
+    severity: low
+    rule_ids:
+      - R-0700
+    score:
+      severity: low
+      s: 2
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 24
+      defence: not_recorded
+      f: 4
+      residual: 24
+      family: AML.T0006
+      counted: true
+    mitigations:
+      - id: AML.M0019
+        name: Control Access to AI Models and Data in Production
+        description: Require authenticated access to production AI endpoints and monitor queries to limit unauthenticated probing of exposed AI services.
+        control_state: not_recorded
+      - id: AML.M0032
+        name: Segmentation of AI Agent Components
+        description: Segment AI agent components so an exposed service does not reveal or provide reachability to additional internal components.
+        control_state: not_recorded
+      - id: AML.M0039
+        name: AI Honeypots
+        description: "By capturing adversarial fingerprinting behavior, honeypots can help provide early warning of sweeping activity meant to discover exposed AI targets and attack surfaces being explored by adversaries."
+        control_state: not_recorded
+  - technique_id: AML.T0006.002
+    name: Scan for Exposed AI Infrastructure
+    tactic_ids:
+      - AML.TA0002
+    maturity: Feasible
+    status: undetermined
+    severity: low
+    rule_ids:
+      - R-0700
+    score:
+      severity: low
+      s: 2
+      maturity: Feasible
+      l: 1
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 8
+      defence: not_recorded
+      f: 4
+      residual: 8
+      family: AML.T0006
+      counted: false
+    mitigations:
+      - id: AML.M0039
+        name: AI Honeypots
+        description: "By capturing adversarial fingerprinting behavior, honeypots can help provide early warning of sweeping activity meant to discover exposed AI targets and attack surfaces being explored by adversaries."
+        control_state: not_recorded
+  - technique_id: AML.T0010
+    name: Supply Chain Compromise
+    tactic_ids:
+      - AML.TA0004
+    maturity: Realized
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0308
+    score:
+      severity: medium
+      s: 3
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 36
+      defence: not_recorded
+      f: 4
+      residual: 36
+      family: AML.T0010
+      counted: true
+    mitigations:
+      - id: AML.M0014
+        name: Verify AI Artifacts
+        description: "Verify AI artifacts and associated software, data, and configuration against protected approval records before incorporating them into downstream systems."
+        control_state: not_recorded
+      - id: AML.M0023
+        name: Maintain an AI Bill of Materials
+        description: "Record component identities, versions, sources, and dependencies across the AI supply chain. Use these records to identify builds and deployments affected by reported compromises and guide replacement or rollback."
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Exercise the introduction of controlled untrusted software, data, models, and agent tools through representative acquisition and deployment paths. Remediate weaknesses in provenance, validation, approvals, isolation, and rollback."
+        control_state: not_recorded
+      - id: AML.M0042
+        name: Threat Intelligence Program
+        description: "Collect, analyze, and share intelligence on compromised suppliers, components, and distribution channels. Use this intelligence to identify affected dependencies, prevent their introduction into downstream systems, and prioritize investigation and replacement of compromised components."
+        control_state: not_recorded
+  - technique_id: AML.T0010.003
+    name: Model Repository
+    tactic_ids:
+      - AML.TA0004
+    maturity: Realized
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0308
+    score:
+      severity: medium
+      s: 3
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 36
+      defence: not_recorded
+      f: 4
+      residual: 36
+      family: AML.T0010
+      counted: false
+    mitigations:
+      - id: AML.M0005
+        name: Control Access to AI Models and Data at Rest
+        description: Access controls can prevent tampering with ML artifacts and prevent unauthorized copying.
+        control_state: not_recorded
+      - id: AML.M0008
+        name: Validate AI Model
+        description: "Evaluate acquired models for unexpected outputs, backdoor behavior, and sensitive information disclosure before deployment. Reject or quarantine models that fail acceptance criteria and revalidate replacements."
+        control_state: not_recorded
+      - id: AML.M0013
+        name: Code Signing
+        description: Enforce properly signed model files.
+        control_state: not_recorded
+      - id: AML.M0014
+        name: Verify AI Artifacts
+        description: "Pin models to approved versions and digests, and verify all model files and bundled components before loading. Obtain expected values from authenticated sources or protected approval records."
+        control_state: not_recorded
+      - id: AML.M0017
+        name: AI Model Distribution Methods
+        description: An adversary could repackage the application with a malicious version of the model.
+        control_state: not_recorded
+      - id: AML.M0023
+        name: Maintain an AI Bill of Materials
+        description: "Record model publishers, repositories, versions, available digests, and bundled components. Use these records to trace compromised releases to fine-tuned derivatives and consuming applications and guide investigation, replacement, or rollback."
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Introduce a controlled untrusted or modified model through representative acquisition and deployment paths. Verify provenance, scanning, signing, approval, isolation, and rollback."
+        control_state: not_recorded
+      - id: AML.M0042
+        name: Threat Intelligence Program
+        description: "Collect, analyze, and share intelligence on model repositories and distribution services delivering compromised models, including affected publishing accounts, model versions, and references. Use this intelligence to identify affected model dependencies, prevent integration of compromised models, and prioritize investigation of systems that have already incorporated them."
+        control_state: not_recorded
+  - technique_id: AML.T0011
+    name: User Execution
+    tactic_ids:
+      - AML.TA0005
+    maturity: Realized
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0310
+    score:
+      severity: medium
+      s: 3
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 36
+      defence: not_recorded
+      f: 4
+      residual: 36
+      family: AML.T0011
+      counted: true
+    mitigations:
+      - id: AML.M0011
+        name: Restrict Library Loading
+        description: Restricting binaries from loading external libraries can limit their ability to execute malicious code.
+        control_state: not_recorded
+      - id: AML.M0014
+        name: Verify AI Artifacts
+        description: "Verify artifacts against protected approval records before deserialization, loading, interpretation, or inference. Reject unauthorized changes before executable or behavior-shaping components are processed."
+        control_state: not_recorded
+      - id: AML.M0016
+        name: Vulnerability Scanning
+        description: Vulnerability scanning can help identify malicious binaries and prevent user execution.
+        control_state: not_recorded
+      - id: AML.M0018
+        name: User Training
+        description: Training users to be able to identify attempts at manipulation will make them less susceptible to performing techniques that cause the execution of malicious code.
+        control_state: not_recorded
+  - technique_id: AML.T0011.000
+    name: Unsafe AI Artifacts
+    tactic_ids:
+      - AML.TA0005
+    maturity: Realized
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0310
+    score:
+      severity: medium
+      s: 3
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 36
+      defence: not_recorded
+      f: 4
+      residual: 36
+      family: AML.T0011
+      counted: false
+    mitigations:
+      - id: AML.M0011
+        name: Restrict Library Loading
+        description: Restrict library loading by ML artifacts.
+        control_state: not_recorded
+      - id: AML.M0013
+        name: Code Signing
+        description: Prevent execution of ML artifacts that are not properly signed.
+        control_state: not_recorded
+      - id: AML.M0014
+        name: Verify AI Artifacts
+        description: "Verify artifacts against protected approval records before deserialization, loading, or inference. Reject unauthorized changes before executable components are processed."
+        control_state: not_recorded
+      - id: AML.M0016
+        name: Vulnerability Scanning
+        description: "Vulnerability scanning can help identify malicious AI artifacts, such as models or data, and prevent user execution."
+        control_state: not_recorded
+      - id: AML.M0018
+        name: User Training
+        description: Train users to identify attempts of manipulation to prevent them from running unsafe code which when executed could develop unsafe artifacts. These artifacts may have a detrimental effect on the system.
+        control_state: not_recorded
+  - technique_id: AML.T0014
+    name: Discover AI Model Family
+    tactic_ids:
+      - AML.TA0008
+    maturity: Feasible
+    status: undetermined
+    severity: medium
+    rule_ids:
+      - R-0300
+    score:
+      severity: medium
+      s: 3
+      maturity: Feasible
+      l: 1
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 12
+      defence: not_recorded
+      f: 4
+      residual: 12
+      family: AML.T0014
+      counted: true
+    mitigations:
+      - id: AML.M0002
+        name: Predictive AI Output Obfuscation
+        description: "Suggested approaches:\n  - Restrict the number of results shown\n  - Limit specificity of output class ontology\n  - Use randomized smoothing techniques\n  - Reduce the precision of numerical outputs"
+        control_state: not_recorded
+      - id: AML.M0004
+        name: Limit AI Service Query Volume and Rate
+        description: "Limit inference queries to reduce an adversary's ability to infer the family of AI model."
+        control_state: not_recorded
+      - id: AML.M0006
+        name: Predictive AI Ensembles
+        description: Use multiple different models to fool adversaries of which type of model is used and how the model used.
+        control_state: not_recorded
+  - technique_id: AML.T0018.003
+    name: Modify Prompt Construction Logic
+    tactic_ids:
+      - AML.TA0001
+      - AML.TA0006
+    maturity: Demonstrated
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0310
+    score:
+      severity: medium
+      s: 3
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 24
+      defence: not_recorded
+      f: 4
+      residual: 24
+      family: AML.T0018
+      counted: true
+    mitigations:
+      - id: AML.M0008
+        name: Validate AI Model
+        description: "Evaluate model artifacts in the intended inference runtime with their bundled prompt-construction configuration. Test for altered instruction precedence or behavior caused by modified templates, role delimiters, or related configuration."
+        control_state: not_recorded
+      - id: AML.M0014
+        name: Verify AI Artifacts
+        description: "Verify bundled prompt templates, tokenizer configuration, embedded instructions, and tool configurations against protected approval records before interpretation. Reject unauthorized changes."
+        control_state: not_recorded
+  - technique_id: AML.T0024
+    name: Exfiltration via AI Inference API
+    tactic_ids:
+      - AML.TA0010
+    maturity: Realized
+    status: undetermined
+    severity: medium
+    rule_ids:
+      - R-0300
+    score:
+      severity: medium
+      s: 3
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 36
+      defence: not_recorded
+      f: 4
+      residual: 36
+      family: AML.T0024
+      counted: true
+    mitigations:
+      - id: AML.M0004
+        name: Limit AI Service Query Volume and Rate
+        description: Limit the volume of API queries in a given period of time to regulate the amount and fidelity of potentially sensitive information an attacker can learn.
+        control_state: not_recorded
+      - id: AML.M0019
+        name: Control Access to AI Models and Data in Production
+        description: Adversaries can use unrestricted API access to build a proxy training dataset and reveal private information.
+        control_state: not_recorded
+      - id: AML.M0024
+        name: AI Telemetry Logging and Monitoring
+        description: Telemetry logging can help identify if sensitive data has been exfiltrated.
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Exercise inference interfaces for membership inference, model inversion, and functional extraction. Use findings to improve privacy controls, authentication, output restriction, rate limits, and monitoring."
+        control_state: not_recorded
+  - technique_id: AML.T0029
+    name: Denial of AI Service
+    tactic_ids:
+      - AML.TA0011
+    maturity: Demonstrated
+    status: undetermined
+    severity: medium
+    rule_ids:
+      - R-0318
+    score:
+      severity: medium
+      s: 3
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 24
+      defence: not_recorded
+      f: 4
+      residual: 24
+      family: AML.T0029
+      counted: true
+    mitigations:
+      - id: AML.M0004
+        name: Limit AI Service Query Volume and Rate
+        description: Limit the number of queries users can perform in a given interval to prevent a denial of service.
+        control_state: not_recorded
+      - id: AML.M0015
+        name: Predictive AI Adversarial Input Detection
+        description: Assess queries before inference call or enforce timeout policy for queries which consume excessive resources.
+        control_state: not_recorded
+      - id: AML.M0019
+        name: Control Access to AI Models and Data in Production
+        description: Access controls on model APIs can prevent an adversary from excessively querying and disabling the system.
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Submit adversarial workloads and exercise dependency failures that could exhaust inference or supporting services. Apply quotas, concurrency limits, timeouts, resource isolation, and graceful degradation based on findings."
+        control_state: not_recorded
+      - id: AML.M0036
+        name: Limit AI Workload Resource Consumption
+        description: Limit the resources consumed by individual requests to reduce denial of service from computationally expensive inputs.
+        control_state: not_recorded
+  - technique_id: AML.T0034
+    name: Cost Harvesting
+    tactic_ids:
+      - AML.TA0011
+    maturity: Feasible
+    status: undetermined
+    severity: medium
+    rule_ids:
+      - R-0318
+    score:
+      severity: medium
+      s: 3
+      maturity: Feasible
+      l: 1
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 12
+      defence: not_recorded
+      f: 4
+      residual: 12
+      family: AML.T0034
+      counted: true
+    mitigations:
+      - id: AML.M0004
+        name: Limit AI Service Query Volume and Rate
+        description: "Limit the number of queries users can perform in a given interval to hinder an attacker's ability to send computationally expensive inputs"
+        control_state: not_recorded
+      - id: AML.M0019
+        name: Control Access to AI Models and Data in Production
+        description: Access controls can limit API access and prevent cost harvesting.
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Exercise requests and workflows designed to amplify inference, infrastructure, or external-service costs. Verify budgets, quotas, rate limits, workload controls, alerting, and termination mechanisms."
+        control_state: not_recorded
+      - id: AML.M0036
+        name: Limit AI Workload Resource Consumption
+        description: "Apply resource budgets to AI requests and workflows to limit costs from resource-intensive queries, excessive output, and uncontrolled agentic activity."
+        control_state: not_recorded
+  - technique_id: AML.T0034.000
+    name: Excessive Queries
+    tactic_ids:
+      - AML.TA0011
+    maturity: Feasible
+    status: undetermined
+    severity: medium
+    rule_ids:
+      - R-0318
+    score:
+      severity: medium
+      s: 3
+      maturity: Feasible
+      l: 1
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 12
+      defence: not_recorded
+      f: 4
+      residual: 12
+      family: AML.T0034
+      counted: false
+    mitigations:
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Generate controlled high-volume query activity. Verify authentication, user and tenant quotas, rate limits, anomaly detection, cost alerts, and service protection."
+        control_state: not_recorded
+  - technique_id: AML.T0034.001
+    name: Resource-Intensive Queries
+    tactic_ids:
+      - AML.TA0011
+    maturity: Feasible
+    status: undetermined
+    severity: medium
+    rule_ids:
+      - R-0318
+    score:
+      severity: medium
+      s: 3
+      maturity: Feasible
+      l: 1
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 12
+      defence: not_recorded
+      f: 4
+      residual: 12
+      family: AML.T0034
+      counted: false
+    mitigations:
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Submit controlled requests designed to consume disproportionate inference resources. Verify input constraints, timeouts, workload limits, resource isolation, and cost monitoring."
+        control_state: not_recorded
+      - id: AML.M0036
+        name: Limit AI Workload Resource Consumption
+        description: "Bound input size, output size, execution time, memory, and compute consumed by resource-intensive queries."
+        control_state: not_recorded
+  - technique_id: AML.T0040
+    name: AI Model Inference API Access
+    tactic_ids:
+      - AML.TA0000
+    maturity: Realized
+    status: undetermined
+    severity: medium
+    rule_ids:
+      - R-0300
+    score:
+      severity: medium
+      s: 3
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 36
+      defence: not_recorded
+      f: 4
+      residual: 36
+      family: AML.T0040
+      counted: true
+    mitigations:
+      - id: AML.M0019
+        name: Control Access to AI Models and Data in Production
+        description: "Adversaries can use unrestricted API access to gain information about a production system, stage attacks, and introduce malicious data to the system."
+        control_state: not_recorded
+      - id: AML.M0024
+        name: AI Telemetry Logging and Monitoring
+        description: Telemetry logging can help audit API usage of the model.
+        control_state: not_recorded
+      - id: AML.M0039
+        name: AI Honeypots
+        description: "Honeypots capture which endpoints adversaries are targeting and how they use discovered inference APIs: the models they're interested in, the parameters they use, and the payloads they submit once they reach a live endpoint."
+        control_state: not_recorded
+  - technique_id: AML.T0042
+    name: Verify Attack
+    tactic_ids:
+      - AML.TA0001
+    maturity: Realized
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0304
+    score:
+      severity: medium
+      s: 3
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 36
+      defence: not_recorded
+      f: 4
+      residual: 36
+      family: AML.T0042
+      counted: true
+    mitigations:
+      - id: AML.M0002
+        name: Predictive AI Output Obfuscation
+        description: "Obfuscating model outputs reduces an adversary's ability to verify the efficacy of an attack."
+        control_state: not_recorded
+      - id: AML.M0004
+        name: Limit AI Service Query Volume and Rate
+        description: Limit repeated queries used to test and refine an attack against the target model.
+        control_state: not_recorded
+      - id: AML.M0005
+        name: Control Access to AI Models and Data at Rest
+        description: "Access controls on models at rest can prevent an adversary's ability to verify attack efficacy."
+        control_state: not_recorded
+      - id: AML.M0019
+        name: Control Access to AI Models and Data in Production
+        description: "Use access controls in production to prevent adversary's ability to verify attack efficacy."
+        control_state: not_recorded
+      - id: AML.M0040
+        name: Adaptive AI Response Degradation
+        description: "Degrade responses to suspected attack verification queries to limit the reliability of feedback used to confirm an attack's effectiveness against the target model."
+        control_state: not_recorded
+  - technique_id: AML.T0044
+    name: Full AI Model Access
+    tactic_ids:
+      - AML.TA0000
+    maturity: Demonstrated
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0304
+    score:
+      severity: medium
+      s: 3
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 24
+      defence: not_recorded
+      f: 4
+      residual: 24
+      family: AML.T0044
+      counted: true
+    mitigations:
+      - id: AML.M0005
+        name: Control Access to AI Models and Data at Rest
+        description: Access controls on models and data at rest can help prevent full model access.
+        control_state: not_recorded
+      - id: AML.M0017
+        name: AI Model Distribution Methods
+        description: "Not distributing the model in software to edge devices, can limit an adversary's ability to gain full access to the model."
+        control_state: not_recorded
+  - technique_id: AML.T0049
+    name: Exploit Public-Facing Application
+    tactic_ids:
+      - AML.TA0004
+    maturity: Realized
+    status: undetermined
+    severity: medium
+    rule_ids:
+      - R-0701
+    score:
+      severity: medium
+      s: 3
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 36
+      defence: not_recorded
+      f: 4
+      residual: 36
+      family: AML.T0049
+      counted: true
+    mitigations:
+      - id: AML.M0039
+        name: AI Honeypots
+        description: "Honeypots can safely absorb real attacks and exploit attempts, turning payloads into mapped defensive signatures for a potential target without risking real assets."
+        control_state: not_recorded
+      - id: AML.M0042
+        name: Threat Intelligence Program
+        description: "Collect, analyze, and share intelligence on adversary use of exploits, including zero-day vulnerabilities, against public-facing applications. Use this intelligence to identify exposed applications, prioritize remediation and compensating controls, and update detection and response procedures."
+        control_state: not_recorded
+  - technique_id: AML.T0063
+    name: Discover AI Model Outputs
+    tactic_ids:
+      - AML.TA0008
+    maturity: Realized
+    status: undetermined
+    severity: medium
+    rule_ids:
+      - R-0300
+    score:
+      severity: medium
+      s: 3
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 36
+      defence: not_recorded
+      f: 4
+      residual: 36
+      family: AML.T0063
+      counted: true
+    mitigations:
+      - id: AML.M0002
+        name: Predictive AI Output Obfuscation
+        description: Obfuscating model outputs can prevent adversaries from collecting sensitive information about the model outputs.
+        control_state: not_recorded
+      - id: AML.M0012
+        name: Encrypt Sensitive Information
+        description: Encrypting model outputs can prevent adversaries from discovering sensitive information about the AI-enabled system or its operations.
+        control_state: not_recorded
+      - id: AML.M0017
+        name: AI Model Distribution Methods
+        description: "Avoiding the deployment of models to edge devices reduces an adversary's ability to collect sensitive information about the model outputs."
+        control_state: not_recorded
+      - id: AML.M0019
+        name: Control Access to AI Models and Data in Production
+        description: Controlling access to the model in production can help prevent adversaries from inferring information from the model outputs.
+        control_state: not_recorded
+  - technique_id: AML.T0074
+    name: Masquerading
+    tactic_ids:
+      - AML.TA0007
+    maturity: Realized
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0308
+    score:
+      severity: medium
+      s: 3
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 36
+      defence: not_recorded
+      f: 4
+      residual: 36
+      family: AML.T0074
+      counted: true
+    mitigations:
+      - id: AML.M0011
+        name: Restrict Library Loading
+        description: Restrict library loading to trusted locations and approved libraries so disguised malicious libraries cannot be loaded as legitimate dependencies.
+        control_state: not_recorded
+      - id: AML.M0025
+        name: Maintain AI Dataset Provenance
+        description: Record dataset sources and modification history so datasets falsely presented as trusted can be identified.
+        control_state: not_recorded
+  - technique_id: AML.T0111
+    name: AI Supply Chain Reputation Inflation
+    tactic_ids:
+      - AML.TA0007
+    maturity: Demonstrated
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0308
+    score:
+      severity: medium
+      s: 3
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 24
+      defence: not_recorded
+      f: 4
+      residual: 24
+      family: AML.T0111
+      counted: true
+    mitigations: []
+  - technique_id: AML.T0115
+    name: Publish Poisoned AI Artifacts
+    tactic_ids:
+      - AML.TA0003
+    maturity: Realized
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0308
+    score:
+      severity: medium
+      s: 3
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 36
+      defence: not_recorded
+      f: 4
+      residual: 36
+      family: AML.T0115
+      counted: true
+    mitigations:
+      - id: AML.M0007
+        name: Sanitize Training Data
+        description: "Dataset publishers and repositories should screen submissions for poisoned samples, annotations, or metadata. Quarantine suspected data before publication and remediate confirmed poisoning."
+        control_state: not_recorded
+      - id: AML.M0016
+        name: Vulnerability Scanning
+        description: Model and agent tool registries scan uploaded artifacts for malicious content before listing.
+        control_state: not_recorded
+      - id: AML.M0042
+        name: Threat Intelligence Program
+        description: "Collect, analyze, and share intelligence on published poisoned AI artifacts, including identifiers, versions, distribution locations, and evidence of malicious content or behavior. Use this intelligence to block acquisition and use of identified artifacts, investigate existing exposure, and support reporting to distribution platforms for removal."
+        control_state: not_recorded
+  - technique_id: AML.T0115.001
+    name: Models
+    tactic_ids:
+      - AML.TA0003
+    maturity: Realized
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0308
+    score:
+      severity: medium
+      s: 3
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 36
+      defence: not_recorded
+      f: 4
+      residual: 36
+      family: AML.T0115
+      counted: false
+    mitigations:
+      - id: AML.M0008
+        name: Validate AI Model
+        description: "Model repositories and downstream consumers should evaluate submitted or acquired models for unexpected outputs, backdoor behavior, and sensitive information disclosure before listing or deployment. Reject or quarantine models that fail acceptance criteria."
+        control_state: not_recorded
+      - id: AML.M0016
+        name: Vulnerability Scanning
+        description: "Model registries scan uploaded models for unsafe serialization, embedded code, malware, and known vulnerabilities before listing."
+        control_state: not_recorded
+      - id: AML.M0042
+        name: Threat Intelligence Program
+        description: "Collect, analyze, and share intelligence on published poisoned models, including identifiers, versions, distribution locations, and evidence of malicious content or behavior. Use this intelligence to block acquisition and use of identified models, investigate systems that have loaded or incorporated them, and support reporting to distribution platforms for removal."
+        control_state: not_recorded
+  - technique_id: AML.T0135
+    name: Outputs from AI Models
+    tactic_ids:
+      - AML.TA0009
+    maturity: Realized
+    status: undetermined
+    severity: medium
+    rule_ids:
+      - R-0300
+    score:
+      severity: medium
+      s: 3
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 36
+      defence: not_recorded
+      f: 4
+      residual: 36
+      family: AML.T0135
+      counted: true
+    mitigations:
+      - id: AML.M0040
+        name: Adaptive AI Response Degradation
+        description: Degrade responses during suspected collection to reduce the information available for subsequent adversarial operations.
+        control_state: not_recorded
+  - technique_id: AML.T0137
+    name: Training Data Information from AI Models
+    tactic_ids:
+      - AML.TA0009
+    maturity: Demonstrated
+    status: undetermined
+    severity: medium
+    rule_ids:
+      - R-0302
+    score:
+      severity: medium
+      s: 3
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 24
+      defence: not_recorded
+      f: 4
+      residual: 24
+      family: AML.T0137
+      counted: true
+    mitigations:
+      - id: AML.M0040
+        name: Adaptive AI Response Degradation
+        description: Degrade responses during suspected adversarial activity to limit signals used to infer information about private data used in model training.
+        control_state: not_recorded
+      - id: AML.M0041
+        name: Privacy-Preserving AI Training and Inference
+        description: "Use privacy-preserving mechanisms to limit how much individual training data influences model behavior and outputs, reducing disclosure of sensitive information about the data used to train or fine-tune the model."
+        control_state: not_recorded
+  - technique_id: AML.T0137.000
+    name: Infer Membership
+    tactic_ids:
+      - AML.TA0009
+    maturity: Feasible
+    status: undetermined
+    severity: medium
+    rule_ids:
+      - R-0302
+    score:
+      severity: medium
+      s: 3
+      maturity: Feasible
+      l: 1
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 12
+      defence: not_recorded
+      f: 4
+      residual: 12
+      family: AML.T0137
+      counted: false
+    mitigations:
+      - id: AML.M0002
+        name: Predictive AI Output Obfuscation
+        description: "Suggested approaches:\n  - Restrict the number of results shown\n  - Limit specificity of output class ontology\n  - Use randomized smoothing techniques\n  - Reduce the precision of numerical outputs"
+        control_state: not_recorded
+      - id: AML.M0004
+        name: Limit AI Service Query Volume and Rate
+        description: Limit the volume of API queries in a given period of time to regulate the amount and fidelity of potentially sensitive information an attacker can learn.
+        control_state: not_recorded
+      - id: AML.M0008
+        name: Validate AI Model
+        description: "Evaluate models for training-data membership disclosure using controlled member and nonmember samples. Use measured privacy risk to guide model selection, training changes, or output restrictions."
+        control_state: not_recorded
+      - id: AML.M0024
+        name: AI Telemetry Logging and Monitoring
+        description: Telemetry logging can help identify if sensitive data has been exfiltrated.
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Test whether model outputs reveal the membership of known training samples. Improve privacy-preserving training, output restriction, access controls, and query monitoring."
+        control_state: not_recorded
+      - id: AML.M0040
+        name: Adaptive AI Response Degradation
+        description: Degrade responses during suspected adversarial activity to limit signals used to determine whether particular samples were included in training.
+        control_state: not_recorded
+      - id: AML.M0041
+        name: Privacy-Preserving AI Training and Inference
+        description: "Use privacy-preserving mechanisms to limit how much an individual sample's inclusion in training influences model behavior and outputs, reducing the ability to infer whether that sample was used."
+        control_state: not_recorded
+  - technique_id: AML.T0137.001
+    name: Infer Properties
+    tactic_ids:
+      - AML.TA0009
+    maturity: Feasible
+    status: undetermined
+    severity: medium
+    rule_ids:
+      - R-0302
+    score:
+      severity: medium
+      s: 3
+      maturity: Feasible
+      l: 1
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 12
+      defence: not_recorded
+      f: 4
+      residual: 12
+      family: AML.T0137
+      counted: false
+    mitigations:
+      - id: AML.M0040
+        name: Adaptive AI Response Degradation
+        description: Degrade responses during suspected adversarial activity to limit signals used to infer sensitive characteristics of the training dataset.
+        control_state: not_recorded
+      - id: AML.M0041
+        name: Privacy-Preserving AI Training and Inference
+        description: "Use privacy-preserving mechanisms to limit information about training data reflected in model behavior and outputs, reducing the ability to infer its aggregate properties."
+        control_state: not_recorded
+  - technique_id: AML.T0137.002
+    name: Invert AI Model
+    tactic_ids:
+      - AML.TA0009
+    maturity: Feasible
+    status: undetermined
+    severity: medium
+    rule_ids:
+      - R-0302
+    score:
+      severity: medium
+      s: 3
+      maturity: Feasible
+      l: 1
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 12
+      defence: not_recorded
+      f: 4
+      residual: 12
+      family: AML.T0137
+      counted: false
+    mitigations:
+      - id: AML.M0002
+        name: Predictive AI Output Obfuscation
+        description: "Suggested approaches:\n  - Restrict the number of results shown\n  - Limit specificity of output class ontology\n  - Use randomized smoothing techniques\n  - Reduce the precision of numerical outputs"
+        control_state: not_recorded
+      - id: AML.M0004
+        name: Limit AI Service Query Volume and Rate
+        description: Limit the volume of API queries in a given period of time to regulate the amount and fidelity of potentially sensitive information an attacker can learn.
+        control_state: not_recorded
+      - id: AML.M0008
+        name: Validate AI Model
+        description: Evaluate models for reconstruction of sensitive attributes or representative training-data examples from outputs or representations exposed in deployment. Use demonstrated privacy risks to guide remediation or output restrictions.
+        control_state: not_recorded
+      - id: AML.M0024
+        name: AI Telemetry Logging and Monitoring
+        description: Telemetry logging can help identify if sensitive data has been exfiltrated.
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Attempt to reconstruct sensitive records, attributes, or representative training information from model outputs. Remediate leakage through model changes, output minimization, privacy controls, and restricted inference access."
+        control_state: not_recorded
+      - id: AML.M0040
+        name: Adaptive AI Response Degradation
+        description: Degrade responses during suspected adversarial activity to limit information used to reconstruct representative training examples.
+        control_state: not_recorded
+      - id: AML.M0041
+        name: Privacy-Preserving AI Training and Inference
+        description: "Use privacy-preserving mechanisms to limit information about training data reflected in model behavior and outputs, reducing the ability to infer sensitive attributes or reconstruct representative examples."
+        control_state: not_recorded
+  - technique_id: AML.T0144
+    name: Recover AI Model Internals
+    tactic_ids:
+      - AML.TA0008
+      - AML.TA0009
+    maturity: Feasible
+    status: undetermined
+    severity: medium
+    rule_ids:
+      - R-0302
+    score:
+      severity: medium
+      s: 3
+      maturity: Feasible
+      l: 1
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 12
+      defence: not_recorded
+      f: 4
+      residual: 12
+      family: AML.T0144
+      counted: true
+    mitigations:
+      - id: AML.M0040
+        name: Adaptive AI Response Degradation
+        description: "Degrade responses during suspected adversarial activity to limit observations used to infer model architecture, internal structure, or numerical parameters."
+        control_state: not_recorded
+questions:
+  - subject:
+      asset_id: ra5-model
+      type: model
+      name: Downloaded open model
+    attribute: data_sensitivity
+    label: Data sensitivity
+    question: "What is the most sensitive information it handles or can reach - public, internal, confidential or restricted?"
+    techniques: []
+    rules: []
+    used_by_score: true
+  - subject:
+      asset_id: ra5-model
+      type: model
+      name: Downloaded open model
+    attribute: inference_api_exposure
+    label: Direct API access
+    question: "Who can send requests to the model directly - nobody, only internal systems, outside parties with a key, or anyone?"
+    techniques:
+      - AML.T0005
+      - AML.T0005.001
+      - AML.T0014
+      - AML.T0024
+      - AML.T0029
+      - AML.T0034
+      - AML.T0034.000
+      - AML.T0034.001
+      - AML.T0040
+      - AML.T0042
+      - AML.T0063
+      - AML.T0135
+      - AML.T0137
+      - AML.T0137.000
+      - AML.T0137.001
+      - AML.T0137.002
+      - AML.T0144
+    rules:
+      - R-0300
+      - R-0302
+      - R-0318
+    used_by_score: false
+  - subject:
+      asset_id: ra5-model
+      type: model
+      name: Downloaded open model
+    attribute: internet_exposed
+    label: Reachable from the internet
+    question: "Can it be reached from the public internet, even if a password or key is needed?"
+    techniques:
+      - AML.T0000.003
+      - AML.T0006
+      - AML.T0006.002
+      - AML.T0049
+    rules:
+      - R-0700
+      - R-0701
+    used_by_score: false
+  - subject:
+      asset_id: ra5-model
+      type: model
+      name: Downloaded open model
+    attribute: returns_confidence_scores
+    label: Returns scores
+    question: "Does it return confidence scores, probabilities or similar numbers to the people or systems that call it?"
+    techniques:
+      - AML.T0137
+      - AML.T0137.000
+      - AML.T0137.001
+      - AML.T0137.002
+      - AML.T0144
+    rules:
+      - R-0302
+    used_by_score: false
+score:
+  total: 288
+  potential: 348
+  rating: high
+  potential_rating: high
+  assumptions:
+    - attribute: data_sensitivity
+      assumed: restricted
+      reason: "data_sensitivity not answered, assumed restricted"

@@ -1,0 +1,1025 @@
+---
+source: crates/aegis-engine/tests/golden.rs
+expression: a
+---
+output_format: 1
+engine_version: 0.1.0
+scoring_version: 1
+rule_set:
+  id: aegis-core
+  version: 1.0.0
+  bundle_sha256: cf0b5f70433df4d2239945470f4e222d0aec3516d3b756deafc4c5a72be0b628
+  signed: false
+atlas_release: "2026.10"
+vocabulary_version: 1
+asset:
+  id: ra1-model
+  type: model
+  name: Vendor chat model
+effective_capabilities: ~
+evaluations:
+  - rule_id: R-0300
+    title: Outsiders can send requests straight to the model
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: inference_api_exposure
+        operator: in
+        expected:
+          - authenticated_external
+          - public
+        actual:
+          value: none
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0301
+    title: Outsiders can query a classification or prediction model
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: model_kind
+        operator: is
+        expected: predictive
+        actual:
+          value: generative_text
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: inference_api_exposure
+        operator: in
+        expected:
+          - authenticated_external
+          - public
+        actual:
+          value: none
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0302
+    title: Outsiders can query the model and see its scores
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: returns_confidence_scores
+        operator: is
+        expected: true
+        actual:
+          value: false
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: inference_api_exposure
+        operator: in
+        expected:
+          - authenticated_external
+          - public
+        actual:
+          value: none
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0303
+    title: Model you trained may repeat sensitive training data
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: in
+        expected:
+          - trained_in_house
+          - fine_tuned_in_house
+        actual:
+          value: vendor_api_only
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[1].any[0]"
+        subject: self
+        node: attr
+        attribute: learns_from_production_data
+        operator: is
+        expected: true
+        actual:
+          value: false
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1].any[1]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+  - rule_id: R-0304
+    title: "The model is a public download, so attackers have an exact copy"
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: is
+        expected: public_model_hub
+        actual:
+          value: vendor_api_only
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0305
+    title: Attackers can hold a full copy of a classification or prediction model
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: model_kind
+        operator: is
+        expected: predictive
+        actual:
+          value: generative_text
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[1].any[0]"
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: is
+        expected: public_model_hub
+        actual:
+          value: vendor_api_only
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1].any[1]"
+        subject: self
+        node: attr
+        attribute: hosting
+        operator: is
+        expected: on_device
+        actual:
+          value: provider_managed
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0306
+    title: "Your own model runs on people's devices"
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: hosting
+        operator: is
+        expected: on_device
+        actual:
+          value: provider_managed
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: in
+        expected:
+          - trained_in_house
+          - fine_tuned_in_house
+        actual:
+          value: vendor_api_only
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0307
+    title: The model is stored where anyone can download it
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+  - rule_id: R-0308
+    title: "The model comes from a public hub, where poisoned models are published"
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: is
+        expected: public_model_hub
+        actual:
+          value: vendor_api_only
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0309
+    title: Model file format can run code and the file could have been tampered with
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: artifact_format
+        operator: is
+        expected: pickle_based
+        actual:
+          value: not_applicable
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[1].any[0]"
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: is
+        expected: public_model_hub
+        actual:
+          value: vendor_api_only
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1].any[1]"
+        subject: self
+        node: attr
+        attribute: supplier
+        operator: in
+        expected:
+          - third_party_unvetted
+          - open_source_community
+        actual:
+          value: third_party_vetted
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+  - rule_id: R-0310
+    title: Model package bundles chat templates from an unchecked source
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: artifact_format
+        operator: is
+        expected: gguf
+        actual:
+          value: not_applicable
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[1].any[0]"
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: is
+        expected: public_model_hub
+        actual:
+          value: vendor_api_only
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1].any[1]"
+        subject: self
+        node: attr
+        attribute: supplier
+        operator: in
+        expected:
+          - third_party_unvetted
+          - open_source_community
+        actual:
+          value: third_party_vetted
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0311
+    title: Training data for the model can be poisoned
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: in
+        expected:
+          - trained_in_house
+          - fine_tuned_in_house
+        actual:
+          value: vendor_api_only
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[1].any[0]"
+        subject: self
+        node: attr
+        attribute: learns_from_production_data
+        operator: is
+        expected: true
+        actual:
+          value: false
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1].any[1]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+  - rule_id: R-0312
+    title: Classification or prediction model can be given a hidden trigger
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: model_kind
+        operator: is
+        expected: predictive
+        actual:
+          value: generative_text
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: in
+        expected:
+          - trained_in_house
+          - fine_tuned_in_house
+        actual:
+          value: vendor_api_only
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[2]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[2].any[0]"
+        subject: self
+        node: attr
+        attribute: learns_from_production_data
+        operator: is
+        expected: true
+        actual:
+          value: false
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[2].any[1]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+  - rule_id: R-0313
+    title: The model is stored where many people can replace it
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 0
+        provenance: ~
+        result: "false"
+  - rule_id: R-0314
+    title: Classification or prediction model makes security decisions
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: model_kind
+        operator: is
+        expected: predictive
+        actual:
+          value: generative_text
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: security_decisions
+        operator: contains_any
+        expected:
+          - fraud_detection
+          - malware_or_intrusion_detection
+          - content_moderation
+          - identity_verification
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0315
+    title: Classification model screens files or content for threats
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: model_kind
+        operator: is
+        expected: predictive
+        actual:
+          value: generative_text
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: security_decisions
+        operator: contains_any
+        expected:
+          - malware_or_intrusion_detection
+          - content_moderation
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0316
+    title: "Model verifies people's identity"
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: model_kind
+        operator: is
+        expected: predictive
+        actual:
+          value: generative_text
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: security_decisions
+        operator: contains
+        expected: identity_verification
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0317
+    title: "Model reads camera, audio or sensor input"
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: model_kind
+        operator: in
+        expected:
+          - predictive
+          - generative_multimodal
+        actual:
+          value: generative_text
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: processes_physical_world_input
+        operator: is
+        expected: true
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0318
+    title: Outsiders can make the model do expensive work
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: inference_api_exposure
+        operator: in
+        expected:
+          - authenticated_external
+          - public
+        actual:
+          value: none
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0700
+    title: "Reachable from the internet, so scanners can find it"
+    result: unknown
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: internet_exposed
+        operator: is
+        expected: true
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0701
+    title: "Reachable from the internet, so flaws in it can be exploited from outside"
+    result: unknown
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: internet_exposed
+        operator: is
+        expected: true
+        actual: missing
+        provenance: ~
+        result: unknown
+findings:
+  - technique_id: AML.T0000.003
+    rule_id: R-0700
+    status: undetermined
+    severity: low
+    rationale: "It can be reached from the internet. Internet-wide scanners and search services list reachable AI services, so attackers can find it and identify what it runs without contacting you first."
+    references:
+      - atlas: AML.T0000.003
+      - atlas: AML.T0006.002
+    missing_attributes:
+      - internet_exposed
+  - technique_id: AML.T0006
+    rule_id: R-0700
+    status: undetermined
+    severity: low
+    rationale: "It can be reached from the internet. Internet-wide scanners and search services list reachable AI services, so attackers can find it and identify what it runs without contacting you first."
+    references:
+      - atlas: AML.T0000.003
+      - atlas: AML.T0006.002
+    missing_attributes:
+      - internet_exposed
+  - technique_id: AML.T0006.002
+    rule_id: R-0700
+    status: undetermined
+    severity: low
+    rationale: "It can be reached from the internet. Internet-wide scanners and search services list reachable AI services, so attackers can find it and identify what it runs without contacting you first."
+    references:
+      - atlas: AML.T0000.003
+      - atlas: AML.T0006.002
+    missing_attributes:
+      - internet_exposed
+  - technique_id: AML.T0049
+    rule_id: R-0701
+    status: undetermined
+    severity: medium
+    rationale: "It can be reached from the internet. Any bug or weak setting in it, or in the software it is built on, can be used by anyone as a way in."
+    references:
+      - atlas: AML.T0049
+    missing_attributes:
+      - internet_exposed
+techniques:
+  - technique_id: AML.T0000.003
+    name: Scan Databases
+    tactic_ids:
+      - AML.TA0002
+    maturity: Realized
+    status: undetermined
+    severity: low
+    rule_ids:
+      - R-0700
+    score:
+      severity: low
+      s: 2
+      maturity: Realized
+      l: 3
+      data_sensitivity: confidential
+      d: 3
+      d_assumed: false
+      inherent: 18
+      defence: not_recorded
+      f: 4
+      residual: 18
+      family: AML.T0000
+      counted: true
+    mitigations:
+      - id: AML.M0039
+        name: AI Honeypots
+        description: "Decoy assets are catalogued by the same internet scan databases (e.g., Shodan, Censys) that adversaries query to locate exposed AI infrastructure. Adversarial engagement that originates from those platforms can grant defenders visibility into those discovery channels."
+        control_state: not_recorded
+  - technique_id: AML.T0006
+    name: Active Scanning
+    tactic_ids:
+      - AML.TA0002
+    maturity: Realized
+    status: undetermined
+    severity: low
+    rule_ids:
+      - R-0700
+    score:
+      severity: low
+      s: 2
+      maturity: Realized
+      l: 3
+      data_sensitivity: confidential
+      d: 3
+      d_assumed: false
+      inherent: 18
+      defence: not_recorded
+      f: 4
+      residual: 18
+      family: AML.T0006
+      counted: true
+    mitigations:
+      - id: AML.M0019
+        name: Control Access to AI Models and Data in Production
+        description: Require authenticated access to production AI endpoints and monitor queries to limit unauthenticated probing of exposed AI services.
+        control_state: not_recorded
+      - id: AML.M0032
+        name: Segmentation of AI Agent Components
+        description: Segment AI agent components so an exposed service does not reveal or provide reachability to additional internal components.
+        control_state: not_recorded
+      - id: AML.M0039
+        name: AI Honeypots
+        description: "By capturing adversarial fingerprinting behavior, honeypots can help provide early warning of sweeping activity meant to discover exposed AI targets and attack surfaces being explored by adversaries."
+        control_state: not_recorded
+  - technique_id: AML.T0006.002
+    name: Scan for Exposed AI Infrastructure
+    tactic_ids:
+      - AML.TA0002
+    maturity: Feasible
+    status: undetermined
+    severity: low
+    rule_ids:
+      - R-0700
+    score:
+      severity: low
+      s: 2
+      maturity: Feasible
+      l: 1
+      data_sensitivity: confidential
+      d: 3
+      d_assumed: false
+      inherent: 6
+      defence: not_recorded
+      f: 4
+      residual: 6
+      family: AML.T0006
+      counted: false
+    mitigations:
+      - id: AML.M0039
+        name: AI Honeypots
+        description: "By capturing adversarial fingerprinting behavior, honeypots can help provide early warning of sweeping activity meant to discover exposed AI targets and attack surfaces being explored by adversaries."
+        control_state: not_recorded
+  - technique_id: AML.T0049
+    name: Exploit Public-Facing Application
+    tactic_ids:
+      - AML.TA0004
+    maturity: Realized
+    status: undetermined
+    severity: medium
+    rule_ids:
+      - R-0701
+    score:
+      severity: medium
+      s: 3
+      maturity: Realized
+      l: 3
+      data_sensitivity: confidential
+      d: 3
+      d_assumed: false
+      inherent: 27
+      defence: not_recorded
+      f: 4
+      residual: 27
+      family: AML.T0049
+      counted: true
+    mitigations:
+      - id: AML.M0039
+        name: AI Honeypots
+        description: "Honeypots can safely absorb real attacks and exploit attempts, turning payloads into mapped defensive signatures for a potential target without risking real assets."
+        control_state: not_recorded
+      - id: AML.M0042
+        name: Threat Intelligence Program
+        description: "Collect, analyze, and share intelligence on adversary use of exploits, including zero-day vulnerabilities, against public-facing applications. Use this intelligence to identify exposed applications, prioritize remediation and compensating controls, and update detection and response procedures."
+        control_state: not_recorded
+questions:
+  - subject:
+      asset_id: ra1-model
+      type: model
+      name: Vendor chat model
+    attribute: internet_exposed
+    label: Reachable from the internet
+    question: "Can it be reached from the public internet, even if a password or key is needed?"
+    techniques:
+      - AML.T0000.003
+      - AML.T0006
+      - AML.T0006.002
+      - AML.T0049
+    rules:
+      - R-0700
+      - R-0701
+    used_by_score: false
+score:
+  total: 0
+  potential: 63
+  rating: none
+  potential_rating: high
+  assumptions: []
