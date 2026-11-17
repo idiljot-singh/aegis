@@ -175,10 +175,8 @@ impl Oidc {
             },
         };
         let set = self.fetch_keys(&disc.jwks_uri).await?;
-        *self.keys.lock().await = Keys {
-            set,
-            fetched: Some(Instant::now()),
-        };
+        // Only refreshes count towards the once-per-60-s limit.
+        self.keys.lock().await.set = set;
         if let Ok(mut w) = self.disc.write() {
             *w = Some(disc);
         }

@@ -176,7 +176,9 @@ async fn authorisation_matrix() {
             async move { fx.send(request(method, path).cred(&c)).await }
         };
         if *perm == "public" {
-            let r = call(Cred::None).await;
+            let r = fx
+                .send(request(method, path).h("origin", common::PUBLIC))
+                .await;
             assert_ne!(r.status, 403, "{method} {path} public");
             continue;
         }

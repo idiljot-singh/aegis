@@ -166,7 +166,7 @@ pub struct Idp {
     pub token_forms: Mutex<Vec<String>>,
 }
 
-fn es256_key() -> EncodingKey {
+pub fn es256_key() -> EncodingKey {
     use p256::pkcs8::EncodePrivateKey;
     let mut b = [0u8; 32];
     b.copy_from_slice(&Sha256::digest(Uuid::now_v7().as_bytes()));
@@ -392,7 +392,7 @@ pub async fn send(addr: SocketAddr, r: Req) -> Resp {
 // ---------------------------------------------------------------- database and server
 
 pub struct Fx {
-    pub _pg: ContainerAsync<Postgres>,
+    pub pg: ContainerAsync<Postgres>,
     pub owner: OwnerDb,
     pub db: Db,
     pub app_url: String,
@@ -485,7 +485,7 @@ pub async fn setup() -> Fx {
     let idp = Idp::start().await;
     let (st, addr) = start_api(config(&app_url, &idp.issuer, &[])).await;
     Fx {
-        _pg: pg,
+        pg,
         owner,
         db,
         app_url,
@@ -493,6 +493,16 @@ pub async fn setup() -> Fx {
         st,
         addr,
     }
+}
+
+/// One value from SQL run as the superuser (rows hidden from aegis_app by RLS).
+pub async fn sql(pg: &ContainerAsync<Postgres>, q: &str) -> String {
+    use testcontainers_modules::testcontainers::core::ExecCommand;
+    let mut r = pg
+        .exec(ExecCommand::new(["psql", "-tA", "-U", "postgres", "-d", "aegis", "-c", q]))
+        .await
+        .unwrap();
+    String::from_utf8_lossy(&r.stdout_to_vec().await.unwrap()).trim().to_owned()
 }
 
 async fn psql(pg: &ContainerAsync<Postgres>, db: &str, sql: &str) {
