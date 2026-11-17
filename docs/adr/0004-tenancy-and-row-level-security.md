@@ -3,6 +3,7 @@
 ## Status
 
 Accepted 2026-11-16 after the phase 0 gate. Proposed 2026-11-16 (Architect, WP 0.2). Detailed table list and policies are written in WP 1.1 and must follow this record.
+Amended by [ADR 0018](0018-user-records-roles-and-invitations.md): two functions added to the pre-tenant lookup list, user role stored on the per-tenant `users` row.
 
 ## Context
 

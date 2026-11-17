@@ -41,9 +41,7 @@ pub const PINNED_FORMAT_VERSION: &str = "6.1.0";
 pub const PINNED_SHA256: &str = "ac41ee9f99a47084ba5fdfc77ae83a28687e12390240fffeb37df7914ffe142d";
 /// The pinned ATLAS file, compiled in.
 pub static PINNED_BYTES: &[u8] = include_bytes!("../../../data/atlas/ATLAS-2026.10.yaml");
-/// The curated ID-change map, compiled in.
-// The handoff puts this file at data/atlas/id-changes.yaml; it lives in the crate until the
-// orchestrator moves it (change this one path when it does).
+/// The curated ID-change map (`data/atlas/id-changes.yaml`), compiled in.
 pub static PINNED_ID_CHANGES: &[u8] = include_bytes!("../../../data/atlas/id-changes.yaml");
 
 /// Inputs larger than this are refused before parsing (ADR 0011, rule 1). The pinned file is 1.1 MB.

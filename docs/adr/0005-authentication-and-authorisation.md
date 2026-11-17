@@ -3,6 +3,7 @@
 ## Status
 
 Accepted 2026-11-16 after the phase 0 gate. Proposed 2026-11-16 (Architect, WP 0.2). Built in WP 1.5. The permission table may gain rows in later phases; changing an existing row needs an ADR update.
+Amended by [ADR 0018](0018-user-records-roles-and-invitations.md): open invitations are accepted at every sign-in, not only when the person has no membership.
 
 ## Context
 

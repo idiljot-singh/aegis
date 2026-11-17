@@ -3,6 +3,7 @@
 ## Status
 
 Accepted 2026-11-16 after the phase 0 gate. Proposed 2026-11-16 (Architect, WP 0.2). Confirms a decision already made in the plan and defines the guarantees the engine must keep. The rule file format is in ADR 0008; the asset model is in ADR 0009.
+See also [ADR 0017](0017-risk-scoring-model.md) (the scoring model required below) and [ADR 0019](0019-rule-evaluation-clarifications.md) (how finding evidence is stored once per rule).
 
 ## Context
 

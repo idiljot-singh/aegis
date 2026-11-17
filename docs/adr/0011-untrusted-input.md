@@ -3,6 +3,7 @@
 ## Status
 
 Accepted 2026-11-16 after the phase 0 gate. Proposed 2026-11-16 (Architect, WP 0.2). Applies to every phase. Each phase's Architect adds the concrete limits for its new inputs; the Security and QA gate tests them.
+Amended by [ADR 0020](0020-same-origin-and-security-headers.md) (the CSP string in rule 4) and [ADR 0021](0021-identity-provider-calls-through-aegis-net.md) (the identity provider as an operator-set destination in rule 6).
 
 ## Context
 

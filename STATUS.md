@@ -6,11 +6,13 @@ Status values: `todo`, `doing`, `done`, `blocked`. Update after every work packa
 
 ## Resume here
 
-Last updated 2026-11-16. Phase 0 is complete and the owner answered the Architect questions (see "Owner decisions"). Private GitHub remote: `idiljot-singh/aegis`, CI runs on every push to main.
+Last updated 2026-11-17. WP 1.1 (Architect) is done and checked: `docs/architecture/phase-1-handoff.md` plus ADRs 0017 to 0021 (Proposed). The handoff SQL was applied to a throwaway PostgreSQL 16 container: all DDL runs, and with the B2 grants, tenant isolation, composite-key link checks and the append-only audit log all held.
 
-Next step: WP 1.1 (Architect, Opus 5.5). Brief it with ADRs 0004, 0005, 0008, 0009, 0010, 0013, 0014, 0016, the owner decisions and the carry-over notes below. Then 1.2, 1.3 and 1.4 in parallel.
+Next step: WP 1.2 (Curator, Opus 5.5) from handoff Part D, then 1.2b owner sign-off. The owner must answer the five scoring and deletion questions under "Owner questions from WP 1.1" before 1.3 and 1.4 start; accept ADRs 0017 to 0021 after those answers.
 
-Carried from the 0.6 gate: L1 no favicon (phase 2); L2 `IdChanges::resolve` compares release names as text (fix in WP 1.2); 7 moderate dev-only npm findings to re-check at the 1.7 gate.
+Sequencing (Architect): `rules/ruleset.yaml` and `rules/vocabulary.yaml` must exist before builders A and C can compile. Root `Cargo.toml` needs the dependencies in the handoff ground rules. CI needs OpenAPI freshness, session-SET grep, testcontainers and fuzz smoke steps.
+
+Carried from the 0.6 gate: L1 no favicon (phase 2); L2 `IdChanges::resolve` compares release names as text (WP 1.2; engine does not depend on it); 7 moderate dev-only npm findings (1.7 gate).
 
 Orchestrator rules: subagents use Sonnet 5.5 and Opus 5.5 only. Verify every agent report by re-running its checks before committing. Commit after each work package and update this file.
 
@@ -33,7 +35,7 @@ None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirme
 
 | WP | Work | Agent | Status | Notes |
 |---|---|---|---|---|
-| 1.1 | Schema, RLS, OpenAPI contract, rule format, scoring | Architect | todo | |
+| 1.1 | Schema, RLS, OpenAPI contract, rule format, scoring | Architect | done | Handoff plus ADRs 0017 to 0021. SQL verified on PostgreSQL 16. Per-tenant grants are given as a table (B2), builder B writes them as SQL |
 | 1.2 | First rule set | Curator | todo | |
 | 1.2b | Rule set review and user sign-off | Orchestrator + user | todo | |
 | 1.3 | `aegis-engine` | Backend builder A | todo | |
@@ -138,7 +140,18 @@ None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirme
 5. Only permissively licensed dependencies (MIT, Apache, BSD) until the licence decision.
 6. GitHub remote created, private for now.
 
+## Owner questions from WP 1.1 (answer before 1.3 and 1.4)
+
+1. Technique score = how bad (1-5) x how proven in ATLAS (1-3) x data sensitivity (1-4); bands critical 40-60, high 20-39, medium 10-19, low 1-9. Architect recommends yes.
+2. Unanswered data sensitivity counts as the most sensitive level, so scores look worse until answered. Recommends yes.
+3. Not-yet-decidable techniques kept out of the main score and shown as "up to N more". Recommends yes.
+4. Deleted assets keep their past assessments for audit (soft delete), revisit for GDPR in WP 8.1. Recommends keep.
+5. (Can wait for phase 2) A defence in place halves the score, a verified one quarters it. Recommends yes for now, revisit in WP 2.1.
+
 ## Carry-over notes
+
+- `docs/methodology/rules-and-signoff.md` still lists owner questions 1 and 2 as open and repeats the uncorrected R-0042 example (ADR 0019 corrects it). Documentation pass to fix.
+- `web/README.md` "another origin" line and `VITE_API_BASE_URL` are wrong per ADR 0020. Phase 2 frontend task.
 
 - Web app: add Vite dev proxy `/api` -> `http://localhost:8080` and the generated API client in phase 1 (handoff note for the frontend builder). No browser sign-in library, no `dangerouslySetInnerHTML`.
 - Plan deviations recorded in ADRs: ATLAS updates are reviewed releases, not a worker sync (ADR 0007); shared product content tables are global, not per tenant (ADR 0004); phase 0 exit checks counts measured from the pinned file, since the manifest has none.
