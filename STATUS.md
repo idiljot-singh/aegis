@@ -10,17 +10,19 @@ Last updated 2026-11-17. WP 1.1 (Architect) is done and checked: `docs/architect
 
 WP 1.2 done 2026-11-17: rule set aegis-core 1.0.0 (97 rules, 165 of 221 techniques, 56 judged not decidable), vocabulary v1 (48 attributes), review sheet `docs/methodology/review-sheets/rules-1.0.0.md`, reference agents in `rules/reference-agents/`. Orchestrator cross-checked every ATLAS ID and attribute against the pinned file. Unsigned.
 
-Next step: WP 1.2b, owner sign-off. Judgement calls answered (decisions 12 to 17); waiting on owner approval of the rule titles list.
+WP 1.2b: owner approved all of aegis-core 1.0.0 on 2026-11-17 (Curator fingerprint `cf0b5f70433df4d2239945470f4e222d0aec3516d3b756deafc4c5a72be0b628`, re-checked same day). Still to do: write `rules/signoff.yaml` once `aegis-cli rules fingerprint` prints the same value. If it differs, ask the owner again.
 
 WP 1.4 done 2026-11-17 (merged eca31fa): `aegis-db`, migrations 0001-0008, 16 testcontainers tests on PostgreSQL 16 (isolation of every tenant table, append-only, exact privilege list, definer functions). Orchestrator re-ran fmt, clippy, all 48 tests, cargo deny and the session-SET grep. The engine is reached through the `aegis_db::engine::Engine` trait; builder A implements it.
 
-Next: WP 1.3 engine and WP 1.5 API in parallel worktrees. Record owner rule sign-off in `rules/signoff.yaml` once `aegis-cli rules fingerprint` confirms the bundle fingerprint.
+Doing: WP 1.3+1.6 (builder A) and WP 1.5 (builder C) in parallel worktrees, relaunched 2026-11-17 after the first attempt was lost to a session close with nothing committed. Resume a lost builder from its `worktree-agent-*` branch: `git log main..<branch>` shows its WIP commits and the last one says what comes next.
 
 Sequencing (Architect): `rules/ruleset.yaml` and `rules/vocabulary.yaml` must exist before builders A and C can compile. Root `Cargo.toml` needs the dependencies in the handoff ground rules. CI needs OpenAPI freshness, session-SET grep, testcontainers and fuzz smoke steps.
 
 Carried from the 0.6 gate: L1 no favicon (phase 2); L2 `IdChanges::resolve` compares release names as text (WP 1.2; engine does not depend on it); 7 moderate dev-only npm findings (1.7 gate).
 
 Orchestrator rules: subagents use Sonnet 5.5 and Opus 5.5 only. Verify every agent report by re-running its checks before committing. Commit after each work package and update this file.
+
+**Save rule (most important).** Nothing may exist only in a session. Every agent, the orchestrator included, commits work in progress at each finished step, at least every 5 minutes of work, and right away on any warning that the limit or session is closing. Builders commit to their own worktree branch with the message `WIP WP x.y: done <what>; next <what>`. The orchestrator updates this file before launching agents and when it learns anything new.
 
 ## Blockers
 
@@ -43,11 +45,11 @@ None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirme
 |---|---|---|---|---|
 | 1.1 | Schema, RLS, OpenAPI contract, rule format, scoring | Architect | done | Handoff plus ADRs 0017 to 0021. SQL verified on PostgreSQL 16. Per-tenant grants are given as a table (B2), builder B writes them as SQL |
 | 1.2 | First rule set | Curator | done | 97 rules, 48 attributes, 56 techniques not decidable with reasons. `rules/signoff.yaml` is `[]` (unsigned) |
-| 1.2b | Rule set review and user sign-off | Orchestrator + user | todo | |
-| 1.3 | `aegis-engine` | Backend builder A | todo | |
+| 1.2b | Rule set review and user sign-off | Orchestrator + user | doing | Owner approved all 2026-11-17; `signoff.yaml` waits for the CLI fingerprint |
+| 1.3 | `aegis-engine` | Backend builder A | doing | Relaunched 2026-11-17 with WP 1.6 |
 | 1.4 | `aegis-db`, migrations, audit log, snapshots | Backend builder B | done | Runtime sqlx queries (no compile-time macros). No quota load tests yet (1.7 gate) |
-| 1.5 | `aegis-api` | Backend builder C | todo | |
-| 1.6 | `aegis-cli` | Backend builder A | todo | |
+| 1.5 | `aegis-api` | Backend builder C | doing | Relaunched 2026-11-17 |
+| 1.6 | `aegis-cli` | Backend builder A | doing | With WP 1.3 |
 | 1.7 | Gate | Security and QA | todo | |
 
 ## Phase 2: Web app, controls, heatmap, compliance
@@ -130,6 +132,7 @@ None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirme
 
 | Item | Version | Approved by | Date |
 |---|---|---|---|
+| Rule set aegis-core (all 97 rules) | 1.0.0, fingerprint `cf0b5f70…0b628` (pending CLI confirmation) | Diljot (product owner) | 2026-11-17 |
 
 ## Open decisions
 
