@@ -4,7 +4,7 @@
 - asset: ra1-agent
   type: agent
   data_sensitivity: confidential
-  score: 1041
+  score: 693
   rating: critical
   potential: 48
   potential_rating: high
@@ -323,7 +323,7 @@
   data_sensitivity: not answered (assumed restricted)
   score: 24
   rating: high
-  potential: 416
+  potential: 272
   potential_rating: critical
   techniques:
   - technique: AML.T0010
@@ -393,9 +393,9 @@
 - asset: ra1-kb
   type: knowledge_base
   data_sensitivity: not answered (assumed restricted)
-  score: 224
+  score: 200
   rating: critical
-  potential: 124
+  potential: 116
   potential_rating: high
   techniques:
   - technique: AML.T0000.003
@@ -482,7 +482,7 @@
   data_sensitivity: confidential
   score: 0
   rating: none
-  potential: 69
+  potential: 63
   potential_rating: high
   techniques:
   - technique: AML.T0000.003
@@ -517,7 +517,7 @@
   data_sensitivity: not answered (assumed restricted)
   score: 24
   rating: high
-  potential: 416
+  potential: 272
   potential_rating: critical
   techniques:
   - technique: AML.T0010

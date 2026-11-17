@@ -2910,7 +2910,7 @@ Computed by the Curator's reference script with the semantics of handoff A6, A7 
 
 ### ra-1-support-inbox: Support inbox assistant (`ra1-agent`)
 
-Score **1041**, rating **critical**; up to **48** more if open questions are answered unfavourably (potential rating high). Data sensitivity: confidential.
+Score **693**, rating **critical**; up to **48** more if open questions are answered unfavourably (potential rating high). Data sensitivity: confidential.
 
 Capabilities including connected tools: present send_message, database_read, database_write; unknown none.
 
@@ -2969,14 +2969,14 @@ Open questions: `tool:ra1-crm.supplier`, `tool:ra1-reply.supplier`
 
 Other assets in this case:
 
-- `ra1-crm` CRM lookup and update: score 24 (high), potential 416 (critical), 1 applying and 9 undetermined techniques; questions: `data_sensitivity`, `supplier`
-- `ra1-kb` Past tickets index: score 224 (critical), potential 124 (high), 7 applying and 5 undetermined techniques; questions: `data_sensitivity`, `internet_exposed`, `may_contain_secrets`
-- `ra1-model` Vendor chat model: score 0 (none), potential 69 (high), 0 applying and 4 undetermined techniques; questions: `internet_exposed`
-- `ra1-reply` Send email reply: score 24 (high), potential 416 (critical), 1 applying and 9 undetermined techniques; questions: `data_sensitivity`, `supplier`
+- `ra1-crm` CRM lookup and update: score 24 (high), potential 272 (critical), 1 applying and 9 undetermined techniques; questions: `data_sensitivity`, `supplier`
+- `ra1-kb` Past tickets index: score 200 (critical), potential 116 (high), 7 applying and 5 undetermined techniques; questions: `data_sensitivity`, `internet_exposed`, `may_contain_secrets`
+- `ra1-model` Vendor chat model: score 0 (none), potential 63 (high), 0 applying and 4 undetermined techniques; questions: `internet_exposed`
+- `ra1-reply` Send email reply: score 24 (high), potential 272 (critical), 1 applying and 9 undetermined techniques; questions: `data_sensitivity`, `supplier`
 
 ### ra-2-coding-agent: Coding assistant (`ra2-agent`)
 
-Score **634**, rating **high**; up to **8** more if open questions are answered unfavourably (potential rating low). Data sensitivity: internal.
+Score **510**, rating **high**; up to **8** more if open questions are answered unfavourably (potential rating low). Data sensitivity: internal.
 
 Capabilities including connected tools: present shell_exec, file_read, file_write, network_request; unknown none.
 
@@ -3028,13 +3028,13 @@ Open questions: `model:ra2-model.learns_from_production_data`
 
 Other assets in this case:
 
-- `ra2-mcp` Community shell MCP server: score 496 (critical), potential 172 (critical), 11 applying and 6 undetermined techniques; questions: `data_sensitivity`, `credentials_in_configuration`, `internet_exposed`
-- `ra2-model` Vendor code model: score 0 (none), potential 92 (high), 0 applying and 4 undetermined techniques; questions: `data_sensitivity`, `internet_exposed`
-- `ra2-shell` Run command: score 36 (high), potential 416 (critical), 1 applying and 9 undetermined techniques; questions: `data_sensitivity`, `supplier`
+- `ra2-mcp` Community shell MCP server: score 320 (critical), potential 164 (critical), 11 applying and 6 undetermined techniques; questions: `data_sensitivity`, `credentials_in_configuration`, `internet_exposed`
+- `ra2-model` Vendor code model: score 0 (none), potential 84 (high), 0 applying and 4 undetermined techniques; questions: `data_sensitivity`, `internet_exposed`
+- `ra2-shell` Run command: score 36 (high), potential 272 (critical), 1 applying and 9 undetermined techniques; questions: `data_sensitivity`, `supplier`
 
 ### ra-3-research-summariser: Research summariser (`ra3-agent`)
 
-Score **66**, rating **medium**; up to **0** more if open questions are answered unfavourably (potential rating none). Data sensitivity: public.
+Score **48**, rating **medium**; up to **0** more if open questions are answered unfavourably (potential rating none). Data sensitivity: public.
 
 Capabilities including connected tools: present none; unknown none.
 
@@ -3053,11 +3053,11 @@ Open questions: none
 
 Other assets in this case:
 
-- `ra3-model` Vendor chat model: score 0 (none), potential 92 (high), 0 applying and 4 undetermined techniques; questions: `data_sensitivity`, `internet_exposed`
+- `ra3-model` Vendor chat model: score 0 (none), potential 84 (high), 0 applying and 4 undetermined techniques; questions: `data_sensitivity`, `internet_exposed`
 
 ### ra-4-payments-ops: Payments operations agent (`ra4-agent`)
 
-Score **884**, rating **critical**; up to **64** more if open questions are answered unfavourably (potential rating critical). Data sensitivity: restricted.
+Score **660**, rating **critical**; up to **64** more if open questions are answered unfavourably (potential rating critical). Data sensitivity: restricted.
 
 Capabilities including connected tools: present database_read, database_write, payment_or_transaction; unknown none.
 
@@ -3096,15 +3096,15 @@ Open questions: `tool:ra4-ledger.supplier`
 Other assets in this case:
 
 - `ra4-data` Payment instructions corpus: score 80 (critical), potential 0 (none), 2 applying and 0 undetermined techniques; questions: none
-- `ra4-intake` Document intake agent: score 459 (high), potential 396 (high), 24 applying and 19 undetermined techniques; questions: `accepts_prompt_in_link`, `can_change_own_configuration`, `credentials_in_configuration`, `has_persistent_memory`, `hosting`, `internet_exposed`, `keeps_conversation_history`
-- `ra4-ledger` Ledger write: score 24 (high), potential 416 (critical), 1 applying and 9 undetermined techniques; questions: `data_sensitivity`, `supplier`
-- `ra4-model` Fine-tuned payments model: score 512 (critical), potential 92 (high), 13 applying and 4 undetermined techniques; questions: `data_sensitivity`, `internet_exposed`
-- `ra4-pipeline` Fine-tuning pipeline: score 308 (critical), potential 0 (none), 8 applying and 0 undetermined techniques; questions: `data_sensitivity`
-- `ra4-registry` Model and data registry: score 728 (critical), potential 0 (none), 22 applying and 0 undetermined techniques; questions: `data_sensitivity`
+- `ra4-intake` Document intake agent: score 336 (high), potential 276 (high), 24 applying and 19 undetermined techniques; questions: `accepts_prompt_in_link`, `can_change_own_configuration`, `credentials_in_configuration`, `has_persistent_memory`, `hosting`, `internet_exposed`, `keeps_conversation_history`
+- `ra4-ledger` Ledger write: score 24 (high), potential 272 (critical), 1 applying and 9 undetermined techniques; questions: `data_sensitivity`, `supplier`
+- `ra4-model` Fine-tuned payments model: score 304 (critical), potential 84 (high), 13 applying and 4 undetermined techniques; questions: `data_sensitivity`, `internet_exposed`
+- `ra4-pipeline` Fine-tuning pipeline: score 204 (critical), potential 0 (none), 8 applying and 0 undetermined techniques; questions: `data_sensitivity`
+- `ra4-registry` Model and data registry: score 512 (critical), potential 0 (none), 22 applying and 0 undetermined techniques; questions: `data_sensitivity`
 
 ### ra-5-public-chatbot: Website chatbot (`ra5-agent`)
 
-Score **768**, rating **critical**; up to **2092** more if open questions are answered unfavourably (potential rating critical). Data sensitivity: not answered (assumed restricted).
+Score **456**, rating **critical**; up to **1576** more if open questions are answered unfavourably (potential rating critical). Data sensitivity: not answered (assumed restricted).
 
 Capabilities including connected tools: present none; unknown shell_exec, code_exec, file_read, file_write, network_request, send_message, database_read, database_write, payment_or_transaction, browser_control, credential_access, configuration_change, memory_write.
 
@@ -3207,8 +3207,8 @@ Open questions: `accepts_prompt_in_link`, `activation_triggers`, `autonomy`, `ca
 
 Other assets in this case:
 
-- `ra5-model` Downloaded open model: score 420 (high), potential 452 (high), 13 applying and 20 undetermined techniques; questions: `data_sensitivity`, `inference_api_exposure`, `internet_exposed`, `returns_confidence_scores`
-- `ra5-plugin` Website plugin: score 0 (none), potential 500 (critical), 0 applying and 12 undetermined techniques; questions: `data_sensitivity`, `capabilities`, `requires_human_approval`, `sandboxed`, `supplier`
+- `ra5-model` Downloaded open model: score 288 (high), potential 348 (high), 13 applying and 20 undetermined techniques; questions: `data_sensitivity`, `inference_api_exposure`, `internet_exposed`, `returns_confidence_scores`
+- `ra5-plugin` Website plugin: score 0 (none), potential 356 (critical), 0 applying and 12 undetermined techniques; questions: `data_sensitivity`, `capabilities`, `requires_human_approval`, `sandboxed`, `supplier`
 
 ## 9. Sign-off
 

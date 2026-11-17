@@ -27,6 +27,7 @@ Every record has the same five parts: Status, Context, Decision, Consequences (g
 | [0019](0019-rule-evaluation-clarifications.md) | Rule evaluation clarifications (amends 0008) | Accepted |
 | [0020](0020-same-origin-and-security-headers.md) | Same origin for web app and API, and the exact security headers (amends 0011) | Accepted |
 | [0021](0021-identity-provider-calls-through-aegis-net.md) | Calls to the identity provider go through `aegis-net` (amends 0011) | Accepted |
+| [0022](0022-technique-family-counted-once.md) | A technique family counts once in an asset score (amends 0017) | Accepted |
 
 Status meanings: Proposed (builders follow it, the orchestrator may still reject it), Accepted, Superseded by NNNN.
 

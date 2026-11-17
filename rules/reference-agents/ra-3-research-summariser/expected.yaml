@@ -4,7 +4,7 @@
 - asset: ra3-agent
   type: agent
   data_sensitivity: public
-  score: 66
+  score: 48
   rating: medium
   potential: 0
   potential_rating: none
@@ -77,7 +77,7 @@
   data_sensitivity: not answered (assumed restricted)
   score: 0
   rating: none
-  potential: 92
+  potential: 84
   potential_rating: high
   techniques:
   - technique: AML.T0000.003

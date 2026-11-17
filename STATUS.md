@@ -10,7 +10,7 @@ Last updated 2026-11-17. WP 1.1 (Architect) is done and checked: `docs/architect
 
 WP 1.2 done 2026-11-17: rule set aegis-core 1.0.0 (97 rules, 165 of 221 techniques, 56 judged not decidable), vocabulary v1 (48 attributes), review sheet `docs/methodology/review-sheets/rules-1.0.0.md`, reference agents in `rules/reference-agents/`. Orchestrator cross-checked every ATLAS ID and attribute against the pinned file. Unsigned.
 
-Next step: WP 1.2b, owner sign-off. Ask the owner the Curator judgement calls first (untrusted reach, parent plus sub-technique double scoring, control-like attributes, R-0506, long profiles, AML.T0024.002). WP 1.4 (aegis-db) is running in a worktree; merge after re-running its checks. Then 1.3 (engine): golden cases move from `rules/reference-agents/` into `crates/aegis-engine/tests/golden/`; fingerprint `cf0b5f70...` is final only when `aegis-cli rules fingerprint` matches.
+Next step: WP 1.2b, owner sign-off. Judgement calls answered (decisions 12 to 17); waiting on owner approval of the rule titles list.
 
 Sequencing (Architect): `rules/ruleset.yaml` and `rules/vocabulary.yaml` must exist before builders A and C can compile. Root `Cargo.toml` needs the dependencies in the handoff ground rules. CI needs OpenAPI freshness, session-SET grep, testcontainers and fuzz smoke steps.
 
@@ -148,6 +148,14 @@ Answered 2026-11-17 (ADR 0017 and the phase 1 handoff, all as the Architect reco
 9. Undetermined techniques stay out of the main score, shown as "up to N more".
 10. Deleted assets keep their past assessments (soft delete). Revisit for GDPR in WP 8.1.
 11. Phase 2: a defence in place halves a technique score, a verified one quarters it. Revisit in WP 2.1.
+
+Answered 2026-11-17, Curator judgement calls on rule set 1.0.0:
+12. Keep the broad "untrusted content reaches it" condition (via linked agents and knowledge bases).
+13. Count each technique family once at its highest score (ADR 0022). Reference results regenerated with `tools/rules-reference/curator.py`.
+14. Control-like attributes (sandboxed, tool_definitions_pinned, artifacts_checked_before_use) stay as questions; resolve overlap with the defence factor in WP 2.1.
+15. Keep R-0506 (sandbox escape, low).
+16. AML.T0024.002 stays removed with no successor.
+17. Sign-off by approving the whole rule set after skimming rule titles; the owner may still reject single rules.
 
 ## Carry-over notes
 
