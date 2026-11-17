@@ -161,3 +161,21 @@ pub fn handle() -> Result<crate::EngineHandle, String> {
         rules,
     })
 }
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn bundled_handle_has_every_active_rule_and_is_signed() {
+        let h = match super::handle() {
+            Ok(h) => h,
+            Err(e) => panic!("{e}"),
+        };
+        assert_eq!(h.rules.len(), 97);
+        assert!(h.rules.iter().all(|r| r["when"].is_object()));
+        assert!(h.engine.rule_set().signed);
+        assert_eq!(
+            h.vocabulary["attributes"].as_object().map(|a| a.len()),
+            Some(48)
+        );
+    }
+}
