@@ -1,1 +1,7 @@
-[]
+- rule_set: aegis-core
+  version: 1.0.0
+  bundle_sha256: "cf0b5f70433df4d2239945470f4e222d0aec3516d3b756deafc4c5a72be0b628"
+  atlas_release: "2026.10"
+  approved_by: "Diljot"
+  approved_on: 2026-11-17
+  review_sheet: docs/methodology/review-sheets/rules-1.0.0.md

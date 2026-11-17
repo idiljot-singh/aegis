@@ -9,7 +9,7 @@ rule_set:
   id: aegis-core
   version: 1.0.0
   bundle_sha256: cf0b5f70433df4d2239945470f4e222d0aec3516d3b756deafc4c5a72be0b628
-  signed: false
+  signed: true
 atlas_release: "2026.10"
 vocabulary_version: 1
 asset:

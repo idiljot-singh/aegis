@@ -10,14 +10,15 @@ Last updated 2026-11-17. WP 1.1 (Architect) is done and checked: `docs/architect
 
 WP 1.2 done 2026-11-17: rule set aegis-core 1.0.0 (97 rules, 165 of 221 techniques, 56 judged not decidable), vocabulary v1 (48 attributes), review sheet `docs/methodology/review-sheets/rules-1.0.0.md`, reference agents in `rules/reference-agents/`. Orchestrator cross-checked every ATLAS ID and attribute against the pinned file. Unsigned.
 
-WP 1.2b: owner approved all of aegis-core 1.0.0 on 2026-11-17 (Curator fingerprint `cf0b5f70433df4d2239945470f4e222d0aec3516d3b756deafc4c5a72be0b628`, re-checked same day). Still to do: write `rules/signoff.yaml` once `aegis-cli rules fingerprint` prints the same value. If it differs, ask the owner again.
+WP 1.2b done 2026-11-17: owner approved all of aegis-core 1.0.0. `aegis-cli rules fingerprint` printed the same value as the Curator (`cf0b5f70…0b628`); entry written to `rules/signoff.yaml`, CLI reports "signed". Golden snapshots updated for `signed: true` (only change).
+
+WP 1.3 + 1.6 done and merged 2026-11-17 (eb5dece): engine and CLI. Orchestrator re-ran fmt, clippy, cargo deny, and all tests including the 16 database tests: pass. All 21 reference assets match the Curator's expected results. Not run: fuzz targets (need Linux and nightly). Builder deviations to carry: `Engine` trait implemented in aegis-cli (`BundledEngine`), the API needs the same or a shared home; `tenant create` accepts only 7 invite days and refuses in self-hosted mode until aegis-db gains two small functions; vocabulary values stored sorted, not in file order (phase 2 forms).
 
 WP 1.4 done 2026-11-17 (merged eca31fa): `aegis-db`, migrations 0001-0008, 16 testcontainers tests on PostgreSQL 16 (isolation of every tenant table, append-only, exact privilege list, definer functions). Orchestrator re-ran fmt, clippy, all 48 tests, cargo deny and the session-SET grep. The engine is reached through the `aegis_db::engine::Engine` trait; builder A implements it.
 
-Doing: WP 1.3+1.6 (builder A) and WP 1.5 (builder C) in parallel worktrees, relaunched 2026-11-17 after the first attempt was lost to a session close with nothing committed. Resume a lost builder from its `worktree-agent-*` branch: `git log main..<branch>` shows its WIP commits and the last one says what comes next.
+Doing: WP 1.5 (builder C; builder A finished) in parallel worktrees, relaunched 2026-11-17 after the first attempt was lost to a session close with nothing committed. Resume a lost builder from its `worktree-agent-*` branch: `git log main..<branch>` shows its WIP commits and the last one says what comes next.
 
 Paused 2026-11-17 for a restart (both trees clean):
-- Builder A: branch `worktree-agent-a6e726e1ca3f212bc` at `570a0c9`. aegis-engine source written but never compiled. Next: `cargo build -p aegis-engine` and fix errors (re-export `bundle::bundled_files` in lib.rs), then tests (bundle, semantics, golden against `rules/reference-agents/*/expected.yaml`, properties), fuzz crate, aegis-cli.
 - Builder C: branch `worktree-agent-a770bbd7aa0b447da` at `7af1fb1`. aegis-net done with tests; aegis-api has config, errors and lib.rs route table, does not build yet. Next: middleware, ratelimit, auth, oidc, schema, routes, main.rs.
 - Both resumed after the restart in the same worktrees (builder A as the same agent, builder C as a new agent). If lost again, the branch's last WIP commit is the resume point. It replaced openidconnect with jsonwebtoken (rsa 0.9 advisory): the orchestrator checks this against the handoff at merge.
 - Relaunch each builder in a new worktree on its branch (or `git checkout` the branch there) with the same prompt plus "continue from the last WIP commit".
@@ -51,11 +52,11 @@ None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirme
 |---|---|---|---|---|
 | 1.1 | Schema, RLS, OpenAPI contract, rule format, scoring | Architect | done | Handoff plus ADRs 0017 to 0021. SQL verified on PostgreSQL 16. Per-tenant grants are given as a table (B2), builder B writes them as SQL |
 | 1.2 | First rule set | Curator | done | 97 rules, 48 attributes, 56 techniques not decidable with reasons. `rules/signoff.yaml` is `[]` (unsigned) |
-| 1.2b | Rule set review and user sign-off | Orchestrator + user | doing | Owner approved all 2026-11-17; `signoff.yaml` waits for the CLI fingerprint |
-| 1.3 | `aegis-engine` | Backend builder A | doing | Relaunched 2026-11-17 with WP 1.6 |
+| 1.2b | Rule set review and user sign-off | Orchestrator + user | done | Owner approved all 2026-11-17; CLI fingerprint matched, `signoff.yaml` written |
+| 1.3 | `aegis-engine` | Backend builder A | done | Merged eb5dece. 21/21 golden assets match the Curator. Fuzz not run |
 | 1.4 | `aegis-db`, migrations, audit log, snapshots | Backend builder B | done | Runtime sqlx queries (no compile-time macros). No quota load tests yet (1.7 gate) |
 | 1.5 | `aegis-api` | Backend builder C | doing | Relaunched 2026-11-17 |
-| 1.6 | `aegis-cli` | Backend builder A | doing | With WP 1.3 |
+| 1.6 | `aegis-cli` | Backend builder A | done | Merged eb5dece. No integration tests for migrate, tenant create, purge-expired |
 | 1.7 | Gate | Security and QA | todo | |
 
 ## Phase 2: Web app, controls, heatmap, compliance
@@ -138,7 +139,7 @@ None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirme
 
 | Item | Version | Approved by | Date |
 |---|---|---|---|
-| Rule set aegis-core (all 97 rules) | 1.0.0, fingerprint `cf0b5f70…0b628` (pending CLI confirmation) | Diljot (product owner) | 2026-11-17 |
+| Rule set aegis-core (all 97 rules) | 1.0.0, fingerprint `cf0b5f70…0b628` (CLI confirmed, in `rules/signoff.yaml`) | Diljot (product owner) | 2026-11-17 |
 
 ## Open decisions
 
