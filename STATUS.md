@@ -12,6 +12,10 @@ WP 1.2 done 2026-11-17: rule set aegis-core 1.0.0 (97 rules, 165 of 221 techniqu
 
 Next step: WP 1.2b, owner sign-off. Judgement calls answered (decisions 12 to 17); waiting on owner approval of the rule titles list.
 
+WP 1.4 done 2026-11-17 (merged eca31fa): `aegis-db`, migrations 0001-0008, 16 testcontainers tests on PostgreSQL 16 (isolation of every tenant table, append-only, exact privilege list, definer functions). Orchestrator re-ran fmt, clippy, all 48 tests, cargo deny and the session-SET grep. The engine is reached through the `aegis_db::engine::Engine` trait; builder A implements it.
+
+Next: WP 1.3 engine and WP 1.5 API in parallel worktrees. Record owner rule sign-off in `rules/signoff.yaml` once `aegis-cli rules fingerprint` confirms the bundle fingerprint.
+
 Sequencing (Architect): `rules/ruleset.yaml` and `rules/vocabulary.yaml` must exist before builders A and C can compile. Root `Cargo.toml` needs the dependencies in the handoff ground rules. CI needs OpenAPI freshness, session-SET grep, testcontainers and fuzz smoke steps.
 
 Carried from the 0.6 gate: L1 no favicon (phase 2); L2 `IdChanges::resolve` compares release names as text (WP 1.2; engine does not depend on it); 7 moderate dev-only npm findings (1.7 gate).
@@ -41,7 +45,7 @@ None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirme
 | 1.2 | First rule set | Curator | done | 97 rules, 48 attributes, 56 techniques not decidable with reasons. `rules/signoff.yaml` is `[]` (unsigned) |
 | 1.2b | Rule set review and user sign-off | Orchestrator + user | todo | |
 | 1.3 | `aegis-engine` | Backend builder A | todo | |
-| 1.4 | `aegis-db`, migrations, audit log, snapshots | Backend builder B | todo | |
+| 1.4 | `aegis-db`, migrations, audit log, snapshots | Backend builder B | done | Runtime sqlx queries (no compile-time macros). No quota load tests yet (1.7 gate) |
 | 1.5 | `aegis-api` | Backend builder C | todo | |
 | 1.6 | `aegis-cli` | Backend builder A | todo | |
 | 1.7 | Gate | Security and QA | todo | |
@@ -158,6 +162,8 @@ Answered 2026-11-17, Curator judgement calls on rule set 1.0.0:
 17. Sign-off by approving the whole rule set after skimming rule titles; the owner may still reject single rules.
 
 ## Carry-over notes
+
+- `deny.toml` ignores two unmaintained-crate advisories (no vulnerability): RUSTSEC-2026-0543 chrono (replacing it needs an ADR, revisit at the 1.7 gate) and RUSTSEC-2026-0440 astral-tokio-tar (dev-only via testcontainers).
 
 - `docs/methodology/rules-and-signoff.md` still lists owner questions 1 and 2 as open and repeats the uncorrected R-0042 example (ADR 0019 corrects it). Documentation pass to fix.
 - `web/README.md` "another origin" line and `VITE_API_BASE_URL` are wrong per ADR 0020. Phase 2 frontend task.
