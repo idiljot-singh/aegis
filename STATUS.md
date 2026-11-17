@@ -163,6 +163,7 @@ Answered 2026-11-17, Curator judgement calls on rule set 1.0.0:
 
 ## Carry-over notes
 
+- `.cargo/audit.toml` ignores RUSTSEC-2026-0459 (libsqlite3-sys, SQLite CVE): in Cargo.lock only as an unused optional sqlx backend, never compiled (`cargo tree -i libsqlite3-sys -e all` is empty). Re-check whenever sqlx features change.
 - `deny.toml` ignores two unmaintained-crate advisories (no vulnerability): RUSTSEC-2026-0543 chrono (replacing it needs an ADR, revisit at the 1.7 gate) and RUSTSEC-2026-0440 astral-tokio-tar (dev-only via testcontainers).
 
 - `docs/methodology/rules-and-signoff.md` still lists owner questions 1 and 2 as open and repeats the uncorrected R-0042 example (ADR 0019 corrects it). Documentation pass to fix.

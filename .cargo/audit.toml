@@ -1,0 +1,11 @@
+# cargo-audit reads every crate in Cargo.lock, including optional ones that are never compiled.
+[advisories]
+ignore = [
+  # libsqlite3-sys (SQLite CVE): listed in Cargo.lock only because sqlx declares it as an optional
+  # backend. AEGIS enables only the postgres backend; `cargo tree -i libsqlite3-sys -e all` prints
+  # nothing, so it is never built or shipped. cargo-deny (which checks the real build graph) agrees.
+  "RUSTSEC-2026-0459",
+  # Unmaintained, no vulnerability. Same reasons as the ignores in deny.toml.
+  "RUSTSEC-2026-0543",
+  "RUSTSEC-2026-0440",
+]
