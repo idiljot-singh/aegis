@@ -1,0 +1,892 @@
+# Expected profile per asset, computed by hand-written reference logic (not the engine) from rule set
+# aegis-core 1.0.0, fingerprint cf0b5f70433df4d2239945470f4e222d0aec3516d3b756deafc4c5a72be0b628.
+# Review aid for the insta snapshots: snapshots must agree with this file.
+- asset: ra4-agent
+  type: agent
+  data_sensitivity: restricted
+  score: 884
+  rating: critical
+  potential: 64
+  potential_rating: critical
+  techniques:
+  - technique: AML.T0011.002
+    status: undetermined
+    severity: high
+    rules:
+    - R-0030
+    score: 48
+  - technique: AML.T0034
+    status: applies
+    severity: medium
+    rules:
+    - R-0019
+    score: 12
+  - technique: AML.T0034.002
+    status: applies
+    severity: medium
+    rules:
+    - R-0019
+    score: 12
+  - technique: AML.T0036
+    status: applies
+    severity: medium
+    rules:
+    - R-0009
+    score: 36
+  - technique: AML.T0047
+    status: applies
+    severity: low
+    rules:
+    - R-0205
+    score: 24
+  - technique: AML.T0048
+    status: applies
+    severity: critical
+    rules:
+    - R-0005
+    score: 60
+  - technique: AML.T0048.000
+    status: applies
+    severity: critical
+    rules:
+    - R-0005
+    score: 60
+  - technique: AML.T0051
+    status: applies
+    severity: high
+    rules:
+    - R-0020
+    score: 48
+  - technique: AML.T0051.001
+    status: applies
+    severity: high
+    rules:
+    - R-0020
+    score: 48
+  - technique: AML.T0051.002
+    status: applies
+    severity: high
+    rules:
+    - R-0026
+    score: 32
+  - technique: AML.T0053
+    status: applies
+    severity: critical
+    rules:
+    - R-0003
+    - R-0005
+    score: 40
+  - technique: AML.T0061
+    status: applies
+    severity: medium
+    rules:
+    - R-0035
+    score: 24
+  - technique: AML.T0063
+    status: applies
+    severity: low
+    rules:
+    - R-0205
+    score: 24
+  - technique: AML.T0068
+    status: applies
+    severity: high
+    rules:
+    - R-0020
+    score: 48
+  - technique: AML.T0073
+    status: applies
+    severity: medium
+    rules:
+    - R-0029
+    score: 36
+  - technique: AML.T0085
+    status: applies
+    severity: medium
+    rules:
+    - R-0007
+    score: 24
+  - technique: AML.T0085.001
+    status: applies
+    severity: medium
+    rules:
+    - R-0007
+    score: 24
+  - technique: AML.T0091
+    status: applies
+    severity: high
+    rules:
+    - R-0012
+    score: 48
+  - technique: AML.T0091.000
+    status: applies
+    severity: high
+    rules:
+    - R-0012
+    score: 48
+  - technique: AML.T0094
+    status: applies
+    severity: high
+    rules:
+    - R-0026
+    score: 32
+  - technique: AML.T0098
+    status: applies
+    severity: high
+    rules:
+    - R-0012
+    score: 32
+  - technique: AML.T0101
+    status: applies
+    severity: high
+    rules:
+    - R-0003
+    score: 48
+  - technique: AML.T0110.002
+    status: undetermined
+    severity: high
+    rules:
+    - R-0030
+    score: 16
+  - technique: AML.T0126
+    status: applies
+    severity: medium
+    rules:
+    - R-0007
+    score: 36
+  - technique: AML.T0138
+    status: applies
+    severity: high
+    rules:
+    - R-0003
+    score: 48
+  - technique: AML.T0143
+    status: applies
+    severity: medium
+    rules:
+    - R-0035
+    score: 24
+  - technique: AML.T0145
+    status: applies
+    severity: high
+    rules:
+    - R-0032
+    score: 16
+  questions:
+  - tool:ra4-ledger.supplier
+  effective_capabilities:
+    shell_exec: absent
+    code_exec: absent
+    file_read: absent
+    file_write: absent
+    network_request: absent
+    send_message: absent
+    database_read: present
+    database_write: present
+    payment_or_transaction: present
+    browser_control: absent
+    credential_access: absent
+    configuration_change: absent
+    memory_write: absent
+- asset: ra4-data
+  type: dataset
+  data_sensitivity: restricted
+  score: 80
+  rating: critical
+  potential: 0
+  potential_rating: none
+  techniques:
+  - technique: AML.T0020
+    status: applies
+    severity: high
+    rules:
+    - R-0401
+    score: 48
+  - technique: AML.T0059
+    status: applies
+    severity: high
+    rules:
+    - R-0401
+    score: 32
+  questions: []
+  effective_capabilities: null
+- asset: ra4-intake
+  type: agent
+  data_sensitivity: confidential
+  score: 459
+  rating: high
+  potential: 396
+  potential_rating: high
+  techniques:
+  - technique: AML.T0000.003
+    status: undetermined
+    severity: low
+    rules:
+    - R-0700
+    score: 18
+  - technique: AML.T0006
+    status: undetermined
+    severity: low
+    rules:
+    - R-0700
+    score: 18
+  - technique: AML.T0006.000
+    status: undetermined
+    severity: low
+    rules:
+    - R-0702
+    score: 6
+  - technique: AML.T0006.001
+    status: undetermined
+    severity: low
+    rules:
+    - R-0702
+    score: 6
+  - technique: AML.T0006.002
+    status: undetermined
+    severity: low
+    rules:
+    - R-0700
+    score: 6
+  - technique: AML.T0006.003
+    status: applies
+    severity: low
+    rules:
+    - R-0025
+    score: 12
+  - technique: AML.T0007
+    status: applies
+    severity: low
+    rules:
+    - R-0017
+    score: 12
+  - technique: AML.T0029
+    status: undetermined
+    severity: medium
+    rules:
+    - R-0206
+    score: 18
+  - technique: AML.T0034
+    status: applies
+    severity: medium
+    rules:
+    - R-0019
+    score: 9
+  - technique: AML.T0034.000
+    status: undetermined
+    severity: medium
+    rules:
+    - R-0206
+    score: 9
+  - technique: AML.T0034.001
+    status: undetermined
+    severity: medium
+    rules:
+    - R-0206
+    score: 9
+  - technique: AML.T0034.002
+    status: applies
+    severity: medium
+    rules:
+    - R-0019
+    score: 9
+  - technique: AML.T0037
+    status: applies
+    severity: medium
+    rules:
+    - R-0008
+    score: 27
+  - technique: AML.T0049
+    status: undetermined
+    severity: medium
+    rules:
+    - R-0701
+    score: 27
+  - technique: AML.T0051
+    status: applies
+    severity: high
+    rules:
+    - R-0020
+    score: 36
+  - technique: AML.T0051.001
+    status: applies
+    severity: high
+    rules:
+    - R-0020
+    score: 36
+  - technique: AML.T0051.002
+    status: applies
+    severity: high
+    rules:
+    - R-0026
+    score: 24
+  - technique: AML.T0055
+    status: undetermined
+    severity: high
+    rules:
+    - R-0013
+    score: 36
+  - technique: AML.T0061
+    status: applies
+    severity: medium
+    rules:
+    - R-0035
+    score: 18
+  - technique: AML.T0068
+    status: applies
+    severity: high
+    rules:
+    - R-0020
+    score: 36
+  - technique: AML.T0073
+    status: applies
+    severity: medium
+    rules:
+    - R-0029
+    score: 27
+  - technique: AML.T0075
+    status: applies
+    severity: low
+    rules:
+    - R-0017
+    score: 18
+  - technique: AML.T0080
+    status: undetermined
+    severity: high
+    rules:
+    - R-0014
+    score: 36
+  - technique: AML.T0080.000
+    status: undetermined
+    severity: high
+    rules:
+    - R-0014
+    score: 36
+  - technique: AML.T0080.001
+    status: undetermined
+    severity: medium
+    rules:
+    - R-0036
+    score: 18
+  - technique: AML.T0081
+    status: undetermined
+    severity: high
+    rules:
+    - R-0015
+    score: 24
+  - technique: AML.T0083
+    status: undetermined
+    severity: high
+    rules:
+    - R-0013
+    score: 24
+  - technique: AML.T0084
+    status: applies
+    severity: low
+    rules:
+    - R-0023
+    score: 12
+  - technique: AML.T0084.001
+    status: applies
+    severity: low
+    rules:
+    - R-0023
+    score: 12
+  - technique: AML.T0084.002
+    status: applies
+    severity: low
+    rules:
+    - R-0025
+    score: 12
+  - technique: AML.T0084.003
+    status: applies
+    severity: low
+    rules:
+    - R-0017
+    score: 12
+  - technique: AML.T0085
+    status: applies
+    severity: medium
+    rules:
+    - R-0007
+    score: 18
+  - technique: AML.T0085.001
+    status: applies
+    severity: medium
+    rules:
+    - R-0007
+    score: 18
+  - technique: AML.T0085.002
+    status: undetermined
+    severity: high
+    rules:
+    - R-0014
+    - R-0036
+    score: 24
+  - technique: AML.T0089
+    status: applies
+    severity: low
+    rules:
+    - R-0017
+    score: 18
+  - technique: AML.T0092
+    status: undetermined
+    severity: medium
+    rules:
+    - R-0036
+    score: 18
+  - technique: AML.T0093
+    status: applies
+    severity: low
+    rules:
+    - R-0025
+    score: 18
+  - technique: AML.T0094
+    status: applies
+    severity: high
+    rules:
+    - R-0026
+    score: 24
+  - technique: AML.T0126
+    status: applies
+    severity: medium
+    rules:
+    - R-0007
+    score: 27
+  - technique: AML.T0131
+    status: undetermined
+    severity: medium
+    rules:
+    - R-0202
+    score: 27
+  - technique: AML.T0133
+    status: applies
+    severity: low
+    rules:
+    - R-0023
+    score: 6
+  - technique: AML.T0142
+    status: undetermined
+    severity: high
+    rules:
+    - R-0015
+    score: 36
+  - technique: AML.T0143
+    status: applies
+    severity: medium
+    rules:
+    - R-0035
+    score: 18
+  questions:
+  - accepts_prompt_in_link
+  - can_change_own_configuration
+  - credentials_in_configuration
+  - has_persistent_memory
+  - hosting
+  - internet_exposed
+  - keeps_conversation_history
+  effective_capabilities:
+    shell_exec: absent
+    code_exec: absent
+    file_read: present
+    file_write: absent
+    network_request: absent
+    send_message: absent
+    database_read: absent
+    database_write: absent
+    payment_or_transaction: absent
+    browser_control: absent
+    credential_access: absent
+    configuration_change: absent
+    memory_write: absent
+- asset: ra4-ledger
+  type: tool
+  data_sensitivity: not answered (assumed restricted)
+  score: 24
+  rating: high
+  potential: 416
+  potential_rating: critical
+  techniques:
+  - technique: AML.T0010
+    status: undetermined
+    severity: high
+    rules:
+    - R-0500
+    score: 48
+  - technique: AML.T0010.005
+    status: undetermined
+    severity: high
+    rules:
+    - R-0500
+    score: 48
+  - technique: AML.T0011.002
+    status: undetermined
+    severity: high
+    rules:
+    - R-0500
+    score: 48
+  - technique: AML.T0053
+    status: applies
+    severity: medium
+    rules:
+    - R-0505
+    score: 24
+  - technique: AML.T0074
+    status: undetermined
+    severity: high
+    rules:
+    - R-0500
+    score: 48
+  - technique: AML.T0110
+    status: undetermined
+    severity: high
+    rules:
+    - R-0500
+    score: 48
+  - technique: AML.T0110.001
+    status: undetermined
+    severity: high
+    rules:
+    - R-0500
+    score: 48
+  - technique: AML.T0111
+    status: undetermined
+    severity: high
+    rules:
+    - R-0500
+    score: 32
+  - technique: AML.T0115
+    status: undetermined
+    severity: high
+    rules:
+    - R-0500
+    score: 48
+  - technique: AML.T0115.002
+    status: undetermined
+    severity: high
+    rules:
+    - R-0500
+    score: 48
+  questions:
+  - data_sensitivity
+  - supplier
+  effective_capabilities: null
+- asset: ra4-model
+  type: model
+  data_sensitivity: not answered (assumed restricted)
+  score: 512
+  rating: critical
+  potential: 92
+  potential_rating: high
+  techniques:
+  - technique: AML.T0000.003
+    status: undetermined
+    severity: low
+    rules:
+    - R-0700
+    score: 24
+  - technique: AML.T0006
+    status: undetermined
+    severity: low
+    rules:
+    - R-0700
+    score: 24
+  - technique: AML.T0006.002
+    status: undetermined
+    severity: low
+    rules:
+    - R-0700
+    score: 8
+  - technique: AML.T0010.003
+    status: applies
+    severity: high
+    rules:
+    - R-0313
+    score: 48
+  - technique: AML.T0011
+    status: applies
+    severity: high
+    rules:
+    - R-0309
+    score: 48
+  - technique: AML.T0011.000
+    status: applies
+    severity: high
+    rules:
+    - R-0309
+    score: 48
+  - technique: AML.T0018
+    status: applies
+    severity: high
+    rules:
+    - R-0311
+    - R-0313
+    score: 48
+  - technique: AML.T0018.000
+    status: applies
+    severity: high
+    rules:
+    - R-0311
+    - R-0313
+    score: 32
+  - technique: AML.T0018.001
+    status: applies
+    severity: high
+    rules:
+    - R-0313
+    score: 32
+  - technique: AML.T0018.002
+    status: applies
+    severity: high
+    rules:
+    - R-0309
+    score: 48
+  - technique: AML.T0020
+    status: applies
+    severity: high
+    rules:
+    - R-0311
+    score: 48
+  - technique: AML.T0049
+    status: undetermined
+    severity: medium
+    rules:
+    - R-0701
+    score: 36
+  - technique: AML.T0076
+    status: applies
+    severity: high
+    rules:
+    - R-0309
+    score: 48
+  - technique: AML.T0112
+    status: applies
+    severity: high
+    rules:
+    - R-0309
+    score: 32
+  - technique: AML.T0112.001
+    status: applies
+    severity: high
+    rules:
+    - R-0309
+    score: 16
+  - technique: AML.T0137
+    status: applies
+    severity: high
+    rules:
+    - R-0303
+    score: 32
+  - technique: AML.T0137.003
+    status: applies
+    severity: high
+    rules:
+    - R-0303
+    score: 32
+  questions:
+  - data_sensitivity
+  - internet_exposed
+  effective_capabilities: null
+- asset: ra4-pipeline
+  type: pipeline
+  data_sensitivity: not answered (assumed restricted)
+  score: 308
+  rating: critical
+  potential: 0
+  potential_rating: none
+  techniques:
+  - technique: AML.T0010
+    status: applies
+    severity: medium
+    rules:
+    - R-0601
+    score: 36
+  - technique: AML.T0010.001
+    status: applies
+    severity: medium
+    rules:
+    - R-0601
+    score: 36
+  - technique: AML.T0011
+    status: applies
+    severity: medium
+    rules:
+    - R-0601
+    score: 36
+  - technique: AML.T0011.001
+    status: applies
+    severity: medium
+    rules:
+    - R-0601
+    score: 36
+  - technique: AML.T0018
+    status: applies
+    severity: high
+    rules:
+    - R-0602
+    score: 48
+  - technique: AML.T0018.001
+    status: applies
+    severity: high
+    rules:
+    - R-0602
+    score: 32
+  - technique: AML.T0055
+    status: applies
+    severity: high
+    rules:
+    - R-0602
+    score: 48
+  - technique: AML.T0109
+    status: applies
+    severity: medium
+    rules:
+    - R-0601
+    score: 36
+  questions:
+  - data_sensitivity
+  effective_capabilities: null
+- asset: ra4-registry
+  type: ml_platform
+  data_sensitivity: not answered (assumed restricted)
+  score: 728
+  rating: critical
+  potential: 0
+  potential_rating: none
+  techniques:
+  - technique: AML.T0000.003
+    status: applies
+    severity: low
+    rules:
+    - R-0700
+    score: 24
+  - technique: AML.T0006
+    status: applies
+    severity: low
+    rules:
+    - R-0700
+    score: 24
+  - technique: AML.T0006.002
+    status: applies
+    severity: low
+    rules:
+    - R-0700
+    score: 8
+  - technique: AML.T0007
+    status: applies
+    severity: medium
+    rules:
+    - R-0607
+    score: 24
+  - technique: AML.T0010
+    status: applies
+    severity: high
+    rules:
+    - R-0603
+    - R-0604
+    score: 48
+  - technique: AML.T0010.002
+    status: applies
+    severity: high
+    rules:
+    - R-0604
+    score: 48
+  - technique: AML.T0010.003
+    status: applies
+    severity: high
+    rules:
+    - R-0603
+    score: 48
+  - technique: AML.T0011
+    status: applies
+    severity: medium
+    rules:
+    - R-0606
+    score: 36
+  - technique: AML.T0011.000
+    status: applies
+    severity: medium
+    rules:
+    - R-0606
+    score: 36
+  - technique: AML.T0012
+    status: applies
+    severity: medium
+    rules:
+    - R-0609
+    score: 36
+  - technique: AML.T0018
+    status: applies
+    severity: high
+    rules:
+    - R-0603
+    score: 48
+  - technique: AML.T0018.000
+    status: applies
+    severity: high
+    rules:
+    - R-0603
+    score: 32
+  - technique: AML.T0018.001
+    status: applies
+    severity: high
+    rules:
+    - R-0603
+    score: 32
+  - technique: AML.T0020
+    status: applies
+    severity: high
+    rules:
+    - R-0604
+    score: 48
+  - technique: AML.T0025
+    status: applies
+    severity: medium
+    rules:
+    - R-0607
+    score: 36
+  - technique: AML.T0035
+    status: applies
+    severity: medium
+    rules:
+    - R-0607
+    score: 36
+  - technique: AML.T0048.004
+    status: applies
+    severity: medium
+    rules:
+    - R-0607
+    score: 36
+  - technique: AML.T0049
+    status: applies
+    severity: medium
+    rules:
+    - R-0701
+    score: 36
+  - technique: AML.T0059
+    status: applies
+    severity: high
+    rules:
+    - R-0604
+    score: 32
+  - technique: AML.T0112
+    status: applies
+    severity: medium
+    rules:
+    - R-0606
+    score: 24
+  - technique: AML.T0112.001
+    status: applies
+    severity: medium
+    rules:
+    - R-0606
+    score: 12
+  - technique: AML.T0120
+    status: applies
+    severity: low
+    rules:
+    - R-0610
+    score: 24
+  questions:
+  - data_sensitivity
+  effective_capabilities: null

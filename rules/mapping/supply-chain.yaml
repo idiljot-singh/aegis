@@ -1,0 +1,179 @@
+# Rules for AI pipelines and ML platforms (R-0600 to R-0699).
+
+- id: R-0600
+  title: Pipeline processes files or changes from outside the organisation
+  applies_to: [pipeline]
+  when:
+    any:
+      - { attr: change_access, is: external }
+      - { attr: processes_external_artifacts, is: true }
+  techniques: [AML.T0119]
+  severity: high
+  rationale: >
+    This pipeline handles code, models, data or changes that come from outside your organisation. A file
+    built to exploit the processing step can make the pipeline act with its own access, for example to read
+    secrets or change what it builds.
+  references:
+    - atlas: AML.T0119
+  notes: ATLAS AML.T0119 Exploit Automated Artifact Processing Pipeline.
+
+- id: R-0601
+  title: Pipeline dependencies are not locked to checked versions
+  applies_to: [pipeline]
+  when: { attr: dependencies_pinned, is: false }
+  techniques: [AML.T0010, AML.T0010.001, AML.T0011, AML.T0011.001, AML.T0109]
+  severity: medium
+  rationale: >
+    This pipeline takes whatever version of its packages, base models or containers is current. If a supplier
+    or package is compromised, or a trusted project turns malicious, the bad version enters your pipeline on
+    its next run.
+  references:
+    - atlas: AML.T0010.001
+    - atlas: AML.T0011.001
+    - atlas: AML.T0109
+  notes: ATLAS AML.T0010.001 targets AI software packages and their dependencies; AML.T0109 pushes a malicious update after adoption.
+
+- id: R-0602
+  title: Pipeline can deploy to production and many people or outside input can steer it
+  applies_to: [pipeline]
+  when:
+    all:
+      - { attr: holds_deployment_credentials, is: true }
+      - any:
+          - { attr: change_access, in: [broad, external] }
+          - { attr: processes_external_artifacts, is: true }
+  techniques: [AML.T0018, AML.T0018.001, AML.T0055]
+  severity: high
+  rationale: >
+    This pipeline holds keys that deploy to production, and many people or outside input can influence what
+    it does. Whoever steers it can read those keys or use the pipeline to ship a changed model straight into
+    production.
+  references:
+    - atlas: AML.T0018
+    - atlas: AML.T0055
+  notes: ATLAS AML.T0018 includes modifying a model artifact to change system behaviour; AML.T0055 covers credentials in environment variables and files.
+
+- id: R-0603
+  title: Many people can replace models on the platform
+  applies_to: [ml_platform]
+  when:
+    all:
+      - { attr: publish_access, in: [broad, public] }
+      - { attr: platform_kind, contains_any: [model_registry, artifact_repository] }
+  techniques: [AML.T0010, AML.T0010.003, AML.T0018, AML.T0018.000, AML.T0018.001]
+  severity: high
+  rationale: >
+    Many people, or anyone, can upload or replace models on this platform, and other systems take their models
+    from it. A replaced model with changed weights or structure reaches every system that pulls it.
+  references:
+    - atlas: AML.T0010.003
+    - atlas: AML.T0018
+  notes: ATLAS AML.T0010.003 Model Repository; a registry serves many models, so one weak permission affects them all (ADR 0016).
+
+- id: R-0604
+  title: Many people can change datasets on the platform
+  applies_to: [ml_platform]
+  when:
+    all:
+      - { attr: publish_access, in: [broad, public] }
+      - { attr: platform_kind, contains_any: [dataset_store, feature_store] }
+  techniques: [AML.T0010, AML.T0010.002, AML.T0020, AML.T0059]
+  severity: high
+  rationale: >
+    Many people, or anyone, can upload or change data on this platform. Changed data flows into every model
+    trained from it and can teach those models hidden behaviour or lower their quality.
+  references:
+    - atlas: AML.T0010.002
+    - atlas: AML.T0020
+  notes: ATLAS AML.T0010.002 Data Repository; AML.T0059 Erode Dataset Integrity.
+
+- id: R-0605
+  title: Many people can replace container images on the platform
+  applies_to: [ml_platform]
+  when:
+    all:
+      - { attr: publish_access, in: [broad, public] }
+      - { attr: platform_kind, contains: container_registry }
+  techniques: [AML.T0010, AML.T0010.004]
+  severity: high
+  rationale: >
+    Many people, or anyone, can push container images to this registry. A pushed image that overwrites an
+    existing name is pulled by people and automated pipelines as if it were the real one.
+  references:
+    - atlas: AML.T0010.004
+  notes: ATLAS AML.T0010.004 Container Registry describes overwriting an existing image name or tag.
+
+- id: R-0606
+  title: Model files on the platform are used without being checked
+  applies_to: [ml_platform]
+  when:
+    all:
+      - { attr: artifacts_checked_before_use, is: false }
+      - { attr: platform_kind, contains_any: [model_registry, artifact_repository, container_registry] }
+  techniques: [AML.T0011, AML.T0011.000, AML.T0112, AML.T0112.001]
+  severity: medium
+  rationale: >
+    Models and other files on this platform are used without being signed or scanned. A harmful file, for
+    example one that runs code when it is loaded, reaches every machine that uses it.
+  references:
+    - atlas: AML.T0011.000
+    - atlas: AML.T0112.001
+  notes: ATLAS AML.T0112.001 notes artifacts in model registries affecting many systems that pull them.
+
+- id: R-0607
+  title: Many people can download what the platform stores
+  applies_to: [ml_platform]
+  when: { attr: read_access, in: [broad, public] }
+  techniques: [AML.T0007, AML.T0025, AML.T0035, AML.T0048.004]
+  severity: medium
+  rationale: >
+    Many people, or anyone, can browse and download the models and data on this platform. One stolen account
+    is enough to find and copy them out, which hands over your work and helps an attacker prepare attacks.
+  references:
+    - atlas: AML.T0035
+    - atlas: AML.T0048.004
+  notes: ATLAS AML.T0007 discovers artifacts, AML.T0035 collects them, AML.T0025 exfiltrates them, AML.T0048.004 is the resulting IP theft.
+
+- id: R-0608
+  title: Anyone can download what the platform stores
+  applies_to: [ml_platform]
+  when: { attr: read_access, is: public }
+  techniques: [AML.T0002, AML.T0132]
+  severity: high
+  rationale: >
+    Anyone can download what this platform stores, without being one of your users. Attackers search for such
+    openly readable AI stores and take what they find.
+  references:
+    - atlas: AML.T0002
+    - atlas: AML.T0132
+  notes: ATLAS AML.T0002 searches public storage for victim artifacts; AML.T0132 covers permissive public access settings.
+
+- id: R-0609
+  title: Platform can be signed into from the internet
+  applies_to: [ml_platform]
+  when: { attr: internet_exposed, is: true }
+  techniques: [AML.T0012]
+  severity: medium
+  rationale: >
+    This platform can be reached from the internet, so a stolen password or API key is all an attacker needs
+    to reach your models and data.
+  references:
+    - atlas: AML.T0012
+  notes: ATLAS AML.T0012 Valid Accounts, including API keys for AI resources.
+
+- id: R-0610
+  title: Internet-reachable registry could carry hidden commands
+  applies_to: [ml_platform]
+  when:
+    all:
+      - { attr: internet_exposed, is: true }
+      - { attr: platform_kind, contains_any: [model_registry, artifact_repository, dataset_store] }
+  techniques: [AML.T0120]
+  severity: low
+  rationale: >
+    This store can be reached from the internet and systems inside your network regularly fetch from it.
+    Attackers can hide commands for compromised machines in stored files, and the traffic looks like normal
+    downloads.
+  references:
+    - atlas: AML.T0120
+  notes: ATLAS AML.T0120 AI Artifact Repository used as a command-and-control channel.

@@ -1,0 +1,117 @@
+# Rules shared by agents and applications about how they are reached and what happens to their output (R-0200 to R-0299).
+
+- id: R-0200
+  title: Generated code or commands are run
+  applies_to: [agent, application]
+  when: { attr: output_handling, contains: executed_as_code }
+  techniques: [AML.T0060, AML.T0062]
+  severity: medium
+  rationale: >
+    Code or commands this system generates are run. Language models sometimes invent package names, web
+    addresses or commands that do not exist. Attackers look for such invented names and register them, so
+    the next time the name is generated, their code is what gets installed or called.
+  references:
+    - atlas: AML.T0060
+    - atlas: AML.T0062
+  notes: ATLAS AML.T0062 is discovering hallucinated entities; AML.T0060 is registering them so the victim reaches the adversary's entity.
+
+- id: R-0201
+  title: Images, audio or video from untrusted sources reach a multimodal model
+  applies_to: [agent, application]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - { linked: { rel: uses, type: model, where: { attr: model_kind, is: generative_multimodal } } }
+  techniques: [AML.T0129]
+  severity: medium
+  rationale: >
+    This system passes content an attacker can influence to a model that reads images, audio or video.
+    Instructions can be hidden in a picture or sound where people and text-only filters do not notice them,
+    while the model still follows them.
+  references:
+    - atlas: AML.T0129
+  notes: ATLAS AML.T0129 Triggers in Multimodal Inputs.
+
+- id: R-0202
+  title: A web link can open it with a question already filled in
+  applies_to: [agent, application]
+  when: { attr: accepts_prompt_in_link, is: true }
+  techniques: [AML.T0131]
+  severity: medium
+  rationale: >
+    A web link can open this system with a question or instruction already filled in. An attacker can send
+    your staff or customers a link that starts a conversation the attacker wrote, in the victim's own
+    signed-in session.
+  references:
+    - atlas: AML.T0131
+  notes: ATLAS AML.T0131 Crafted AI Assistant Links describes prompts passed through URL parameters.
+
+- id: R-0203
+  title: Outsiders see what it produces
+  applies_to: [agent, application]
+  when: { attr: input_channels, contains_any: [external_users, anonymous_public] }
+  techniques: [AML.T0048, AML.T0048.001, AML.T0048.002, AML.T0048.003]
+  severity: medium
+  rationale: >
+    Customers, partners or the public use this system and see what it says. If it is manipulated into giving
+    harmful, offensive or false answers, the damage falls on those users, on the public and on your
+    organisation's reputation.
+  references:
+    - atlas: AML.T0048.001
+    - atlas: AML.T0048.003
+  notes: ATLAS AML.T0048 External Harms and its reputational, societal and user harm sub-techniques.
+
+- id: R-0204
+  title: Outsiders can use it while it handles sensitive information
+  applies_to: [agent, application]
+  when:
+    all:
+      - { attr: input_channels, contains_any: [external_users, anonymous_public] }
+      - any:
+          - { attr: data_sensitivity, in: [confidential, restricted] }
+          - { attr: handles_personal_data, is: true }
+  techniques: [AML.T0085, AML.T0136]
+  severity: high
+  rationale: >
+    Outsiders can use this system, and it handles confidential, restricted or personal information. Anything
+    it can see can end up in what it shows them, so a manipulated answer can hand that information to the
+    wrong person.
+  references:
+    - atlas: AML.T0136
+    - atlas: AML.T0085
+  notes: ATLAS AML.T0136 is exfiltration through an AI system's user-facing outputs; AML.T0085 is collecting data available to AI services.
+
+- id: R-0205
+  title: Outsiders or other programs can use it
+  applies_to: [agent, application]
+  when: { attr: input_channels, contains_any: [external_users, anonymous_public, api_clients] }
+  techniques: [AML.T0047, AML.T0063]
+  severity: low
+  rationale: >
+    People or programs outside the team that built it can send it requests. Through its answers they get
+    indirect access to the model behind it and can study what it reveals.
+  references:
+    - atlas: AML.T0047
+    - atlas: AML.T0063
+  notes: ATLAS AML.T0047 is indirect model access through an AI-enabled product; AML.T0063 is discovering what the outputs expose.
+
+- id: R-0206
+  title: Outsiders can send it as many requests as they like
+  applies_to: [agent, application]
+  when:
+    any:
+      - { attr: internet_exposed, is: true }
+      - { attr: input_channels, contains_any: [external_users, anonymous_public] }
+  techniques: [AML.T0029, AML.T0034, AML.T0034.000, AML.T0034.001]
+  severity: medium
+  rationale: >
+    Outsiders can reach this system. AI processing is expensive, so a flood of requests, or a few requests
+    built to need heavy processing, can slow it down, shut it out for real users and run up your costs.
+  references:
+    - atlas: AML.T0029
+    - atlas: AML.T0034
+  notes: ATLAS AML.T0029 Denial of AI Service and AML.T0034 Cost Harvesting with its excessive and resource-intensive query sub-techniques.

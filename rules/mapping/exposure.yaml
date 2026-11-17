@@ -1,0 +1,46 @@
+# Rules about reachability from the internet (R-0700 to R-0799).
+
+- id: R-0700
+  title: Reachable from the internet, so scanners can find it
+  applies_to: [agent, application, model, mcp_server, knowledge_base, ml_platform]
+  when: { attr: internet_exposed, is: true }
+  techniques: [AML.T0000.003, AML.T0006, AML.T0006.002]
+  severity: low
+  rationale: >
+    It can be reached from the internet. Internet-wide scanners and search services list reachable AI
+    services, so attackers can find it and identify what it runs without contacting you first.
+  references:
+    - atlas: AML.T0000.003
+    - atlas: AML.T0006.002
+  notes: ATLAS AML.T0000.003 Scan Databases (internet-scan search services) and AML.T0006.002 scanning for exposed AI infrastructure.
+
+- id: R-0701
+  title: Reachable from the internet, so flaws in it can be exploited from outside
+  applies_to: [agent, application, model, mcp_server, knowledge_base, ml_platform]
+  when: { attr: internet_exposed, is: true }
+  techniques: [AML.T0049]
+  severity: medium
+  rationale: >
+    It can be reached from the internet. Any bug or weak setting in it, or in the software it is built on, can
+    be used by anyone as a way in.
+  references:
+    - atlas: AML.T0049
+  notes: ATLAS AML.T0049 Exploit Public-Facing Application.
+
+- id: R-0702
+  title: Hosted on a provider's platform and reachable from the internet
+  applies_to: [agent, application]
+  when:
+    all:
+      - { attr: hosting, is: provider_managed }
+      - { attr: internet_exposed, is: true }
+  techniques: [AML.T0006.000, AML.T0006.001]
+  severity: low
+  rationale: >
+    It runs on a provider's platform and can be reached from the internet. Such platforms often use
+    predictable addresses and metadata interfaces, which attackers probe to list the agents and services a
+    particular organisation has deployed.
+  references:
+    - atlas: AML.T0006.000
+    - atlas: AML.T0006.001
+  notes: ATLAS AML.T0006.000 and AML.T0006.001 describe enumerating victim resources on agentic or SaaS platforms.

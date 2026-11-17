@@ -87,13 +87,13 @@ impl IdChanges {
             let Some(change) = self.index.get(cur).and_then(|i| self.entries.get(*i)) else {
                 continue;
             };
-            if change.to.is_empty() && change.release > since_removed {
+            if change.to.is_empty() && release_key(&change.release) > release_key(&since_removed) {
                 since_removed.clone_from(&change.release);
             }
             for t in &change.to {
                 if atlas.contains(t) {
                     finals.insert(t.clone());
-                    if change.release > since_final {
+                    if release_key(&change.release) > release_key(&since_final) {
                         since_final.clone_from(&change.release);
                     }
                 } else {
@@ -114,6 +114,16 @@ impl IdChanges {
             }
         }
     }
+}
+
+/// Release name as numbers (year, month, point), so `2026.10.10` sorts after `2026.10.2`.
+/// Names are validated on load; anything unparsable (the empty start value) sorts first.
+fn release_key(s: &str) -> [u32; 3] {
+    let mut key = [0; 3];
+    for (k, part) in key.iter_mut().zip(s.split('.')) {
+        *k = part.parse().unwrap_or(0);
+    }
+    key
 }
 
 fn is_month(m: &str) -> bool {

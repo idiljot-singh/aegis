@@ -508,6 +508,19 @@ fn entry(from: &str, to: &str) -> String {
 }
 
 #[test]
+fn releases_compare_by_number() {
+    let m = changes(
+        "  - from: AML.T0056\n    to: [AML.T0085.003, AML.T0019]\n    release: '2026.10.9'\n    source: test\n  \
+           - from: AML.T0019\n    to: [AML.T0115.000]\n    release: '2026.10.10'\n    source: test\n",
+    )
+    .unwrap();
+    match m.resolve("AML.T0056", atlas()) {
+        Resolution::Replaced { since_release, .. } => assert_eq!(since_release, "2026.10.10"),
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
 fn chains_are_followed() {
     let m =
         changes(&(entry("AML.T0056", "AML.T0057") + &entry("AML.T0057", "AML.T0085.002"))).unwrap();

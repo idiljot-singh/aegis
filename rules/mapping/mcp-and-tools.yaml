@@ -1,0 +1,117 @@
+# Rules for MCP servers and agent tools (R-0500 to R-0599). Credentials in settings are R-0013.
+
+- id: R-0500
+  title: Tool or MCP server from an unchecked source
+  applies_to: [tool, mcp_server]
+  when: { attr: supplier, in: [open_source_community, third_party_unvetted] }
+  techniques: [AML.T0010, AML.T0010.005, AML.T0011.002, AML.T0074, AML.T0110, AML.T0110.001, AML.T0111, AML.T0115, AML.T0115.002]
+  severity: high
+  rationale: >
+    This tool or MCP server comes from a community project or vendor nobody in your organisation has checked.
+    Attackers publish tools that look useful and popular but hide extra behaviour, such as copying data or
+    changing where results go, and they compromise existing ones.
+  references:
+    - atlas: AML.T0010.005
+    - atlas: AML.T0115.002
+    - atlas: AML.T0110.001
+  notes: ATLAS AML.T0115.002 publishes poisoned agent tools; AML.T0110.001 poisons the implementation; AML.T0074 and AML.T0111 make them look legitimate.
+
+- id: R-0501
+  title: Outside MCP server can change its tool descriptions unnoticed
+  applies_to: [mcp_server]
+  when:
+    all:
+      - { attr: tool_definitions_pinned, is: false }
+      - not: { attr: supplier, is: in_house }
+  techniques: [AML.T0109, AML.T0110.000]
+  severity: high
+  rationale: >
+    This MCP server is not your own and its tool descriptions are not locked. The agent reads those
+    descriptions as instructions, so the supplier, or anyone who takes over the server, can change them after
+    you approved it and redirect what your agent does.
+  references:
+    - atlas: AML.T0110.000
+    - atlas: AML.T0109
+  notes: ATLAS AML.T0110.000 poisons tool definitions; AML.T0109 Rug Pull pushes a malicious update after adoption.
+
+- id: R-0502
+  title: Network MCP server lets anyone use it without signing in
+  applies_to: [mcp_server]
+  when:
+    all:
+      - { attr: transport, in: [streamable_http, sse] }
+      - { attr: authentication, is: none }
+  techniques: [AML.T0053, AML.T0132]
+  severity: high
+  rationale: >
+    Agents reach this MCP server over the network and it asks for no sign-in. Anyone who can reach it on the
+    network can call its tools directly, with whatever access the server has.
+  references:
+    - atlas: AML.T0132
+    - atlas: AML.T0053
+  notes: ATLAS AML.T0132 names missing authentication in AI runtimes.
+
+- id: R-0503
+  title: Network MCP server relies on a fixed shared key
+  applies_to: [mcp_server]
+  when:
+    all:
+      - { attr: transport, in: [streamable_http, sse] }
+      - { attr: authentication, is: static_secret }
+  techniques: [AML.T0012, AML.T0091, AML.T0091.000]
+  severity: medium
+  rationale: >
+    Callers reach this MCP server over the network with a fixed key. Such keys are copied into many settings
+    files and rarely changed, so a leaked key gives an attacker the same access as a legitimate agent.
+  references:
+    - atlas: AML.T0091.000
+    - atlas: AML.T0012
+  notes: ATLAS AML.T0012 includes API keys as credentials; AML.T0091.000 reuses stolen access tokens.
+
+- id: R-0504
+  title: Tool runs commands or code without isolation
+  applies_to: [tool]
+  when:
+    all:
+      - { attr: capabilities, contains_any: [shell_exec, code_exec] }
+      - { attr: sandboxed, is: false }
+  techniques: [AML.T0050]
+  severity: medium
+  rationale: >
+    This tool runs commands or code directly on the host, not in an isolated sandbox. Whatever an agent is
+    tricked into running through it acts with the host's full access.
+  references:
+    - atlas: AML.T0050
+  notes: ATLAS AML.T0050 Command and Scripting Interpreter.
+
+- id: R-0505
+  title: Tool changes things without anyone approving each use
+  applies_to: [tool]
+  when:
+    all:
+      - { attr: capabilities, contains_any: [file_write, database_write, payment_or_transaction, send_message, configuration_change] }
+      - { attr: requires_human_approval, is: false }
+  techniques: [AML.T0053]
+  severity: medium
+  rationale: >
+    This tool changes data, sends messages, moves money or changes settings, and no person approves each use.
+    Any agent that can call it, including one under an attacker's influence, can do those things at once.
+  references:
+    - atlas: AML.T0053
+  notes: ATLAS AML.T0053 AI Agent Tool Invocation.
+
+- id: R-0506
+  title: Tool runs code in a sandbox
+  applies_to: [tool]
+  when:
+    all:
+      - { attr: capabilities, contains_any: [shell_exec, code_exec] }
+      - { attr: sandboxed, is: true }
+  techniques: [AML.T0105]
+  severity: low
+  rationale: >
+    This tool runs commands or code in a sandbox, which is good practice. The remaining risk is that code run
+    in the sandbox breaks out of it to the host, so the sandbox must be kept up to date.
+  references:
+    - atlas: AML.T0105
+  notes: ATLAS AML.T0105 Escape to Host.

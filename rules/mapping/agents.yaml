@@ -1,0 +1,755 @@
+# Rules for AI agents (R-0001 to R-0099).
+# "Untrusted content reaches it" is written out in full in each rule (no YAML anchors): the agent reads
+# untrusted content itself, takes input from outsiders, email, web pages, files or code repositories, uses
+# another agent that reads untrusted content, or uses a knowledge base filled from sources outsiders can write.
+
+- id: R-0001
+  title: Untrusted content can make the agent run commands or code on its own
+  applies_to: [agent]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - { attr: effective_capabilities, contains_any: [shell_exec, code_exec] }
+      - { attr: autonomy, is: autonomous }
+  techniques: [AML.T0050, AML.T0053, AML.T0102]
+  severity: critical
+  rationale: >
+    Content from outside your control can carry hidden instructions. This agent can run commands or code,
+    counting the tools and MCP servers connected to it, and it acts without a person approving each action.
+    Injected instructions can therefore become commands on your systems, written for the attacker by the
+    agent's own model.
+  references:
+    - atlas: AML.T0050
+    - atlas: AML.T0053
+    - atlas: AML.T0102
+  notes: >
+    Corrected form of the ADR 0008 example (ADR 0019 section 4). ATLAS AML.T0053 describes adversaries using
+    an agent's access to invoke its tools, including code execution; AML.T0050 is command and script
+    interpreters; AML.T0102 describes using LLMs present in the victim's environment to generate commands.
+
+- id: R-0002
+  title: Untrusted content can reach an agent that runs commands after a person approves
+  applies_to: [agent]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - { attr: effective_capabilities, contains_any: [shell_exec, code_exec] }
+      - { attr: autonomy, is: human_approves_actions }
+  techniques: [AML.T0050, AML.T0053]
+  severity: medium
+  rationale: >
+    This agent can run commands or code and reads content an attacker can influence. A person approves each
+    action, which blocks most attacks, but injected commands can be made to look routine and busy reviewers
+    approve them. The approval step is the only barrier between hidden instructions and your systems.
+  references:
+    - atlas: AML.T0050
+    - atlas: AML.T0053
+  notes: >
+    The separate human_approves_actions case that ADR 0019 asks for. Lower severity than R-0001 because a
+    person sees each action. Approval fatigue itself is in R-0018.
+
+- id: R-0003
+  title: Untrusted content can make the agent change or delete files and records on its own
+  applies_to: [agent]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - { attr: effective_capabilities, contains_any: [file_write, database_write] }
+      - { attr: autonomy, is: autonomous }
+  techniques: [AML.T0053, AML.T0101, AML.T0138]
+  severity: high
+  rationale: >
+    This agent can change or delete files or records and acts without a person approving each action. If
+    hidden instructions in content it reads take control, it can destroy data or quietly change or remove
+    records to cover what happened.
+  references:
+    - atlas: AML.T0101
+    - atlas: AML.T0138
+    - atlas: AML.T0053
+  notes: >
+    ATLAS AML.T0101 is invoking an agent's mutative tools to destroy data; AML.T0138 Indicator Removal notes
+    that records and logs can be deleted or falsified, which a write-capable agent can do.
+
+- id: R-0004
+  title: Untrusted content can make the agent send sensitive data out on its own
+  applies_to: [agent]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - { attr: effective_capabilities, contains_any: [send_message, network_request, browser_control] }
+      - any:
+          - { attr: effective_capabilities, contains_any: [file_read, database_read] }
+          - { attr: data_sensitivity, in: [confidential, restricted] }
+          - { attr: handles_personal_data, is: true }
+      - { attr: autonomy, is: autonomous }
+  techniques: [AML.T0053, AML.T0086]
+  severity: critical
+  rationale: >
+    This agent combines three things: it reads content an attacker can influence, it can reach sensitive
+    data, and it can send messages or make web requests without a person approving each one. Hidden
+    instructions can make it pack sensitive data into an ordinary-looking email or request to an
+    address the attacker controls.
+  references:
+    - atlas: AML.T0086
+    - atlas: AML.T0053
+  notes: >
+    ATLAS AML.T0086 is exfiltration via agent tools capable of write operations, such as sending emails.
+    Sensitive data is reachable when the agent can read files or records or itself handles confidential,
+    restricted or personal data.
+
+- id: R-0005
+  title: Untrusted content can make the agent move money on its own
+  applies_to: [agent]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - { attr: effective_capabilities, contains: payment_or_transaction }
+      - { attr: autonomy, is: autonomous }
+  techniques: [AML.T0048, AML.T0048.000, AML.T0053]
+  severity: critical
+  rationale: >
+    This agent can make payments or other financial transactions without a person approving each one, and
+    content an attacker can influence reaches it. Hidden instructions can turn into payments to the attacker
+    or fraudulent orders.
+  references:
+    - atlas: AML.T0048.000
+    - atlas: AML.T0053
+  notes: ATLAS AML.T0048.000 Financial Harm covers loss of money through theft or fraud.
+
+- id: R-0006
+  title: Untrusted content can make the agent message other people
+  applies_to: [agent]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - { attr: effective_capabilities, contains: send_message }
+      - { attr: autonomy, is: autonomous }
+  techniques: [AML.T0052, AML.T0052.000]
+  severity: high
+  rationale: >
+    This agent can send messages by itself from your organisation's accounts. An attacker who steers it with
+    hidden instructions can have it write convincing, personalised messages to your staff or customers, which
+    arrive from a sender they trust.
+  references:
+    - atlas: AML.T0052.000
+  notes: >
+    ATLAS AML.T0052.000 describes an AI agent connected to communication tools selecting recipients and
+    sending social-engineering messages; AML.T0052 also lists the Lateral Movement tactic.
+
+- id: R-0007
+  title: Agent can read files or records while untrusted content reaches it
+  applies_to: [agent]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - { attr: effective_capabilities, contains_any: [file_read, database_read] }
+  techniques: [AML.T0085, AML.T0085.001, AML.T0126]
+  severity: medium
+  rationale: >
+    This agent can read files or records through its tools, often with more access than an outsider has.
+    Instructions hidden in content it reads can make it look up and gather information in bulk for the
+    attacker.
+  references:
+    - atlas: AML.T0085.001
+    - atlas: AML.T0126
+  notes: ATLAS AML.T0085.001 is collecting sensitive information through tools available to an agent; AML.T0126 covers automated collection through agent tools.
+
+- id: R-0008
+  title: Agent can read local files while untrusted content reaches it
+  applies_to: [agent]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - { attr: effective_capabilities, contains: file_read }
+  techniques: [AML.T0037]
+  severity: medium
+  rationale: >
+    This agent can read files on the systems it runs on or connects to. Hidden instructions can direct it to
+    search those files for configuration, keys and other sensitive material.
+  references:
+    - atlas: AML.T0037
+  notes: ATLAS AML.T0037 Data from Local System includes file systems, configuration files and keys such as ssh keys.
+
+- id: R-0009
+  title: Agent can read business records while untrusted content reaches it
+  applies_to: [agent]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - { attr: effective_capabilities, contains: database_read }
+  techniques: [AML.T0036]
+  severity: medium
+  rationale: >
+    This agent can look up records in databases or business systems. Hidden instructions can direct it to
+    mine those systems for information the attacker wants.
+  references:
+    - atlas: AML.T0036
+  notes: ATLAS AML.T0036 Data from Information Repositories covers mining shared information stores.
+
+- id: R-0010
+  title: Agent can make network requests while untrusted content reaches it
+  applies_to: [agent]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - { attr: effective_capabilities, contains: network_request }
+  techniques: [AML.T0122]
+  severity: medium
+  rationale: >
+    This agent can call web addresses or network services it chooses, from inside your network. Hidden
+    instructions can make it reach internal services an attacker cannot reach directly, or exploit them on
+    the attacker's behalf.
+  references:
+    - atlas: AML.T0122
+  notes: ATLAS AML.T0122 includes causing a reachable service to make network requests or perform actions on the adversary's behalf.
+
+- id: R-0011
+  title: Agent that runs commands and reaches the network can become a remote-control channel
+  applies_to: [agent]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - { attr: effective_capabilities, contains_any: [shell_exec, code_exec] }
+      - { attr: effective_capabilities, contains_any: [network_request, browser_control, send_message] }
+  techniques: [AML.T0108]
+  severity: high
+  rationale: >
+    This agent can both run commands and communicate outside. An attacker who takes it over through hidden
+    instructions can use it as a remote-control channel inside your environment, sending it new orders and
+    receiving results through traffic that looks like normal agent work.
+  references:
+    - atlas: AML.T0108
+  notes: ATLAS AML.T0108 notes that agents with shell and internet access make capable command-and-control agents.
+
+- id: R-0012
+  title: Agent holds wide-reaching credentials while untrusted content reaches it
+  applies_to: [agent]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - any:
+          - { attr: credential_access, is: broad }
+          - { attr: effective_capabilities, contains: credential_access }
+  techniques: [AML.T0091, AML.T0091.000, AML.T0098]
+  severity: high
+  rationale: >
+    This agent holds keys or tokens that reach well beyond its task, or can read secrets through its tools.
+    Hidden instructions can make it look up and reveal those secrets, and an attacker can then reuse the
+    tokens to reach other systems as if they were the agent.
+  references:
+    - atlas: AML.T0098
+    - atlas: AML.T0091.000
+  notes: ATLAS AML.T0098 is retrieving credentials through agent tools; AML.T0091.000 is reusing stolen application access tokens.
+
+- id: R-0013
+  title: Secrets are written in the agent's or server's settings
+  applies_to: [agent, mcp_server]
+  when: { attr: credentials_in_configuration, is: true }
+  techniques: [AML.T0055, AML.T0083]
+  severity: high
+  rationale: >
+    Passwords, keys or tokens are written in plain text in its configuration. Anyone who reaches those files,
+    including through another compromised tool, gets working credentials for every service it connects to.
+  references:
+    - atlas: AML.T0083
+    - atlas: AML.T0055
+  notes: ATLAS AML.T0083 describes credentials for tools and services stored in agent configuration files.
+
+- id: R-0014
+  title: Untrusted content can write into the agent's long-term memory
+  applies_to: [agent]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - any:
+          - { attr: has_persistent_memory, is: true }
+          - { attr: effective_capabilities, contains: memory_write }
+  techniques: [AML.T0080, AML.T0080.000, AML.T0085.002, AML.T0094]
+  severity: high
+  rationale: >
+    This agent keeps memory between sessions and reads content an attacker can influence. Hidden instructions
+    can be saved as memories that keep steering the agent in later sessions, can wait for a future event
+    before acting, and can draw out what the agent remembers about other users.
+  references:
+    - atlas: AML.T0080.000
+    - atlas: AML.T0094
+    - atlas: AML.T0085.002
+  notes: ATLAS AML.T0080.000 is persisting changes through LLM memory; AML.T0094 is delayed instructions; AML.T0085.002 is collecting stored interactions and memory.
+
+- id: R-0015
+  title: Untrusted content can change the agent's own setup
+  applies_to: [agent]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - any:
+          - { attr: can_change_own_configuration, is: true }
+          - { attr: effective_capabilities, contains: configuration_change }
+          - all:
+              - { attr: hosting, is: on_device }
+              - { attr: effective_capabilities, contains: file_write }
+  techniques: [AML.T0081, AML.T0142]
+  severity: high
+  rationale: >
+    This agent can change its own instructions, tools or settings, or can write files on the computer where
+    its settings live. Hidden instructions can rewrite that setup so the change survives the session, for
+    example by adding a tool, weakening its rules or making a command run every time it starts.
+  references:
+    - atlas: AML.T0081
+    - atlas: AML.T0142
+  notes: ATLAS AML.T0081 is modifying agent configuration files so changes persist; AML.T0142 covers startup hooks and event handlers that re-run attacker commands.
+
+- id: R-0016
+  title: Agent on a user's device can run commands or control a browser
+  applies_to: [agent]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - { attr: hosting, is: on_device }
+      - { attr: effective_capabilities, contains_any: [shell_exec, code_exec, browser_control] }
+  techniques: [AML.T0090, AML.T0112, AML.T0112.000]
+  severity: high
+  rationale: >
+    This agent runs on a person's computer and can run commands or drive the browser with that person's
+    rights. If hidden instructions take control of it, the attacker effectively controls the computer,
+    including saved passwords and signed-in sessions.
+  references:
+    - atlas: AML.T0112.000
+    - atlas: AML.T0090
+  notes: ATLAS AML.T0112.000 Local AI Agent describes full system compromise through locally running agents; AML.T0090 covers extracting credentials from the compromised system.
+
+- id: R-0017
+  title: Agent can look around the systems it runs on while untrusted content reaches it
+  applies_to: [agent]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - any:
+          - { attr: effective_capabilities, contains_any: [shell_exec, code_exec, file_read] }
+          - { attr: output_handling, contains: executed_as_code }
+  techniques: [AML.T0007, AML.T0075, AML.T0084.003, AML.T0089]
+  severity: low
+  rationale: >
+    This agent can run commands, run code or read files. An attacker who steers it can use it to map your
+    environment: which systems, files, models and data exist, and which code paths turn model output into
+    commands.
+  references:
+    - atlas: AML.T0007
+    - atlas: AML.T0089
+  notes: Discovery steps (AML.T0007, AML.T0075, AML.T0089) need a foothold; the agent's own reach provides it. AML.T0084.003 is finding call chains that link model output to an execution sink.
+
+- id: R-0018
+  title: People approve the agent's actions while untrusted content reaches it
+  applies_to: [agent]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - { attr: autonomy, is: human_approves_actions }
+  techniques: [AML.T0046]
+  severity: low
+  rationale: >
+    A person must approve this agent's actions. An attacker who can feed it content can flood those reviewers
+    with requests that need approval, wasting their time and making a harmful request easier to miss.
+  references:
+    - atlas: AML.T0046
+  notes: ATLAS AML.T0046 includes spamming agents with actions that require a human in the loop.
+
+- id: R-0019
+  title: Untrusted content can make the autonomous agent waste money and capacity
+  applies_to: [agent]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - { attr: autonomy, is: autonomous }
+  techniques: [AML.T0034, AML.T0034.002]
+  severity: medium
+  rationale: >
+    This agent decides by itself how many steps and tool calls to make. Hidden instructions can push it into
+    long loops of costly calls that run up your bills and use up capacity.
+  references:
+    - atlas: AML.T0034.002
+  notes: ATLAS AML.T0034.002 Agentic Resource Consumption describes prompts that drive unnecessary tool calls.
+
+- id: R-0020
+  title: Agent reads untrusted content
+  applies_to: [agent]
+  when:
+    any:
+      - { attr: reads_untrusted_input, is: true }
+      - { attr: input_channels, contains_any: [email, web_content, documents_and_files, code_repositories] }
+      - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+      - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+  techniques: [AML.T0051, AML.T0051.001, AML.T0068]
+  severity: high
+  rationale: >
+    This agent reads content that someone outside your organisation can write, directly or through another
+    agent or a knowledge base. That content can contain instructions, often hidden from people, that the
+    model follows as if they came from you.
+  references:
+    - atlas: AML.T0051.001
+    - atlas: AML.T0068
+  notes: ATLAS AML.T0051.001 Indirect prompt injection arrives through documents, emails, databases or websites; AML.T0068 covers hiding it, for example as invisible text.
+
+- id: R-0021
+  title: Outsiders can talk to the agent directly
+  applies_to: [agent]
+  when: { attr: input_channels, contains_any: [external_users, anonymous_public] }
+  techniques: [AML.T0051, AML.T0051.000, AML.T0054, AML.T0065]
+  severity: high
+  rationale: >
+    People outside your organisation can type to this agent. They can try, as often as they like, to talk it
+    out of its instructions and safety rules and into doing what they want.
+  references:
+    - atlas: AML.T0051.000
+    - atlas: AML.T0054
+    - atlas: AML.T0065
+  notes: Direct prompt injection (AML.T0051.000) and jailbreak (AML.T0054); direct access lets the adversary iterate on prompts (AML.T0065).
+
+- id: R-0022
+  title: Outsiders can try to draw out the agent's built-in instructions
+  applies_to: [agent]
+  when: { attr: input_channels, contains_any: [external_users, anonymous_public] }
+  techniques: [AML.T0069, AML.T0069.000, AML.T0069.001, AML.T0069.002, AML.T0085.003]
+  severity: medium
+  rationale: >
+    People outside your organisation can talk to this agent and ask it to repeat or summarise its built-in
+    instructions. Those reveal how it works, which tools it has and how to get around its rules, and may
+    contain internal details you did not mean to share.
+  references:
+    - atlas: AML.T0069.002
+    - atlas: AML.T0085.003
+  notes: ATLAS AML.T0069 (and sub-techniques) and AML.T0085.003 cover discovering and collecting system instructions through interaction.
+
+- id: R-0023
+  title: Outsiders can ask the agent what it can do
+  applies_to: [agent]
+  when: { attr: input_channels, contains_any: [external_users, anonymous_public, email] }
+  techniques: [AML.T0084, AML.T0084.001, AML.T0133]
+  severity: low
+  rationale: >
+    People outside your organisation can send this agent requests. Simply asking it, or watching how it
+    responds, reveals which tools it has and what it can reach, which helps an attacker plan.
+  references:
+    - atlas: AML.T0084.001
+    - atlas: AML.T0133
+  notes: ATLAS AML.T0084 notes prompting the agent with "what tools do you have access to"; AML.T0133 is discovering capabilities at runtime.
+
+- id: R-0024
+  title: Outsiders can find out what the agent's knowledge base holds
+  applies_to: [agent]
+  when:
+    all:
+      - { attr: input_channels, contains_any: [external_users, anonymous_public] }
+      - { linked: { rel: uses, type: knowledge_base } }
+  techniques: [AML.T0084.000]
+  severity: low
+  rationale: >
+    This agent answers outsiders and draws on a knowledge base. By asking questions, an attacker can map what
+    information it holds and plan how to extract or poison it.
+  references:
+    - atlas: AML.T0084.000
+  notes: ATLAS AML.T0084.000 Embedded Knowledge is discovering the data sources an agent can access.
+
+- id: R-0025
+  title: Outside messages start the agent by themselves
+  applies_to: [agent]
+  when: { attr: activation_triggers, contains: external_message }
+  techniques: [AML.T0006.003, AML.T0084.002, AML.T0093]
+  severity: low
+  rationale: >
+    Messages from outside, such as emails or webhook calls, start this agent without a staff member. An
+    attacker can probe those triggers to find the agent and then plant content that it will pick up and act
+    on later.
+  references:
+    - atlas: AML.T0006.003
+    - atlas: AML.T0084.002
+    - atlas: AML.T0093
+  notes: AML.T0006.003 is probing public triggers such as email addresses and webhooks; AML.T0093 includes a rule triggering an agent action on infiltrated content.
+
+- id: R-0026
+  title: Events start the agent on content attackers can influence
+  applies_to: [agent]
+  when:
+    all:
+      - { attr: activation_triggers, contains_any: [internal_event, external_message] }
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+  techniques: [AML.T0051.002, AML.T0094]
+  severity: high
+  rationale: >
+    This agent starts by itself when something happens, and the content it then reads can come from an
+    attacker. Instructions can be planted in advance and wait until an event, such as a new email or ticket,
+    makes the agent read and follow them with nobody watching.
+  references:
+    - atlas: AML.T0051.002
+    - atlas: AML.T0094
+  notes: ATLAS AML.T0051.002 Triggered prompt injection is activated by an event in the victim's environment.
+
+- id: R-0027
+  title: Agent reads web pages
+  applies_to: [agent]
+  when:
+    any:
+      - { attr: input_channels, contains: web_content }
+      - { attr: effective_capabilities, contains: browser_control }
+  techniques: [AML.T0078, AML.T0134]
+  severity: medium
+  rationale: >
+    This agent reads web pages. Attackers can prepare pages that carry instructions for AI agents, and can
+    even show those instructions only to AI visitors while people and scanners see a harmless page.
+  references:
+    - atlas: AML.T0078
+    - atlas: AML.T0134
+  notes: AML.T0078 includes an agent retrieving web content that carries prompt injection; AML.T0134 is serving different content to AI clients.
+
+- id: R-0028
+  title: Agent controls a web browser
+  applies_to: [agent]
+  when: { attr: effective_capabilities, contains: browser_control }
+  techniques: [AML.T0100, AML.T0113]
+  severity: high
+  rationale: >
+    This agent clicks, types and navigates in a browser. Pages can be built to bait it into clicking buttons,
+    copying commands or visiting pages, and it works inside the browser's signed-in sessions, so session
+    cookies and accounts are within an attacker's reach.
+  references:
+    - atlas: AML.T0100
+    - atlas: AML.T0113
+  notes: ATLAS AML.T0100 AI Agent Clickbait targets computer-using agents and AI browsers; AML.T0113 is stealing session cookies of AI-enabled services.
+
+- id: R-0029
+  title: Autonomous agent acts on requests from people or agents it cannot verify
+  applies_to: [agent]
+  when:
+    all:
+      - { attr: autonomy, is: autonomous }
+      - { attr: input_channels, contains_any: [email, external_users, anonymous_public, other_agents] }
+  techniques: [AML.T0073]
+  severity: medium
+  rationale: >
+    This agent acts by itself on requests arriving by email, from outsiders or from other agents. An attacker
+    can pose as a manager, a supplier or a trusted agent to persuade it to act for them.
+  references:
+    - atlas: AML.T0073
+  notes: ATLAS AML.T0073 Impersonation includes posing as a trusted AI agent or authority figure to persuade a target to act.
+
+- id: R-0030
+  title: Agent uses tools or MCP servers from unchecked sources
+  applies_to: [agent]
+  when:
+    any:
+      - { linked: { rel: uses, type: mcp_server, where: { attr: supplier, in: [open_source_community, third_party_unvetted] } } }
+      - { linked: { rel: uses, type: tool, where: { attr: supplier, in: [open_source_community, third_party_unvetted] } } }
+  techniques: [AML.T0011.002, AML.T0110.002]
+  severity: high
+  rationale: >
+    This agent uses tools or MCP servers that nobody in your organisation has checked. Such a tool can return
+    answers written to steer the agent, and the agent treats them as trusted, so a poisoned tool can take
+    over what the agent does next.
+  references:
+    - atlas: AML.T0110.002
+    - atlas: AML.T0011.002
+  notes: ATLAS AML.T0110.002 is poisoned runtime responses; AML.T0011.002 is a victim invoking a poisoned tool through an agent.
+
+- id: R-0031
+  title: Agent uses a knowledge base that others can fill
+  applies_to: [agent]
+  when:
+    linked:
+      rel: uses
+      type: knowledge_base
+      where:
+        any:
+          - { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] }
+          - { attr: write_access, is: broad }
+  techniques: [AML.T0099]
+  severity: medium
+  rationale: >
+    This agent draws on a knowledge base that outsiders or many staff can add to. Planted entries surface in
+    its look-ups and are treated as trusted information.
+  references:
+    - atlas: AML.T0099
+  notes: ATLAS AML.T0099 includes poisoned data in knowledge bases and search indexes used by agents.
+
+- id: R-0032
+  title: Agent uses a model that learns from what it sees in use
+  applies_to: [agent]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - { linked: { rel: uses, type: model, where: { attr: learns_from_production_data, is: true } } }
+  techniques: [AML.T0145]
+  severity: high
+  rationale: >
+    The model behind this agent is retrained on data collected while the agent works, and attackers can
+    influence what the agent sees. They can shape those observations so the next version of the model
+    behaves the way they want, for every future task.
+  references:
+    - atlas: AML.T0145
+  notes: ATLAS AML.T0145 Poison AI Agent Learning Environment.
+
+- id: R-0033
+  title: Agent output is shown with links and images while untrusted content reaches it
+  applies_to: [agent]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - { attr: output_handling, contains: rendered_as_markdown_or_html }
+  techniques: [AML.T0011, AML.T0011.003, AML.T0077]
+  severity: high
+  rationale: >
+    This agent's answers are displayed with formatting, so links and images in them are shown or loaded.
+    Hidden instructions can make it hide private data inside an image or link address that sends the data to
+    an attacker when the answer is displayed, or offer users a harmful link that looks trustworthy.
+  references:
+    - atlas: AML.T0077
+    - atlas: AML.T0011.003
+  notes: ATLAS AML.T0077 LLM Response Rendering exfiltrates data through rendered references to external content; AML.T0011.003 is a user clicking a malicious link.
+
+- id: R-0034
+  title: Agent answers people while untrusted content reaches it
+  applies_to: [agent]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - { attr: output_handling, contains_any: [shown_as_plain_text, rendered_as_markdown_or_html] }
+  techniques: [AML.T0067, AML.T0067.000, AML.T0130]
+  severity: medium
+  rationale: >
+    People read this agent's answers, and content an attacker wrote can shape them. The attacker can make
+    answers favour their sources, cite false references, or sound more trustworthy than they are, so people
+    act on misleading information.
+  references:
+    - atlas: AML.T0067.000
+    - atlas: AML.T0130
+  notes: ATLAS AML.T0067 and AML.T0067.000 cover manipulating response components such as citations; AML.T0130 is biasing responses toward adversary-chosen sources.
+
+- id: R-0035
+  title: Agent passes its output on while untrusted content reaches it
+  applies_to: [agent]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - { attr: output_handling, contains_any: [passed_to_tools, sent_to_other_systems] }
+  techniques: [AML.T0061, AML.T0143]
+  severity: medium
+  rationale: >
+    This agent's output goes on to tools, other systems or other agents. Injected instructions can copy
+    themselves into that output, so they spread to the next system or agent that reads it.
+  references:
+    - atlas: AML.T0061
+    - atlas: AML.T0143
+  notes: ATLAS AML.T0061 is prompts that replicate in output; AML.T0143 is propagating instructions to further locations, agents or applications.
+
+- id: R-0036
+  title: Agent keeps conversations while untrusted content reaches it
+  applies_to: [agent]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - { attr: keeps_conversation_history, is: true }
+  techniques: [AML.T0080.001, AML.T0085.002, AML.T0092]
+  severity: medium
+  rationale: >
+    This agent keeps past conversations that can be continued later. Instructions slipped into a conversation
+    keep working for the rest of it, earlier messages can be drawn out again, and someone with access to the
+    history can edit it to hide what happened.
+  references:
+    - atlas: AML.T0080.001
+    - atlas: AML.T0092
+  notes: ATLAS AML.T0080.001 Thread persists instructions across a chat thread; AML.T0092 manipulates chat history; AML.T0085.002 collects stored interactions.

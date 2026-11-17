@@ -1,0 +1,25 @@
+# RA-5 Public website chatbot, partly described (handoff D5). Most facts are deliberately unanswered.
+format: 1
+assets:
+  - id: ra5-agent
+    type: agent
+    name: Website chatbot
+    attributes:
+      environment: production
+      internet_exposed: true
+      reads_untrusted_input: true
+      input_channels: [anonymous_public]
+  - id: ra5-model
+    type: model
+    name: Downloaded open model
+    attributes:
+      weights_source: public_model_hub
+      artifact_format: gguf
+      model_kind: generative_text
+  - id: ra5-plugin
+    type: tool
+    name: Website plugin
+    attributes: {}
+links:
+  - { from: ra5-agent, rel: uses, to: ra5-model }
+  - { from: ra5-agent, rel: uses, to: ra5-plugin }

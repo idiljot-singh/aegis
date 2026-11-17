@@ -1,0 +1,686 @@
+# AEGIS attribute vocabulary, version 1 (ADR 0009 as amended by ADR 0016).
+# Names and values are permanent once signed: never rename or reuse, retire with `deprecated: true`.
+version: 1
+
+asset_types:
+  agent:
+    label: AI agent
+    description: Software that uses a language model to decide and take actions through tools, either on its own or with a person approving.
+  application:
+    label: AI application
+    description: A product or service that puts a model in front of users or other systems, such as a chatbot, a copilot or a scoring API, without the model choosing and using tools by itself.
+  model:
+    label: AI model
+    description: An AI model, whether called through a provider's API or run from its own weights.
+  dataset:
+    label: Dataset
+    description: Data used to train, fine-tune or evaluate a model, or to fill a retrieval store.
+  tool:
+    label: Agent tool
+    description: One capability an agent can call, such as a function, plugin, skill or API action.
+  mcp_server:
+    label: MCP server
+    description: A Model Context Protocol server that offers tools or resources to agents.
+  knowledge_base:
+    label: Knowledge base
+    description: A retrieval store, such as a vector database, search index or document store, whose content is placed into a model's context.
+  pipeline:
+    label: AI pipeline
+    description: An automated process that trains, fine-tunes, evaluates, packages or deploys a model, or builds a knowledge base.
+  ml_platform:
+    label: ML platform
+    description: A shared service that stores or hosts AI files or AI development work, such as a model registry, artifact or container registry, notebook workspace, feature store or experiment tracker.
+
+links:
+  - { from: agent, rel: uses, to: [model, tool, mcp_server, knowledge_base, agent] }
+  - { from: application, rel: uses, to: [model, agent, tool, mcp_server, knowledge_base] }
+  - { from: mcp_server, rel: provides, to: [tool] }
+  - { from: model, rel: trained_on, to: [dataset] }
+  - { from: knowledge_base, rel: built_from, to: [dataset] }
+  - { from: pipeline, rel: produces, to: [model, knowledge_base] }
+  - { from: pipeline, rel: consumes, to: [dataset, model] }
+  - { from: pipeline, rel: runs_on, to: [ml_platform] }
+  - { from: model, rel: stored_in, to: [ml_platform] }
+  - { from: dataset, rel: stored_in, to: [ml_platform] }
+
+value_sets:
+  capability:
+    shell_exec:
+      label: Run shell commands
+      description: Can run operating system commands or scripts in a terminal.
+    code_exec:
+      label: Run code
+      description: 'Can run program code it writes or receives, for example in an interpreter or notebook.'
+    file_read:
+      label: Read files
+      description: 'Can open and read files on a computer, a file share or a cloud drive.'
+    file_write:
+      label: Create or change files
+      description: 'Can create, change or delete files on a computer, a file share or a cloud drive.'
+    network_request:
+      label: Make web or network requests
+      description: Can call web addresses or other network services of its own choosing.
+    send_message:
+      label: Send messages
+      description: 'Can send emails, chat messages or other messages to people or systems.'
+    database_read:
+      label: Read records
+      description: Can look up records in a database or business system such as a CRM.
+    database_write:
+      label: Change records
+      description: 'Can create, change or delete records in a database or business system.'
+    payment_or_transaction:
+      label: Make payments or transactions
+      description: 'Can move money, place orders or commit other financial transactions.'
+    browser_control:
+      label: Control a web browser
+      description: 'Can open pages, click, type and fill in forms in a web browser.'
+    credential_access:
+      label: Read passwords or keys
+      description: 'Can read passwords, API keys, tokens or other secrets, for example from a password vault or secret store.'
+    configuration_change:
+      label: Change settings
+      description: Can change settings or configuration of itself or of other systems.
+    memory_write:
+      label: Write to long-term memory
+      description: Can store notes or facts that it or other agents will read again in later sessions.
+  access_level:
+    restricted:
+      label: A small named group
+      description: Only a small group of named people or service accounts.
+    broad:
+      label: Many people in the organisation
+      description: 'Any employee, developer or most staff accounts.'
+    public:
+      label: Anyone
+      description: 'Anyone on the internet, or anyone who signs up for an account.'
+
+attributes:
+  # ---- common to all nine types ----
+  environment:
+    type: enum
+    values:
+      production:
+        label: Production
+        description: 'Used for real work, customers or live data.'
+      staging:
+        label: Staging or test
+        description: A copy used to test changes before they go live.
+      development:
+        label: Development
+        description: Used by developers while building things.
+      research:
+        label: Research
+        description: 'Used for experiments, not for business processes.'
+    applies_to: [agent, application, model, dataset, tool, mcp_server, knowledge_base, pipeline, ml_platform]
+    label: Environment
+    question: Where is it used - in production, staging, development or research?
+  hosting:
+    type: enum
+    values:
+      provider_managed:
+        label: Run by a provider
+        description: A vendor or cloud service runs it for you (software as a service).
+      self_hosted_cloud:
+        label: Your own cloud setup
+        description: You run it yourselves in a cloud account you control.
+      on_premises:
+        label: Your own data centre
+        description: You run it on servers in your own buildings.
+      on_device:
+        label: 'On a laptop, phone or device'
+        description: 'It runs on an end-user computer, phone or other device.'
+    applies_to: [agent, application, model, dataset, tool, mcp_server, knowledge_base, pipeline, ml_platform]
+    label: Hosting
+    question: Who runs it and where - a provider, your own cloud account, your own data centre, or on people's devices?
+  internet_exposed:
+    type: bool
+    applies_to: [agent, application, model, dataset, tool, mcp_server, knowledge_base, pipeline, ml_platform]
+    label: Reachable from the internet
+    question: Can it be reached from the public internet, even if a password or key is needed?
+    help: Answer yes if anyone outside your network could connect to it, for example through a public web address, API endpoint or open port. Being behind a sign-in page still counts as reachable.
+  data_sensitivity:
+    type: enum
+    values:
+      public:
+        label: Public
+        description: Information that is already public or could be published without harm.
+      internal:
+        label: Internal
+        description: 'Everyday internal information, mildly harmful if it leaked.'
+      confidential:
+        label: Confidential
+        description: 'Information that would harm the organisation or its customers if it leaked, such as customer records or contracts.'
+      restricted:
+        label: Restricted
+        description: 'The most sensitive information, such as payment data, health data, secrets or regulated data.'
+    applies_to: [agent, application, model, dataset, tool, mcp_server, knowledge_base, pipeline, ml_platform]
+    label: Data sensitivity
+    question: What is the most sensitive information it handles or can reach - public, internal, confidential or restricted?
+    help: If you are not sure, leave it unanswered. AEGIS then assumes the most sensitive level when scoring and says so.
+  handles_personal_data:
+    type: bool
+    applies_to: [agent, application, model, dataset, tool, mcp_server, knowledge_base, pipeline, ml_platform]
+    label: Handles personal data
+    question: Does it process information about identifiable people, such as names, email addresses or customer records?
+  supplier:
+    type: enum
+    values:
+      in_house:
+        label: Built in-house
+        description: Built and maintained by your own organisation.
+      third_party_vetted:
+        label: Vendor you have checked
+        description: From a supplier your organisation has assessed or has a contract with.
+      third_party_unvetted:
+        label: Vendor you have not checked
+        description: From a supplier nobody in your organisation has assessed.
+      open_source_community:
+        label: Open-source community
+        description: Downloaded from a public open-source project or community hub.
+    applies_to: [agent, application, model, dataset, tool, mcp_server, knowledge_base, pipeline, ml_platform]
+    label: Supplier
+    question: Who supplies it - your own organisation, a vendor you have checked, a vendor you have not checked, or an open-source community?
+
+  # ---- agent ----
+  autonomy:
+    type: enum
+    values:
+      suggest_only:
+        label: Only suggests
+        description: It proposes text or actions; a person carries them out.
+      human_approves_actions:
+        label: A person approves each action
+        description: It takes actions only after a person approves each one.
+      autonomous:
+        label: Acts on its own
+        description: It takes actions without a person approving each one.
+    applies_to: [agent]
+    label: Autonomy
+    question: Does it only suggest, does a person approve each action it takes, or does it act on its own?
+  reads_untrusted_input:
+    type: bool
+    applies_to: [agent, application]
+    label: Reads untrusted content
+    question: Does it read content from outside your organisation's control, such as web pages, emails, uploaded files or third-party documents?
+  input_channels:
+    type: set
+    values:
+      internal_users:
+        label: Staff
+        description: People in your organisation type to it or give it work.
+      external_users:
+        label: Signed-in customers or partners
+        description: Known people outside your organisation use it after signing in.
+      anonymous_public:
+        label: Anyone on the internet
+        description: Anyone can use it without signing in.
+      email:
+        label: Email
+        description: It reads incoming emails.
+      web_content:
+        label: Web pages
+        description: It reads web pages or search results.
+      documents_and_files:
+        label: Documents and files
+        description: 'It reads documents or files given to it, such as attachments or uploads.'
+      api_clients:
+        label: Other programs through an API
+        description: Other software sends it requests through an API.
+      other_agents:
+        label: Other AI agents
+        description: Other AI agents send it requests or results.
+      code_repositories:
+        label: Code repositories
+        description: 'It reads source code, issues or pull requests.'
+    applies_to: [agent, application]
+    label: Input channels
+    question: Where does its input come from? Choose every source that applies.
+  output_handling:
+    type: set
+    values:
+      shown_as_plain_text:
+        label: Shown as plain text
+        description: Output is shown to people as plain text.
+      rendered_as_markdown_or_html:
+        label: 'Shown with formatting, links or images'
+        description: 'Output is displayed as formatted text, so links and images in it are shown or loaded.'
+      executed_as_code:
+        label: Run as code or commands
+        description: 'Output is run as code, scripts or commands.'
+      passed_to_tools:
+        label: Passed to tools
+        description: Output is used as input to tools or functions.
+      sent_to_other_systems:
+        label: Sent to other systems
+        description: 'Output is sent on to other systems, people or agents, such as emails or tickets.'
+    applies_to: [agent, application]
+    label: Output handling
+    question: What happens to what it produces? Choose every way its output is used.
+  capabilities:
+    type: set
+    values: capability
+    applies_to: [agent, tool, mcp_server]
+    label: Capabilities
+    question: What can it do by itself? Choose every capability that applies, or none.
+    help: For an agent, answer for the agent itself; AEGIS adds the capabilities of the tools and MCP servers you link to it. Choosing none is a real answer and is different from leaving the question blank.
+  effective_capabilities:
+    type: set
+    values: capability
+    applies_to: [agent]
+    derived: true
+    label: Capabilities including connected tools
+    help: Worked out by AEGIS from the agent's own capabilities and those of the tools and MCP servers it uses.
+  has_persistent_memory:
+    type: bool
+    applies_to: [agent]
+    label: Keeps long-term memory
+    question: Does it keep notes or memories that it reads again in later, separate sessions?
+  credential_access:
+    type: enum
+    values:
+      none:
+        label: None
+        description: 'It holds no passwords, keys or tokens.'
+      scoped:
+        label: Narrow
+        description: It holds keys or tokens limited to the few things it needs.
+      broad:
+        label: Broad
+        description: 'It holds keys or tokens that reach much more than its task needs, such as a person''s full account or an administrator key.'
+    applies_to: [agent]
+    label: Access through credentials
+    question: How much can the passwords, keys or tokens it holds reach - none, only what its task needs, or much more?
+  can_change_own_configuration:
+    type: bool
+    applies_to: [agent]
+    label: Can change its own setup
+    question: Can it change its own instructions, tools or settings?
+  activation_triggers:
+    type: set
+    values:
+      user_request:
+        label: A person asks
+        description: Someone starts it by asking or giving it a task.
+      schedule:
+        label: On a schedule
+        description: It starts at set times.
+      internal_event:
+        label: An event inside your systems
+        description: 'It starts when something happens in your systems, such as a new ticket, a file being added or a database change.'
+      external_message:
+        label: A message from outside
+        description: 'It starts when something arrives from outside, such as an email, a webhook call or a chat message, without a staff member starting it.'
+    applies_to: [agent]
+    label: What starts it
+    question: What makes it start working? Choose every trigger that applies.
+  credentials_in_configuration:
+    type: bool
+    applies_to: [agent, mcp_server]
+    label: Secrets written in its settings
+    question: Are passwords, API keys or tokens written in plain text in its configuration files or settings?
+    help: Answer no if secrets are only kept in a secret store or vault and fetched when needed.
+  keeps_conversation_history:
+    type: bool
+    applies_to: [agent, application]
+    label: Keeps conversation history
+    question: Does it keep past conversations so that they can be continued or read again later?
+  accepts_prompt_in_link:
+    type: bool
+    applies_to: [agent, application]
+    label: Can be opened with a question in the link
+    question: Can someone open it through a web link that already contains a question or instruction, for example an address ending in ?q=...?
+
+  # ---- application ----
+  audience:
+    type: enum
+    values:
+      internal_users:
+        label: Staff
+        description: Only people in your organisation use it.
+      customers:
+        label: Customers or partners
+        description: Known customers or partners use it after signing in.
+      anonymous_public:
+        label: Anyone
+        description: Anyone can use it without signing in.
+    applies_to: [application]
+    label: Audience
+    question: Who uses it - only your staff, signed-in customers or partners, or anyone?
+
+  # ---- model ----
+  model_kind:
+    type: enum
+    values:
+      generative_text:
+        label: Generates text
+        description: A language model that writes text or code.
+      generative_multimodal:
+        label: Generates or reads several media
+        description: 'A model that reads or writes images, audio or video as well as text.'
+      predictive:
+        label: Classifies or predicts
+        description: 'A model that sorts, scores, detects or forecasts, such as a fraud or spam detector.'
+      embedding:
+        label: Turns content into vectors
+        description: A model that turns text or images into number vectors for search or matching.
+    applies_to: [model]
+    label: Model kind
+    question: What does the model do - generate text, handle images or audio as well, classify or predict, or turn content into vectors for search?
+  weights_source:
+    type: enum
+    values:
+      trained_in_house:
+        label: Trained by you
+        description: Your organisation trained it from the start.
+      fine_tuned_in_house:
+        label: Fine-tuned by you
+        description: Your organisation adapted an existing model with its own data.
+      public_model_hub:
+        label: Downloaded from a public hub
+        description: 'Downloaded as published, from a public model hub or repository.'
+      vendor_api_only:
+        label: 'Used only through a vendor''s API'
+        description: 'You call the vendor''s service and never have the model files.'
+    applies_to: [model]
+    label: Where the model comes from
+    question: Where does the model come from - trained by you, fine-tuned by you, downloaded from a public hub, or only used through a vendor's API?
+  artifact_format:
+    type: enum
+    values:
+      safetensors:
+        label: Safetensors
+        description: 'Weights stored in the safetensors format, which holds no program code.'
+      pickle_based:
+        label: Pickle-based
+        description: 'A format built on Python pickle, such as many .pt, .pth, .bin, .pkl or .joblib files, which can run code when loaded.'
+      onnx:
+        label: ONNX
+        description: The ONNX model format.
+      gguf:
+        label: GGUF
+        description: 'The GGUF format, which also packages chat templates and settings with the weights.'
+      other:
+        label: Another format
+        description: Any other file format.
+      not_applicable:
+        label: No model files
+        description: 'You never handle the model files, for example because you only use a vendor''s API.'
+    applies_to: [model]
+    label: Model file format
+    question: In which file format are the model files you load stored?
+  inference_api_exposure:
+    type: enum
+    values:
+      none:
+        label: Not offered as an API
+        description: Nobody can send requests to the model directly; only your own application or agent uses it.
+      internal:
+        label: Internal API
+        description: Systems inside your network can send it requests.
+      authenticated_external:
+        label: External API with keys
+        description: Customers or partners can send it requests with a key or account.
+      public:
+        label: Public API
+        description: Anyone can send it requests.
+    applies_to: [model]
+    label: Direct API access
+    question: Who can send requests to the model directly - nobody, only internal systems, outside parties with a key, or anyone?
+  returns_confidence_scores:
+    type: bool
+    applies_to: [model]
+    label: Returns scores
+    question: Does it return confidence scores, probabilities or similar numbers to the people or systems that call it?
+  learns_from_production_data:
+    type: bool
+    applies_to: [model]
+    label: Learns from use
+    question: Is it retrained or fine-tuned on data collected while it is in use, such as user feedback or conversations?
+  security_decisions:
+    type: set
+    values:
+      fraud_detection:
+        label: Fraud or abuse detection
+        description: 'It flags fraud, spam, bots or abuse.'
+      malware_or_intrusion_detection:
+        label: Malware or intrusion detection
+        description: 'It detects malware, phishing or network attacks.'
+      content_moderation:
+        label: Content moderation
+        description: 'It decides whether content is allowed, harmful or policy-breaking.'
+      identity_verification:
+        label: Identity verification
+        description: 'It checks that a person is who they claim to be, for example from a face, voice or document.'
+    applies_to: [model]
+    label: Security decisions it makes
+    question: Does it make any of these security or trust decisions? Choose every one that applies, or none.
+  processes_physical_world_input:
+    type: bool
+    applies_to: [model]
+    label: Reads the physical world
+    question: Does it take input captured from the physical world, such as camera images, audio recordings or sensor readings?
+
+  # ---- dataset ----
+  origins:
+    type: set
+    values:
+      internal:
+        label: Your own data
+        description: Data created inside your organisation.
+      public_web:
+        label: Collected from the web
+        description: Data scraped or collected from public web pages.
+      public_repository:
+        label: Downloaded from a public dataset hub
+        description: A dataset downloaded from a public dataset repository or hub.
+      third_party_licensed:
+        label: Bought or licensed
+        description: Data bought or licensed from another organisation.
+      user_contributed:
+        label: From users
+        description: 'Data that users or customers supplied, such as feedback, ratings or uploads.'
+      synthetic:
+        label: Generated
+        description: Data generated by a program or model.
+    applies_to: [dataset]
+    label: Where the data comes from
+    question: Where does the data come from? Choose every source that applies.
+  used_for:
+    type: set
+    values:
+      training:
+        label: Training
+        description: Used to train a model from the start.
+      fine_tuning:
+        label: Fine-tuning
+        description: Used to adapt an existing model.
+      evaluation:
+        label: Testing
+        description: Used to test or measure a model.
+      retrieval:
+        label: Retrieval
+        description: Used to fill a knowledge base or search index.
+    applies_to: [dataset]
+    label: Used for
+    question: What is the data used for? Choose every use that applies.
+  provenance_verified:
+    type: bool
+    applies_to: [dataset]
+    label: Source and integrity checked
+    question: Has someone checked where the data came from and that it has not been changed, for example with checksums or signed manifests?
+  write_access:
+    type: enum
+    values:
+      restricted:
+        label: A small named group
+        description: Only a small group of named people or service accounts can change it.
+      broad:
+        label: Many people or outsiders
+        description: 'Many staff, or people outside the organisation, can add to or change it.'
+    applies_to: [dataset, knowledge_base]
+    label: Who can change the content
+    question: Who can add to or change its content - a small named group, or many people?
+
+  # ---- tool ----
+  requires_human_approval:
+    type: bool
+    applies_to: [tool]
+    label: Needs approval for each use
+    question: Must a person approve every single use of this tool before it runs?
+  sandboxed:
+    type: bool
+    applies_to: [tool]
+    label: Runs in isolation
+    question: Does it run isolated from the host computer and network, for example in a locked-down container or sandbox?
+
+  # ---- MCP server ----
+  transport:
+    type: enum
+    values:
+      stdio:
+        label: Local process
+        description: It runs as a local program on the same computer as the agent (stdio).
+      streamable_http:
+        label: Over the network (HTTP)
+        description: Agents connect to it over the network using streamable HTTP.
+      sse:
+        label: Over the network (SSE)
+        description: Agents connect to it over the network using server-sent events.
+    applies_to: [mcp_server]
+    label: How agents connect
+    question: Does it run as a local program next to the agent, or do agents connect to it over the network?
+  authentication:
+    type: enum
+    values:
+      none:
+        label: No sign-in
+        description: Anyone who can reach it can use it.
+      static_secret:
+        label: Shared key
+        description: Callers present a fixed key or token.
+      oauth:
+        label: OAuth sign-in
+        description: Callers sign in with OAuth and get short-lived tokens.
+    applies_to: [mcp_server]
+    label: Sign-in
+    question: How do callers prove who they are - not at all, with a fixed shared key, or with OAuth sign-in?
+  tool_definitions_pinned:
+    type: bool
+    applies_to: [mcp_server]
+    label: Tool descriptions reviewed and locked
+    question: Have its tool descriptions been reviewed and locked, so the server cannot change them without you noticing?
+
+  # ---- knowledge base ----
+  content_sources:
+    type: set
+    values:
+      internal_curated:
+        label: Checked internal documents
+        description: Documents your organisation selected and reviewed.
+      user_uploads:
+        label: User uploads
+        description: Files that users upload.
+      public_web:
+        label: Web pages
+        description: Pages collected from the public web.
+      third_party_feeds:
+        label: Outside feeds
+        description: Content fed in automatically from outside services.
+      email_or_chat:
+        label: Emails or chats
+        description: 'Emails, tickets or chat messages, including ones from outside senders.'
+    applies_to: [knowledge_base]
+    label: Content sources
+    question: Where does its content come from? Choose every source that applies.
+  retrieval_access_control:
+    type: bool
+    applies_to: [knowledge_base]
+    label: Respects each user's permissions
+    question: When it looks up content for someone, does it only return what that person is allowed to see?
+  may_contain_secrets:
+    type: bool
+    applies_to: [knowledge_base]
+    label: May contain secrets
+    question: Could its content include passwords, API keys or other secrets, for example from wiki pages, tickets or chats where people pasted them?
+
+  # ---- pipeline ----
+  change_access:
+    type: enum
+    values:
+      restricted:
+        label: A small named group
+        description: Only a small group of named people can start it or change what it does.
+      broad:
+        label: Many people in the organisation
+        description: Any developer or many staff can start it or change what it does.
+      external:
+        label: People outside the organisation
+        description: 'Outsiders can start it or change it, for example through public pull requests, uploads or submissions.'
+    applies_to: [pipeline]
+    label: Who can start or change it
+    question: Who can start this pipeline or change what it does - a small named group, many people in your organisation, or people outside it?
+  processes_external_artifacts:
+    type: bool
+    applies_to: [pipeline]
+    label: Handles outside files
+    question: Does it load or run code, models, data or other files that come from outside your organisation?
+  dependencies_pinned:
+    type: bool
+    applies_to: [pipeline]
+    label: Dependencies locked to checked versions
+    question: Are the software packages, base models and containers it uses locked to exact, checked versions (for example by hash), so an update cannot slip in?
+  holds_deployment_credentials:
+    type: bool
+    applies_to: [pipeline]
+    label: Can deploy to production
+    question: Does it hold keys or credentials that let it publish or deploy to production?
+
+  # ---- ML platform ----
+  platform_kind:
+    type: set
+    values:
+      model_registry:
+        label: Model registry
+        description: Stores and versions models.
+      artifact_repository:
+        label: Artifact repository
+        description: 'Stores packages and other build files, including model files.'
+      container_registry:
+        label: Container registry
+        description: 'Stores container images, which may include models.'
+      dataset_store:
+        label: Dataset store
+        description: Stores datasets.
+      feature_store:
+        label: Feature store
+        description: Stores prepared data features for training and use.
+      notebook_workspace:
+        label: Notebook or development workspace
+        description: 'Where people write and run AI code, such as hosted notebooks.'
+      experiment_tracker:
+        label: Experiment tracker
+        description: 'Records training runs, settings and results.'
+      model_serving:
+        label: Model serving
+        description: Hosts models and answers requests to them.
+    applies_to: [ml_platform]
+    label: Kind of platform
+    question: What does this platform do? Choose every role that applies.
+  publish_access:
+    type: enum
+    values: access_level
+    applies_to: [ml_platform]
+    label: Who can upload or change files
+    question: Who can upload new files to it or replace existing ones - a small named group, many people in your organisation, or anyone?
+  read_access:
+    type: enum
+    values: access_level
+    applies_to: [ml_platform]
+    label: Who can download files
+    question: Who can see and download what it stores - a small named group, many people in your organisation, or anyone?
+  artifacts_checked_before_use:
+    type: bool
+    applies_to: [ml_platform]
+    label: Files checked before use
+    question: Are models and other files signed or scanned before anyone uses them?

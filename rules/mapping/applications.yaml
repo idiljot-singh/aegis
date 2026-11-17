@@ -1,0 +1,167 @@
+# Rules for AI applications (R-0100 to R-0199). Language-model rules check that the application uses a
+# generative model or an agent, because an application may also put a predictive model in front of users.
+
+- id: R-0100
+  title: Application with a language model reads untrusted content
+  applies_to: [application]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - any:
+          - { linked: { rel: uses, type: model, where: { attr: model_kind, in: [generative_text, generative_multimodal] } } }
+          - { linked: { rel: uses, type: agent } }
+  techniques: [AML.T0051, AML.T0051.001, AML.T0068]
+  severity: high
+  rationale: >
+    This application puts a language model in front of content that someone outside your organisation can write,
+    directly or through an agent or knowledge base it uses. That content can carry hidden instructions that the
+    model follows as if they came from you.
+  references:
+    - atlas: AML.T0051.001
+    - atlas: AML.T0068
+  notes: Application form of R-0020. The application is treated as language-model based when it uses a text or multimodal generative model, or uses an agent.
+
+- id: R-0101
+  title: Outsiders can talk to the application's language model
+  applies_to: [application]
+  when:
+    all:
+      - any:
+          - { attr: input_channels, contains_any: [external_users, anonymous_public] }
+          - { attr: audience, in: [customers, anonymous_public] }
+      - any:
+          - { linked: { rel: uses, type: model, where: { attr: model_kind, in: [generative_text, generative_multimodal] } } }
+          - { linked: { rel: uses, type: agent } }
+  techniques: [AML.T0051, AML.T0051.000, AML.T0054, AML.T0065]
+  severity: high
+  rationale: >
+    Customers, partners or the public can type to this application's language model. They can try, as often as
+    they like, to talk it out of its instructions and safety rules.
+  references:
+    - atlas: AML.T0051.000
+    - atlas: AML.T0054
+    - atlas: AML.T0065
+  notes: Application form of R-0021. Outsiders are identified by input channels or by audience. The application is treated as language-model based when it uses a text or multimodal generative model, or uses an agent.
+
+- id: R-0102
+  title: Outsiders can try to draw out the application's built-in instructions
+  applies_to: [application]
+  when:
+    all:
+      - any:
+          - { attr: input_channels, contains_any: [external_users, anonymous_public] }
+          - { attr: audience, in: [customers, anonymous_public] }
+      - any:
+          - { linked: { rel: uses, type: model, where: { attr: model_kind, in: [generative_text, generative_multimodal] } } }
+          - { linked: { rel: uses, type: agent } }
+  techniques: [AML.T0069, AML.T0069.000, AML.T0069.001, AML.T0069.002, AML.T0085.003]
+  severity: medium
+  rationale: >
+    Outsiders can ask this application's language model to repeat or summarise its built-in instructions. Those
+    reveal how it works and how to get around its rules, and may contain internal details.
+  references:
+    - atlas: AML.T0069.002
+    - atlas: AML.T0085.003
+  notes: Application form of R-0022. The application is treated as language-model based when it uses a text or multimodal generative model, or uses an agent.
+
+- id: R-0103
+  title: Application output is shown with links and images while untrusted content reaches it
+  applies_to: [application]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - { attr: output_handling, contains: rendered_as_markdown_or_html }
+      - any:
+          - { linked: { rel: uses, type: model, where: { attr: model_kind, in: [generative_text, generative_multimodal] } } }
+          - { linked: { rel: uses, type: agent } }
+  techniques: [AML.T0011, AML.T0011.003, AML.T0077]
+  severity: high
+  rationale: >
+    This application's answers are displayed with formatting, so links and images in them are shown or loaded.
+    Hidden instructions can make it hide private data in an image or link address that sends the data to an
+    attacker when displayed, or offer users a harmful link that looks trustworthy.
+  references:
+    - atlas: AML.T0077
+    - atlas: AML.T0011.003
+  notes: Application form of R-0033. The application is treated as language-model based when it uses a text or multimodal generative model, or uses an agent.
+
+- id: R-0104
+  title: Application answers people while untrusted content reaches it
+  applies_to: [application]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - { attr: output_handling, contains_any: [shown_as_plain_text, rendered_as_markdown_or_html] }
+      - any:
+          - { linked: { rel: uses, type: model, where: { attr: model_kind, in: [generative_text, generative_multimodal] } } }
+          - { linked: { rel: uses, type: agent } }
+  techniques: [AML.T0067, AML.T0067.000, AML.T0130]
+  severity: medium
+  rationale: >
+    People read this application's answers, and content an attacker wrote can shape them. The attacker can make
+    answers favour their sources, cite false references or sound more trustworthy than they are.
+  references:
+    - atlas: AML.T0067.000
+    - atlas: AML.T0130
+  notes: Application form of R-0034. The application is treated as language-model based when it uses a text or multimodal generative model, or uses an agent.
+
+- id: R-0105
+  title: Application passes its output on while untrusted content reaches it
+  applies_to: [application]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - { attr: output_handling, contains_any: [passed_to_tools, sent_to_other_systems] }
+      - any:
+          - { linked: { rel: uses, type: model, where: { attr: model_kind, in: [generative_text, generative_multimodal] } } }
+          - { linked: { rel: uses, type: agent } }
+  techniques: [AML.T0061, AML.T0143]
+  severity: medium
+  rationale: >
+    This application's output goes on to tools, other systems or agents. Injected instructions can copy
+    themselves into that output and spread to the next system that reads it.
+  references:
+    - atlas: AML.T0061
+    - atlas: AML.T0143
+  notes: Application form of R-0035. The application is treated as language-model based when it uses a text or multimodal generative model, or uses an agent.
+
+- id: R-0106
+  title: Application keeps conversations while untrusted content reaches it
+  applies_to: [application]
+  when:
+    all:
+      - any:
+          - { attr: reads_untrusted_input, is: true }
+          - { attr: input_channels, contains_any: [external_users, anonymous_public, email, web_content, documents_and_files, code_repositories] }
+          - { linked: { rel: uses, type: agent, where: { attr: reads_untrusted_input, is: true } } }
+          - { linked: { rel: uses, type: knowledge_base, where: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] } } }
+      - { attr: keeps_conversation_history, is: true }
+      - any:
+          - { linked: { rel: uses, type: model, where: { attr: model_kind, in: [generative_text, generative_multimodal] } } }
+          - { linked: { rel: uses, type: agent } }
+  techniques: [AML.T0080.001, AML.T0085.002, AML.T0092]
+  severity: medium
+  rationale: >
+    This application keeps past conversations. Instructions slipped into a conversation keep working for the
+    rest of it, earlier messages can be drawn out again, and someone with access can edit the history to hide
+    what happened.
+  references:
+    - atlas: AML.T0080.001
+    - atlas: AML.T0092
+  notes: Application form of R-0036. The application is treated as language-model based when it uses a text or multimodal generative model, or uses an agent.

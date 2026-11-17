@@ -1,0 +1,110 @@
+# Expected profile per asset, computed by hand-written reference logic (not the engine) from rule set
+# aegis-core 1.0.0, fingerprint cf0b5f70433df4d2239945470f4e222d0aec3516d3b756deafc4c5a72be0b628.
+# Review aid for the insta snapshots: snapshots must agree with this file.
+- asset: ra3-agent
+  type: agent
+  data_sensitivity: public
+  score: 66
+  rating: medium
+  potential: 0
+  potential_rating: none
+  techniques:
+  - technique: AML.T0051
+    status: applies
+    severity: high
+    rules:
+    - R-0020
+    score: 12
+  - technique: AML.T0051.001
+    status: applies
+    severity: high
+    rules:
+    - R-0020
+    score: 12
+  - technique: AML.T0067
+    status: applies
+    severity: medium
+    rules:
+    - R-0034
+    score: 6
+  - technique: AML.T0067.000
+    status: applies
+    severity: medium
+    rules:
+    - R-0034
+    score: 6
+  - technique: AML.T0068
+    status: applies
+    severity: high
+    rules:
+    - R-0020
+    score: 12
+  - technique: AML.T0078
+    status: applies
+    severity: medium
+    rules:
+    - R-0027
+    score: 6
+  - technique: AML.T0130
+    status: applies
+    severity: medium
+    rules:
+    - R-0034
+    score: 9
+  - technique: AML.T0134
+    status: applies
+    severity: medium
+    rules:
+    - R-0027
+    score: 3
+  questions: []
+  effective_capabilities:
+    shell_exec: absent
+    code_exec: absent
+    file_read: absent
+    file_write: absent
+    network_request: absent
+    send_message: absent
+    database_read: absent
+    database_write: absent
+    payment_or_transaction: absent
+    browser_control: absent
+    credential_access: absent
+    configuration_change: absent
+    memory_write: absent
+- asset: ra3-model
+  type: model
+  data_sensitivity: not answered (assumed restricted)
+  score: 0
+  rating: none
+  potential: 92
+  potential_rating: high
+  techniques:
+  - technique: AML.T0000.003
+    status: undetermined
+    severity: low
+    rules:
+    - R-0700
+    score: 24
+  - technique: AML.T0006
+    status: undetermined
+    severity: low
+    rules:
+    - R-0700
+    score: 24
+  - technique: AML.T0006.002
+    status: undetermined
+    severity: low
+    rules:
+    - R-0700
+    score: 8
+  - technique: AML.T0049
+    status: undetermined
+    severity: medium
+    rules:
+    - R-0701
+    score: 36
+  questions:
+  - data_sensitivity
+  - internet_exposed
+  effective_capabilities: null

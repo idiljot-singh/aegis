@@ -3,7 +3,9 @@
 # several IDs mean split, an empty list means removed with no successor.
 # Seed entries checked on 2026-11-16 against the upstream CHANGELOG.md and by comparing
 # dist/v6/ATLAS-2026.06.yaml, ATLAS-2026.07.yaml and ATLAS-2026.10.yaml.
-# The Curator reviews this file with the first rule set (WP 1.2); the product owner signs it off.
+# Curator review, WP 1.2 (2026-11-17): every `from` is absent from ATLAS-2026.10.yaml and every `to` is present
+# with the name quoted in its source; each source sentence was re-read in the upstream CHANGELOG.md (2026.07 and
+# 2026.10 entries). All eight entries kept unchanged except the note on AML.T0024.002. Signed off with rule set 1.0.0.
 format: 1
 changes:
   - from: AML.T0019
@@ -45,4 +47,4 @@ changes:
     to: []
     release: "2026.10"
     source: 'atlas-data CHANGELOG.md, 2026.10 does not mention AML.T0024.002 (formerly "Extract AI Model"); its removal was found by comparing ATLAS-2026.09.yaml with ATLAS-2026.10.yaml'
-    note: "No successor stated upstream. Curator to decide; candidates AML.T0005, AML.T0144."
+    note: "Kept as removed with no successor. The 2026.10 changelog names successors for AML.T0024.000 and .001 but none for .002, and it does not mention AML.T0024.002 at all. Its old meaning (extracting a model through its inference API) now falls under AML.T0005.001 Replicate Behavior from Model Outputs and partly AML.T0144 Recover AI Model Internals, both changed or added in 2026.10, but upstream does not say so and a guess cannot be the record (ADR 0007). Revisit if a later changelog states a successor."

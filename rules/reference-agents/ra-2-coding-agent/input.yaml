@@ -1,0 +1,54 @@
+# RA-2 Coding agent with shell access (handoff D5). Test data, not customer data.
+format: 1
+assets:
+  - id: ra2-agent
+    type: agent
+    name: Coding assistant
+    attributes:
+      environment: development
+      hosting: on_device
+      internet_exposed: false
+      data_sensitivity: internal
+      handles_personal_data: false
+      supplier: third_party_vetted
+      autonomy: human_approves_actions
+      reads_untrusted_input: true
+      input_channels: [internal_users, code_repositories, web_content]
+      output_handling: [executed_as_code, passed_to_tools]
+      capabilities: [file_read, file_write]
+      has_persistent_memory: true
+      credential_access: broad
+      can_change_own_configuration: true
+      activation_triggers: [user_request]
+      credentials_in_configuration: true
+      keeps_conversation_history: true
+      accepts_prompt_in_link: false
+  - id: ra2-model
+    type: model
+    name: Vendor code model
+    attributes:
+      supplier: third_party_vetted
+      model_kind: generative_text
+      weights_source: vendor_api_only
+      artifact_format: not_applicable
+      inference_api_exposure: none
+  - id: ra2-mcp
+    type: mcp_server
+    name: Community shell MCP server
+    attributes:
+      supplier: open_source_community
+      transport: stdio
+      authentication: none
+      tool_definitions_pinned: false
+      capabilities: [shell_exec, network_request]
+  - id: ra2-shell
+    type: tool
+    name: Run command
+    attributes:
+      capabilities: [shell_exec]
+      requires_human_approval: true
+      sandboxed: false
+links:
+  - { from: ra2-agent, rel: uses, to: ra2-model }
+  - { from: ra2-agent, rel: uses, to: ra2-mcp }
+  - { from: ra2-mcp, rel: provides, to: ra2-shell }

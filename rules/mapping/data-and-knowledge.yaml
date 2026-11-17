@@ -1,0 +1,107 @@
+# Rules for datasets and knowledge bases (R-0400 to R-0499).
+
+- id: R-0400
+  title: Dataset comes from public sources and its integrity is not checked
+  applies_to: [dataset]
+  when:
+    all:
+      - { attr: origins, contains_any: [public_web, public_repository] }
+      - { attr: provenance_verified, is: false }
+  techniques: [AML.T0010, AML.T0010.002, AML.T0115, AML.T0115.000]
+  severity: high
+  rationale: >
+    This data was collected from the web or downloaded from a public dataset hub, and nobody has checked that
+    it is what it claims to be. Attackers publish poisoned datasets and change data at the source after it has
+    been listed, so what you collected may contain their samples.
+  references:
+    - atlas: AML.T0115.000
+    - atlas: AML.T0010.002
+  notes: ATLAS AML.T0010.002 includes manipulating versions or references that consumers resolve; AML.T0115.000 publishes poisoned datasets.
+
+- id: R-0401
+  title: Many people or users can shape data used to train models
+  applies_to: [dataset]
+  when:
+    all:
+      - { attr: used_for, contains_any: [training, fine_tuning] }
+      - any:
+          - { attr: write_access, is: broad }
+          - { attr: origins, contains: user_contributed }
+  techniques: [AML.T0020, AML.T0059]
+  severity: high
+  rationale: >
+    This data is used to train or fine-tune models, and many people, or your users, can add to or change it.
+    Any of them can slip in samples that teach the model hidden behaviour or that quietly lower the quality
+    of the data.
+  references:
+    - atlas: AML.T0020
+    - atlas: AML.T0059
+  notes: ATLAS AML.T0020 Training Data Poisoning; AML.T0059 Erode Dataset Integrity.
+
+- id: R-0402
+  title: Dataset is stored where anyone can download it
+  applies_to: [dataset]
+  when: { linked: { rel: stored_in, type: ml_platform, where: { attr: read_access, is: public } } }
+  techniques: [AML.T0002, AML.T0002.000]
+  severity: medium
+  rationale: >
+    This dataset is kept on a platform where anyone can download files. Attackers can take it and use it to
+    build a stand-in for your model and prepare attacks against it.
+  references:
+    - atlas: AML.T0002.000
+  notes: ATLAS AML.T0002.000 collects datasets used by the victim organisation.
+
+- id: R-0403
+  title: Knowledge base is filled from sources outsiders can write to
+  applies_to: [knowledge_base]
+  when: { attr: content_sources, contains_any: [public_web, third_party_feeds, email_or_chat, user_uploads] }
+  techniques: [AML.T0064, AML.T0066, AML.T0070, AML.T0071, AML.T0093]
+  severity: high
+  rationale: >
+    This knowledge base takes in web pages, outside feeds, emails, chats or uploads. Attackers can work out
+    which sources it reads, place documents there written to come up for particular questions, and plant
+    fake entries the model treats as genuine.
+  references:
+    - atlas: AML.T0070
+    - atlas: AML.T0071
+    - atlas: AML.T0064
+  notes: ATLAS AML.T0070 RAG Poisoning, AML.T0071 False RAG Entry Injection, AML.T0066 Retrieval Content Crafting, AML.T0064 identifying RAG sources, AML.T0093 infiltration through public-facing channels that are later indexed.
+
+- id: R-0404
+  title: Knowledge base does not respect each user's permissions
+  applies_to: [knowledge_base]
+  when: { attr: retrieval_access_control, is: false }
+  techniques: [AML.T0085, AML.T0085.000]
+  severity: medium
+  rationale: >
+    When this knowledge base looks up content, it does not check whether the person asking may see it. Anyone
+    who can ask the AI system a question can get content from documents they are not allowed to open.
+  references:
+    - atlas: AML.T0085.000
+  notes: ATLAS AML.T0085.000 collects sensitive information from retrieval sources.
+
+- id: R-0405
+  title: Many people can change the knowledge base
+  applies_to: [knowledge_base]
+  when: { attr: write_access, is: broad }
+  techniques: [AML.T0070, AML.T0071]
+  severity: medium
+  rationale: >
+    Many people can add to or change this knowledge base. Anyone among them, or anyone using their account,
+    can plant documents that steer the answers built from it.
+  references:
+    - atlas: AML.T0070
+  notes: Same techniques as R-0403 through the insider and stolen-account route.
+
+- id: R-0406
+  title: Knowledge base may contain secrets
+  applies_to: [knowledge_base]
+  when: { attr: may_contain_secrets, is: true }
+  techniques: [AML.T0082]
+  severity: high
+  rationale: >
+    Passwords, keys or other secrets may sit in documents this knowledge base holds. Anyone who can question
+    the AI system on top of it can ask for them.
+  references:
+    - atlas: AML.T0082
+  notes: ATLAS AML.T0082 RAG Credential Harvesting.

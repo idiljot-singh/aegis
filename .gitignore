@@ -9,3 +9,4 @@ dist/
 Thumbs.db
 .omc/
 .enola/
+.claude/

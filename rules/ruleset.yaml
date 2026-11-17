@@ -1,0 +1,6 @@
+schema: 1
+id: aegis-core
+version: 1.0.0
+atlas_release: "2026.10"
+vocabulary: 1
+title: AEGIS core mapping rules
