@@ -121,7 +121,11 @@ impl Engine for StubEngine {
             rule_id: "R-0001".into(),
             status: status.into(),
             severity: "high".into(),
-            missing_attributes: if applies { vec![] } else { vec!["autonomy".into()] },
+            missing_attributes: if applies {
+                vec![]
+            } else {
+                vec!["autonomy".into()]
+            },
         }];
         let score = n_attr * 10 + assets.len() as u32;
         let output = json!({
@@ -228,9 +232,11 @@ impl Idp {
                     let t = i3.next.lock().unwrap().take();
                     async move {
                         match t {
-                            Some(t) => axum::Json(json!({ "id_token": t, "access_token": "dev-only-at",
+                            Some(t) => {
+                                axum::Json(json!({ "id_token": t, "access_token": "dev-only-at",
                                                           "token_type": "Bearer" }))
-                            .into_response(),
+                                .into_response()
+                            }
                             None => axum::http::StatusCode::BAD_REQUEST.into_response(),
                         }
                     }
@@ -381,7 +387,13 @@ pub async fn send(addr: SocketAddr, r: Req) -> Resp {
     let resp = s.send_request(req).await.unwrap();
     let status = resp.status().as_u16();
     let headers = resp.headers().clone();
-    let body = resp.into_body().collect().await.unwrap().to_bytes().to_vec();
+    let body = resp
+        .into_body()
+        .collect()
+        .await
+        .unwrap()
+        .to_bytes()
+        .to_vec();
     Resp {
         status,
         headers,
@@ -438,9 +450,11 @@ pub fn engine_handle() -> EngineHandle {
         engine: Arc::new(StubEngine),
         vocabulary: json!({ "version": 1, "asset_types": [], "links": [], "value_sets": {}, "attributes": [] }),
         rules: (1..=3)
-            .map(|i| json!({ "id": format!("R-000{i}"), "title": format!("Rule {i}"), "status": "active",
+            .map(|i| {
+                json!({ "id": format!("R-000{i}"), "title": format!("Rule {i}"), "status": "active",
                               "applies_to": ["agent"], "when": {}, "techniques": ["AML.T0051"],
-                              "severity": "high", "rationale": "stub", "references": [] }))
+                              "severity": "high", "rationale": "stub", "references": [] })
+            })
             .collect(),
     }
 }
@@ -499,17 +513,29 @@ pub async fn setup() -> Fx {
 pub async fn sql(pg: &ContainerAsync<Postgres>, q: &str) -> String {
     use testcontainers_modules::testcontainers::core::ExecCommand;
     let mut r = pg
-        .exec(ExecCommand::new(["psql", "-tA", "-U", "postgres", "-d", "aegis", "-c", q]))
+        .exec(ExecCommand::new([
+            "psql", "-tA", "-U", "postgres", "-d", "aegis", "-c", q,
+        ]))
         .await
         .unwrap();
-    String::from_utf8_lossy(&r.stdout_to_vec().await.unwrap()).trim().to_owned()
+    String::from_utf8_lossy(&r.stdout_to_vec().await.unwrap())
+        .trim()
+        .to_owned()
 }
 
 async fn psql(pg: &ContainerAsync<Postgres>, db: &str, sql: &str) {
     use testcontainers_modules::testcontainers::core::ExecCommand;
     let mut r = pg
         .exec(ExecCommand::new([
-            "psql", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", db, "-c", sql,
+            "psql",
+            "-v",
+            "ON_ERROR_STOP=1",
+            "-U",
+            "postgres",
+            "-d",
+            db,
+            "-c",
+            sql,
         ]))
         .await
         .unwrap();
@@ -529,8 +555,7 @@ pub async fn start_api(cfg: Config) -> (AppState, SocketAddr) {
     assert!(st.oidc.ready(), "OIDC discovery did not succeed");
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
-    let app = aegis_api::router(st.clone())
-        .into_make_service_with_connect_info::<SocketAddr>();
+    let app = aegis_api::router(st.clone()).into_make_service_with_connect_info::<SocketAddr>();
     tokio::spawn(async move { axum::serve(listener, app).await });
     (st, addr)
 }

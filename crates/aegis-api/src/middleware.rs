@@ -90,17 +90,13 @@ pub(crate) async fn outer(State(st): State<AppState>, mut req: Request, next: Ne
             return ApiError::rate_limited(s).into_response();
         }
         if path.starts_with("/api/v1/auth/")
-            && let Err(s) = st
-                .limiter
-                .take(&format!("ip:{ip_key}"), ratelimit::AUTH_IP)
+            && let Err(s) = st.limiter.take(&format!("ip:{ip_key}"), ratelimit::AUTH_IP)
         {
             return ApiError::rate_limited(s).into_response();
         }
         match tokio::time::timeout(TIMEOUT, next.run(req)).await {
             Ok(r) => r,
-            Err(_) => {
-                ApiError::new(StatusCode::REQUEST_TIMEOUT, "request_timeout").into_response()
-            }
+            Err(_) => ApiError::new(StatusCode::REQUEST_TIMEOUT, "request_timeout").into_response(),
         }
     };
     let mut resp = REQUEST_ID.scope(id, run.instrument(span.clone())).await;
@@ -109,8 +105,11 @@ pub(crate) async fn outer(State(st): State<AppState>, mut req: Request, next: Ne
     }
     headers(&st, &path, &mut resp, id);
     span.in_scope(|| {
-        tracing::info!(status = resp.status().as_u16(),
-            latency_ms = start.elapsed().as_millis() as u64, "response");
+        tracing::info!(
+            status = resp.status().as_u16(),
+            latency_ms = start.elapsed().as_millis() as u64,
+            "response"
+        );
     });
     resp
 }
@@ -133,7 +132,11 @@ fn headers(st: &AppState, path: &str, resp: &mut Response, id: Uuid) {
     let set = |h: &mut HeaderMap, k: &'static str, v: &'static str| {
         h.insert(k, HeaderValue::from_static(v));
     };
-    set(h, "content-security-policy", if html { CSP_HTML } else { CSP_OTHER });
+    set(
+        h,
+        "content-security-policy",
+        if html { CSP_HTML } else { CSP_OTHER },
+    );
     set(h, "x-content-type-options", "nosniff");
     set(h, "referrer-policy", "no-referrer");
     set(h, "x-frame-options", "DENY");
@@ -174,18 +177,15 @@ fn has_body(h: &HeaderMap) -> bool {
 }
 
 fn state_changing(m: &Method) -> bool {
-    matches!(*m, Method::POST | Method::PUT | Method::PATCH | Method::DELETE)
+    matches!(
+        *m,
+        Method::POST | Method::PUT | Method::PATCH | Method::DELETE
+    )
 }
 
 async fn deny(st: &AppState, c: &Caller, info: &Info, details: serde_json::Value) {
-    if let Err(e) = audit::record_denied(
-        &st.db,
-        c.tenant,
-        &c.actor(info),
-        None::<Target>,
-        details,
-    )
-    .await
+    if let Err(e) =
+        audit::record_denied(&st.db, c.tenant, &c.actor(info), None::<Target>, details).await
     {
         tracing::error!(error = %log_safe(&e.to_string()), "authz.denied audit failed");
     }
@@ -242,10 +242,8 @@ async fn guard_inner(st: &AppState, req: &mut Request) -> Result<(), Response> {
         Ok(None) => {
             let mut r = ApiError::unauthenticated().into_response();
             if matches!(p, Presented::Session(_)) {
-                r.headers_mut().insert(
-                    header::SET_COOKIE,
-                    auth::clear_cookie(auth::SESSION_COOKIE),
-                );
+                r.headers_mut()
+                    .insert(header::SET_COOKIE, auth::clear_cookie(auth::SESSION_COOKIE));
             }
             return Err(r);
         }

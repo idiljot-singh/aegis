@@ -100,10 +100,20 @@ pub struct Route {
 
 macro_rules! r {
     ($m:ident $p:literal $perm:expr) => {
-        Route { method: Method::$m, path: $p, perm: $perm, body: false }
+        Route {
+            method: Method::$m,
+            path: $p,
+            perm: $perm,
+            body: false,
+        }
     };
     ($m:ident $p:literal $perm:expr, body) => {
-        Route { method: Method::$m, path: $p, perm: $perm, body: true }
+        Route {
+            method: Method::$m,
+            path: $p,
+            perm: $perm,
+            body: true,
+        }
     };
 }
 
@@ -198,7 +208,10 @@ pub fn router(state: AppState) -> Router {
             axum::routing::delete(t::revoke_invitation),
         )
         .route("/api/v1/tokens", get(t::list_tokens).post(t::create_token))
-        .route("/api/v1/tokens/{id}", axum::routing::delete(t::revoke_token))
+        .route(
+            "/api/v1/tokens/{id}",
+            axum::routing::delete(t::revoke_token),
+        )
         .route("/api/v1/admin/tokens", get(t::list_all_tokens))
         .route(
             "/api/v1/admin/tokens/{id}",
@@ -376,10 +389,15 @@ pub fn openapi_json() -> Result<String, String> {
                 continue;
             };
             let Some(route) = table.iter().find(|r| r.method == method && r.path == path) else {
-                return Err(format!("{m} {path} is documented but not in the route table"));
+                return Err(format!(
+                    "{m} {path} is documented but not in the route table"
+                ));
             };
             if let Some(o) = op.as_object_mut() {
-                o.insert("x-aegis-permission".into(), Value::from(route.perm.as_str()));
+                o.insert(
+                    "x-aegis-permission".into(),
+                    Value::from(route.perm.as_str()),
+                );
                 let mut extra: Vec<(&str, &str)> = Vec::new();
                 if route.perm != Perm::Public {
                     extra.extend([

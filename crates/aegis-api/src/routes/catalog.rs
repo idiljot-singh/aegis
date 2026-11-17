@@ -110,7 +110,11 @@ pub async fn rules(State(st): State<AppState>, _ctx: Ctx, Q(q): Q<RulesQ>) -> Ap
         .eng
         .rules
         .iter()
-        .filter(|r| p.after.as_deref().is_none_or(|a| r["id"].as_str() > Some(a)))
+        .filter(|r| {
+            p.after
+                .as_deref()
+                .is_none_or(|a| r["id"].as_str() > Some(a))
+        })
         .filter(|r| has(r, "techniques", &q.technique_id) && has(r, "applies_to", &q.applies_to))
         .take(p.limit as usize + 1)
         .collect();
@@ -141,7 +145,11 @@ pub struct ReleaseQ {
 
 #[utoipa::path(get, path = "/api/v1/atlas/tactics", tag = "atlas", params(ReleaseQ),
     responses((status = 200, body = s::Items<s::Tactic>), (status = 404)))]
-pub async fn tactics(State(st): State<AppState>, _ctx: Ctx, Q(q): Q<ReleaseQ>) -> ApiResult<Response> {
+pub async fn tactics(
+    State(st): State<AppState>,
+    _ctx: Ctx,
+    Q(q): Q<ReleaseQ>,
+) -> ApiResult<Response> {
     let mut g = st.db.begin_global().await?;
     ok(json!({ "items": atlas::list_tactics(&mut g, &release(q.release)).await? }))
 }
@@ -195,7 +203,8 @@ pub async fn technique(
     Key(id): Key,
     Q(q): Q<ReleaseQ>,
 ) -> ApiResult<Response> {
-    id.parse::<TechniqueId>().map_err(|_| ApiError::not_found())?;
+    id.parse::<TechniqueId>()
+        .map_err(|_| ApiError::not_found())?;
     let mut g = st.db.begin_global().await?;
     ok(atlas::get_technique(&mut g, &release(q.release), &id).await?)
 }
@@ -240,7 +249,8 @@ pub async fn mitigation(
     Key(id): Key,
     Q(q): Q<ReleaseQ>,
 ) -> ApiResult<Response> {
-    id.parse::<MitigationId>().map_err(|_| ApiError::not_found())?;
+    id.parse::<MitigationId>()
+        .map_err(|_| ApiError::not_found())?;
     let mut g = st.db.begin_global().await?;
     ok(atlas::get_mitigation(&mut g, &release(q.release), &id).await?)
 }
@@ -283,7 +293,8 @@ pub async fn case_study(
     Key(id): Key,
     Q(q): Q<ReleaseQ>,
 ) -> ApiResult<Response> {
-    id.parse::<CaseStudyId>().map_err(|_| ApiError::not_found())?;
+    id.parse::<CaseStudyId>()
+        .map_err(|_| ApiError::not_found())?;
     let mut g = st.db.begin_global().await?;
     ok(atlas::get_case_study(&mut g, &release(q.release), &id).await?)
 }

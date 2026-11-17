@@ -205,7 +205,9 @@ pub async fn callback(
         }
     };
     pre.accept_invitations(&who, &req).await?;
-    let ms = pre.memberships_for_subject(&who.issuer, &who.subject).await?;
+    let ms = pre
+        .memberships_for_subject(&who.issuer, &who.subject)
+        .await?;
     match ms.as_slice() {
         [] => {
             let reason = if who.email_verified {
@@ -213,8 +215,14 @@ pub async fn callback(
             } else {
                 DeniedReason::EmailNotVerified
             };
-            pre.record_login_denied(&who.issuer, &who.subject, who.email.as_deref(), reason, &req)
-                .await?;
+            pre.record_login_denied(
+                &who.issuer,
+                &who.subject,
+                who.email.as_deref(),
+                reason,
+                &req,
+            )
+            .await?;
             pre.delete_login_attempt(&id).await?;
             let mut r = redirect("/sign-in?error=no_access");
             r.headers_mut()
@@ -299,14 +307,8 @@ pub async fn select_tenant(
         .iter()
         .find(|m| m.tenant_id == TenantId(b.tenant_id))
         .ok_or_else(ApiError::not_found)?;
-    let cookie = create_session(
-        &st,
-        &info,
-        m,
-        a.email.as_deref(),
-        a.display_name.as_deref(),
-    )
-    .await?;
+    let cookie =
+        create_session(&st, &info, m, a.email.as_deref(), a.display_name.as_deref()).await?;
     st.db.pre_auth().delete_login_attempt(&id).await?;
     Ok(with_session(
         axum::Json(json!({ "redirect_to": a.return_to })).into_response(),
@@ -376,7 +378,13 @@ mod tests {
     fn return_to() {
         use super::safe_return_to as f;
         assert_eq!(f(Some("/assets?x=1")), "/assets?x=1");
-        for bad in ["//evil.example", "/\\evil.example", "https://evil.example", "/a\nb", ""] {
+        for bad in [
+            "//evil.example",
+            "/\\evil.example",
+            "https://evil.example",
+            "/a\nb",
+            "",
+        ] {
             assert_eq!(f(Some(bad)), "/", "{bad}");
         }
         assert_eq!(f(Some(&format!("/{}", "a".repeat(512)))), "/");

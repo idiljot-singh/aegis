@@ -146,7 +146,12 @@ pub async fn create_asset(
         .collect();
     let mut c = Check::default();
     c.text("type", &b.asset_type, 1, 64, false);
-    check_asset(&mut c, Some(&b.name), b.description.as_deref(), b.tags.as_deref());
+    check_asset(
+        &mut c,
+        Some(&b.name),
+        b.description.as_deref(),
+        b.tags.as_deref(),
+    );
     check_attr_names(&mut c, &attrs);
     c.done()?;
     let mut tx = tx(&st, &ctx).await?;
@@ -201,7 +206,12 @@ pub async fn patch_asset(
     Body(b): Body<AssetPatchReq>,
 ) -> ApiResult<Response> {
     let mut c = Check::default();
-    check_asset(&mut c, b.name.as_deref(), b.description.as_deref(), b.tags.as_deref());
+    check_asset(
+        &mut c,
+        b.name.as_deref(),
+        b.description.as_deref(),
+        b.tags.as_deref(),
+    );
     c.done()?;
     let mut tx = tx(&st, &ctx).await?;
     let a = assets::update_asset(
@@ -395,7 +405,9 @@ pub async fn list_assessments(
 ) -> ApiResult<Response> {
     let p = page(q.cursor.as_deref(), q.limit)?;
     let mut tx = tx(&st, &ctx).await?;
-    ok(page_out(assessments::list_assessments(&mut tx, id, p).await?))
+    ok(page_out(
+        assessments::list_assessments(&mut tx, id, p).await?,
+    ))
 }
 
 #[utoipa::path(get, path = "/api/v1/assets/{id}/profile", tag = "assessments",
@@ -409,7 +421,11 @@ pub async fn profile(State(st): State<AppState>, ctx: Ctx, Id(id): Id) -> ApiRes
 
 #[utoipa::path(get, path = "/api/v1/assessments/{id}", tag = "assessments",
     params(("id" = Uuid, Path)), responses((status = 200, body = s::AssessmentDetail), (status = 404)))]
-pub async fn get_assessment(State(st): State<AppState>, ctx: Ctx, Id(id): Id) -> ApiResult<Response> {
+pub async fn get_assessment(
+    State(st): State<AppState>,
+    ctx: Ctx,
+    Id(id): Id,
+) -> ApiResult<Response> {
     let mut tx = tx(&st, &ctx).await?;
     ok(assessments::get_assessment(&mut tx, id).await?)
 }
@@ -433,7 +449,9 @@ pub struct FindingsQ {
 }
 
 fn by_key<'a>(list: &'a Value, key: &str, want: &str) -> Option<&'a Value> {
-    list.as_array()?.iter().find(|x| x[key].as_str() == Some(want))
+    list.as_array()?
+        .iter()
+        .find(|x| x[key].as_str() == Some(want))
 }
 
 async fn output_of(

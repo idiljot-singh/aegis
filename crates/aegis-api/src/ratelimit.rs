@@ -59,11 +59,9 @@ impl Limiter {
             m.unauth.retain(|_, (t, _)| now.duration_since(*t) < WINDOW);
         }
         let per_sec = rate.per_minute / 60.0;
-        let (tokens, last) = m
-            .buckets
-            .entry(key.to_owned())
-            .or_insert((rate.burst, now));
-        let refilled = (*tokens + now.duration_since(*last).as_secs_f64() * per_sec).min(rate.burst);
+        let (tokens, last) = m.buckets.entry(key.to_owned()).or_insert((rate.burst, now));
+        let refilled =
+            (*tokens + now.duration_since(*last).as_secs_f64() * per_sec).min(rate.burst);
         *last = now;
         if refilled >= 1.0 {
             *tokens = refilled - 1.0;

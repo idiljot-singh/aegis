@@ -161,7 +161,9 @@ impl Oidc {
         let ep = |k: &'static str| -> Result<String, OidcError> {
             let u = d[k].as_str().ok_or(OidcError::Invalid(k))?;
             if OperatorOrigin::from_url(u)? != origin {
-                return Err(OidcError::Invalid("endpoint origin differs from the issuer"));
+                return Err(OidcError::Invalid(
+                    "endpoint origin differs from the issuer",
+                ));
             }
             Ok(u.to_owned())
         };

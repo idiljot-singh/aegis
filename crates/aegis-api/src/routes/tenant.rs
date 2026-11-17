@@ -192,7 +192,11 @@ pub async fn patch_member(
 #[utoipa::path(delete, path = "/api/v1/members/{user_id}", tag = "tenant",
     params(("user_id" = Uuid, Path)),
     responses((status = 204), (status = 404), (status = 409, description = "`last_admin`")))]
-pub async fn delete_member(State(st): State<AppState>, ctx: Ctx, Id(id): Id) -> ApiResult<Response> {
+pub async fn delete_member(
+    State(st): State<AppState>,
+    ctx: Ctx,
+    Id(id): Id,
+) -> ApiResult<Response> {
     let mut tx = tx(&st, &ctx).await?;
     tenancy::remove_member(&mut tx, &ctx.actor(), UserId(id)).await?;
     tx.commit().await?;
@@ -216,7 +220,9 @@ pub async fn list_invitations(
     };
     let p = page(q.cursor.as_deref(), q.limit)?;
     let mut tx = tx(&st, &ctx).await?;
-    ok(page_out(tenancy::list_invitations(&mut tx, status, p).await?))
+    ok(page_out(
+        tenancy::list_invitations(&mut tx, status, p).await?,
+    ))
 }
 
 #[utoipa::path(post, path = "/api/v1/invitations", tag = "tenant", request_body = NewInvitation,
@@ -253,7 +259,11 @@ pub async fn revoke_invitation(
 
 #[utoipa::path(get, path = "/api/v1/tokens", tag = "tokens", params(PageQ),
     responses((status = 200, body = s::Page<s::Token>)))]
-pub async fn list_tokens(State(st): State<AppState>, ctx: Ctx, Q(q): Q<PageQ>) -> ApiResult<Response> {
+pub async fn list_tokens(
+    State(st): State<AppState>,
+    ctx: Ctx,
+    Q(q): Q<PageQ>,
+) -> ApiResult<Response> {
     let p = page(q.cursor.as_deref(), q.limit)?;
     let mut tx = tx(&st, &ctx).await?;
     ok(page_out(
@@ -275,7 +285,8 @@ pub async fn create_token(
     let mut scopes = Vec::new();
     for sc in &b.scopes {
         scopes.push(
-            Scope::parse(sc).ok_or_else(|| ApiError::field("scopes", "unknown", "unknown scope"))?,
+            Scope::parse(sc)
+                .ok_or_else(|| ApiError::field("scopes", "unknown", "unknown scope"))?,
         );
     }
     let mut uniq = scopes.clone();
@@ -352,7 +363,11 @@ pub async fn admin_revoke_token(
 
 #[utoipa::path(get, path = "/api/v1/audit-log", tag = "audit", params(AuditQ),
     responses((status = 200, body = s::Page<s::AuditEntry>)))]
-pub async fn audit_log(State(st): State<AppState>, ctx: Ctx, Q(q): Q<AuditQ>) -> ApiResult<Response> {
+pub async fn audit_log(
+    State(st): State<AppState>,
+    ctx: Ctx,
+    Q(q): Q<AuditQ>,
+) -> ApiResult<Response> {
     let p = page(q.cursor.as_deref(), q.limit)?;
     let mut c = Check::default();
     for (f, v) in [

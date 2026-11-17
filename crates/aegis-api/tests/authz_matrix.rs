@@ -205,7 +205,11 @@ async fn authorisation_matrix() {
                 );
                 forbidden += 1;
             } else {
-                assert!(allowed(r.status), "{method} {path} as {role:?}: {}", r.status);
+                assert!(
+                    allowed(r.status),
+                    "{method} {path} as {role:?}: {}",
+                    r.status
+                );
             }
         }
 

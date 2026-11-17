@@ -191,7 +191,9 @@ pub fn cookie(h: &HeaderMap, name: &str) -> Option<String> {
 
 /// `Set-Cookie` for a host-only secure cookie.
 pub fn set_cookie(name: &str, value: &str, max_age: Option<u32>) -> HeaderValue {
-    let age = max_age.map(|a| format!("; Max-Age={a}")).unwrap_or_default();
+    let age = max_age
+        .map(|a| format!("; Max-Age={a}"))
+        .unwrap_or_default();
     HeaderValue::from_str(&format!(
         "{name}={value}; Secure; HttpOnly; SameSite=Lax; Path=/{age}"
     ))
@@ -294,7 +296,10 @@ mod tests {
         assert!(!token_well_formed(&t[..52]));
         assert!(!token_well_formed(&format!("aegis_pat_{}", "+".repeat(43))));
         let mut h = HeaderMap::new();
-        h.insert(header::COOKIE, HeaderValue::from_static("a=1; __Host-aegis_session=xyz"));
+        h.insert(
+            header::COOKIE,
+            HeaderValue::from_static("a=1; __Host-aegis_session=xyz"),
+        );
         assert_eq!(cookie(&h, SESSION_COOKIE).as_deref(), Some("xyz"));
         assert_eq!(random43().unwrap().len(), 43);
     }

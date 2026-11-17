@@ -28,7 +28,11 @@ impl Cidr {
         let (a, p) = s.split_once('/').unwrap_or((s, ""));
         let net: IpAddr = a.trim().parse().ok()?;
         let max = if net.is_ipv4() { 32 } else { 128 };
-        let prefix = if p.is_empty() { max } else { p.trim().parse().ok()? };
+        let prefix = if p.is_empty() {
+            max
+        } else {
+            p.trim().parse().ok()?
+        };
         (prefix <= max).then_some(Self { net, prefix })
     }
 
@@ -126,7 +130,9 @@ impl Config {
             _ => return Err(bad("AEGIS_EDITION")),
         };
         let public_url = req("AEGIS_PUBLIC_URL")?;
-        if !origin_ok(&public_url, true) || public_url[public_url.find("://").unwrap_or(0) + 3..].contains('/') {
+        if !origin_ok(&public_url, true)
+            || public_url[public_url.find("://").unwrap_or(0) + 3..].contains('/')
+        {
             return Err(bad("AEGIS_PUBLIC_URL"));
         }
         let oidc_allow_http = flag("AEGIS_OIDC_ALLOW_HTTP")?;
@@ -163,9 +169,15 @@ impl Config {
             session_idle: Duration::from_secs(60 * num("AEGIS_SESSION_IDLE_MINUTES", 30, 5, 240)?),
             session_max: Duration::from_secs(3600 * num("AEGIS_SESSION_MAX_HOURS", 12, 1, 24)?),
             allow_unsigned_rules: flag("AEGIS_ALLOW_UNSIGNED_RULES")?,
-            web_dir: PathBuf::from(get("AEGIS_WEB_DIR").filter(|v| !v.is_empty()).unwrap_or_else(|| "web/dist".into())),
+            web_dir: PathBuf::from(
+                get("AEGIS_WEB_DIR")
+                    .filter(|v| !v.is_empty())
+                    .unwrap_or_else(|| "web/dist".into()),
+            ),
             trusted_proxies,
-            log: get("AEGIS_LOG").filter(|v| !v.is_empty()).unwrap_or_else(|| "info".into()),
+            log: get("AEGIS_LOG")
+                .filter(|v| !v.is_empty())
+                .unwrap_or_else(|| "info".into()),
             log_json,
             db_max_connections: u32::try_from(num("AEGIS_DB_MAX_CONNECTIONS", 20, 1, 1000)?)
                 .unwrap_or(20),
@@ -185,7 +197,10 @@ mod tests {
     fn cfg(extra: &[(&str, &str)]) -> Result<Config, String> {
         let mut v: Vec<(String, String)> = [
             ("AEGIS_EDITION", "saas"),
-            ("AEGIS_DATABASE_URL", "postgres://aegis_app:dev-only@localhost/aegis"),
+            (
+                "AEGIS_DATABASE_URL",
+                "postgres://aegis_app:dev-only@localhost/aegis",
+            ),
             ("AEGIS_PUBLIC_URL", "http://localhost:5173"),
             ("AEGIS_OIDC_ISSUER", "https://idp.example.test/realms/aegis"),
             ("AEGIS_OIDC_CLIENT_ID", "aegis"),
@@ -209,7 +224,13 @@ mod tests {
         assert!(e.contains("AEGIS_SESSION_IDLE_MINUTES") && !e.contains('4'));
         let e = cfg(&[("AEGIS_OIDC_ISSUER", "http://idp.secret-host")]).unwrap_err();
         assert!(!e.contains("secret-host"));
-        assert!(cfg(&[("AEGIS_OIDC_ISSUER", "http://x"), ("AEGIS_OIDC_ALLOW_HTTP", "true")]).is_ok());
+        assert!(
+            cfg(&[
+                ("AEGIS_OIDC_ISSUER", "http://x"),
+                ("AEGIS_OIDC_ALLOW_HTTP", "true")
+            ])
+            .is_ok()
+        );
         assert!(cfg(&[("AEGIS_PUBLIC_URL", "https://a.example/app")]).is_err());
         assert!(cfg(&[("AEGIS_EDITION", "x")]).is_err());
     }
@@ -220,7 +241,11 @@ mod tests {
         assert!(c.contains("10.9.9.9".parse().unwrap()));
         assert!(!c.contains("11.0.0.1".parse().unwrap()));
         assert!(Cidr::parse("::1").unwrap().contains("::1".parse().unwrap()));
-        assert!(Cidr::parse("0.0.0.0/0").unwrap().contains("1.2.3.4".parse().unwrap()));
+        assert!(
+            Cidr::parse("0.0.0.0/0")
+                .unwrap()
+                .contains("1.2.3.4".parse().unwrap())
+        );
         assert!(Cidr::parse("1.2.3.4/33").is_none());
     }
 }

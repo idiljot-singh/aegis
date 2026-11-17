@@ -44,9 +44,9 @@ impl<S: Send + Sync, T: DeserializeOwned> FromRequest<S> for Body<T> {
         let bytes = axum::body::to_bytes(req.into_body(), MAX_BODY)
             .await
             .map_err(|_| ApiError::too_large())?;
-        serde_json::from_slice(&bytes).map(Body).map_err(|e| {
-            ApiError::field("body", "invalid_json", crate::log_safe(&e.to_string()))
-        })
+        serde_json::from_slice(&bytes)
+            .map(Body)
+            .map_err(|e| ApiError::field("body", "invalid_json", crate::log_safe(&e.to_string())))
     }
 }
 
@@ -117,7 +117,11 @@ pub fn limit(l: Option<u32>) -> ApiResult<u32> {
     match l {
         None => Ok(50),
         Some(n) if (1..=200).contains(&n) => Ok(n),
-        Some(_) => Err(ApiError::field("limit", "out_of_range", "limit must be 1 to 200")),
+        Some(_) => Err(ApiError::field(
+            "limit",
+            "out_of_range",
+            "limit must be 1 to 200",
+        )),
     }
 }
 
@@ -167,19 +171,31 @@ impl Check {
     pub fn text(&mut self, field: &str, s: &str, min: usize, max: usize, multiline: bool) {
         let n = s.chars().count();
         if n < min || n > max {
-            self.push(field, "length", format!("{field} must be {min} to {max} characters"));
+            self.push(
+                field,
+                "length",
+                format!("{field} must be {min} to {max} characters"),
+            );
         }
         if s.chars()
             .any(|c| c.is_control() && !(multiline && matches!(c, '\n' | '\r' | '\t')))
         {
-            self.push(field, "control_character", format!("{field} contains control characters"));
+            self.push(
+                field,
+                "control_character",
+                format!("{field} contains control characters"),
+            );
         }
     }
 
     /// A list of unique short strings.
     pub fn tags(&mut self, field: &str, tags: &[String], max: usize, each_max: usize) {
         if tags.len() > max {
-            self.push(field, "too_many", format!("{field} allows at most {max} entries"));
+            self.push(
+                field,
+                "too_many",
+                format!("{field} allows at most {max} entries"),
+            );
         }
         let mut seen = std::collections::BTreeSet::new();
         for (i, t) in tags.iter().enumerate() {
@@ -194,7 +210,11 @@ impl Check {
     pub fn email(&mut self, field: &str, s: &str) {
         self.text(field, s, 3, 320, false);
         if s.matches('@').count() != 1 || s.chars().any(char::is_whitespace) {
-            self.push(field, "format", format!("{field} must contain exactly one @ and no spaces"));
+            self.push(
+                field,
+                "format",
+                format!("{field} must contain exactly one @ and no spaces"),
+            );
         }
     }
 
