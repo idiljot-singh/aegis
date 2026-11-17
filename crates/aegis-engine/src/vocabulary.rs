@@ -54,10 +54,18 @@ const RESERVED: &[(&str, &str, Option<&[&str]>)] = &[
     ("handles_personal_data", "bool", None),
     ("supplier", "enum", None),
     ("autonomy", "enum", Some(&["agent"])),
-    ("reads_untrusted_input", "bool", Some(&["agent", "application"])),
+    (
+        "reads_untrusted_input",
+        "bool",
+        Some(&["agent", "application"]),
+    ),
     ("input_channels", "set", Some(&["agent", "application"])),
     ("output_handling", "set", Some(&["agent", "application"])),
-    ("capabilities", "set", Some(&["agent", "tool", "mcp_server"])),
+    (
+        "capabilities",
+        "set",
+        Some(&["agent", "tool", "mcp_server"]),
+    ),
     ("effective_capabilities", "set", Some(&["agent"])),
     ("has_persistent_memory", "bool", Some(&["agent"])),
     ("credential_access", "enum", Some(&["agent"])),
@@ -79,13 +87,18 @@ const RESERVED: &[(&str, &str, Option<&[&str]>)] = &[
     ("authentication", "enum", Some(&["mcp_server"])),
     ("tool_definitions_pinned", "bool", Some(&["mcp_server"])),
     ("content_sources", "set", Some(&["knowledge_base"])),
-    ("retrieval_access_control", "bool", Some(&["knowledge_base"])),
+    (
+        "retrieval_access_control",
+        "bool",
+        Some(&["knowledge_base"]),
+    ),
 ];
 
 pub(crate) const DATA_SENSITIVITY: &str = "data_sensitivity";
 pub(crate) const CAPABILITIES: &str = "capabilities";
 pub(crate) const EFFECTIVE_CAPABILITIES: &str = "effective_capabilities";
-pub(crate) const SENSITIVITY_VALUES: [&str; 4] = ["public", "internal", "confidential", "restricted"];
+pub(crate) const SENSITIVITY_VALUES: [&str; 4] =
+    ["public", "internal", "confidential", "restricted"];
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -284,7 +297,10 @@ impl Vocabulary {
         if !a.applies_to.iter().any(|t| t == asset_type) {
             return Err(attr_err(
                 "not_applicable",
-                format!("attribute '{name}' does not apply to type '{}'", clip(asset_type)),
+                format!(
+                    "attribute '{name}' does not apply to type '{}'",
+                    clip(asset_type)
+                ),
             ));
         }
         if a.derived {
@@ -381,7 +397,10 @@ pub(crate) fn parse_vocabulary(bytes: &[u8]) -> Result<Vocabulary, Vec<RuleError
     // 1. version
     let version = u32::try_from(raw.version).unwrap_or(0);
     if version < 1 {
-        err("version".into(), "version must be an integer of at least 1".into());
+        err(
+            "version".into(),
+            "version must be an integer of at least 1".into(),
+        );
     }
     // 2. asset types
     let found: BTreeSet<&str> = raw.asset_types.keys().map(String::as_str).collect();
@@ -485,7 +504,10 @@ pub(crate) fn parse_vocabulary(bytes: &[u8]) -> Result<Vocabulary, Vec<RuleError
         match ty {
             AttrType::Integer => match (a.min, a.max) {
                 (Some(lo), Some(hi)) if lo <= hi => {}
-                _ => err(path.clone(), "integer needs min and max with min <= max".into()),
+                _ => err(
+                    path.clone(),
+                    "integer needs min and max with min <= max".into(),
+                ),
             },
             _ if a.min.is_some() || a.max.is_some() => {
                 err(path.clone(), "only integer has min and max".into());
@@ -511,7 +533,10 @@ pub(crate) fn parse_vocabulary(bytes: &[u8]) -> Result<Vocabulary, Vec<RuleError
             }
         }
         if !len_in(&a.label, 1, 80) {
-            err(format!("{path}.label"), "label must be 1 to 80 characters".into());
+            err(
+                format!("{path}.label"),
+                "label must be 1 to 80 characters".into(),
+            );
         }
         let derived = a.derived.unwrap_or(false);
         match &a.question {
@@ -559,7 +584,9 @@ pub(crate) fn parse_vocabulary(bytes: &[u8]) -> Result<Vocabulary, Vec<RuleError
             && a.value_set.as_deref() == Some("capability")
             && a.applies_to == ["agent"]
     });
-    if derived.len() != 1 || derived.first().map(|s| s.as_str()) != Some(EFFECTIVE_CAPABILITIES) || !eff_ok
+    if derived.len() != 1
+        || derived.first().map(|s| s.as_str()) != Some(EFFECTIVE_CAPABILITIES)
+        || !eff_ok
     {
         err(
             "attributes".into(),
@@ -590,7 +617,9 @@ pub(crate) fn parse_vocabulary(bytes: &[u8]) -> Result<Vocabulary, Vec<RuleError
         if !ok {
             err(
                 format!("attributes.{name}"),
-                format!("reserved attribute '{name}' must exist as {ty} with the applies_to of ADR 0009"),
+                format!(
+                    "reserved attribute '{name}' must exist as {ty} with the applies_to of ADR 0009"
+                ),
             );
         }
     }
@@ -636,7 +665,10 @@ fn text(t: &RawText) -> VocabularyValue {
 
 fn check_text(err: &mut impl FnMut(String, String), path: &str, t: &RawText) {
     if !len_in(&t.label, 1, 80) {
-        err(format!("{path}.label"), "label must be 1 to 80 characters".into());
+        err(
+            format!("{path}.label"),
+            "label must be 1 to 80 characters".into(),
+        );
     }
     if !len_in(&t.description, 1, 500) {
         err(
@@ -660,7 +692,10 @@ fn check_values(
     let mut out = BTreeMap::new();
     for (k, v) in values {
         if !is_snake(k) {
-            err(format!("{path}.{}", clip(k)), "value must be snake_case".into());
+            err(
+                format!("{path}.{}", clip(k)),
+                "value must be snake_case".into(),
+            );
         }
         check_text(err, &format!("{path}.{}", clip(k)), v);
         out.insert(k.clone(), text(v));

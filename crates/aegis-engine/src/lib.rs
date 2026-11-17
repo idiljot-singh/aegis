@@ -14,7 +14,9 @@ mod vocabulary;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 
-pub use bundle::{Bundle, BundleError, Signoff, bundled, fingerprint, validate_bundle};
+pub use bundle::{
+    Bundle, BundleError, Signoff, bundled, bundled_files, fingerprint, validate_bundle,
+};
 pub use eval::assess;
 pub use graph::{
     AssetGraphInput, AssetInput, AttributeInput, GraphError, GraphErrors, LinkInput, OfflineAsset,

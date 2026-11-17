@@ -425,7 +425,11 @@ impl Ctx<'_> {
         self.nodes += 1;
         if depth > 8 && !self.too_deep {
             self.too_deep = true;
-            self.err(path, RuleErrorCode::TooDeep, "conditions nest deeper than 8".into());
+            self.err(
+                path,
+                RuleErrorCode::TooDeep,
+                "conditions nest deeper than 8".into(),
+            );
         }
         let ops = [
             ("is", &c.is),
@@ -464,7 +468,13 @@ impl Ctx<'_> {
             }
             let mut out = Vec::new();
             for (i, x) in items.iter().enumerate() {
-                out.push(self.cond(x, types, &format!("{path}.{key}[{i}]"), depth + 1, in_linked));
+                out.push(self.cond(
+                    x,
+                    types,
+                    &format!("{path}.{key}[{i}]"),
+                    depth + 1,
+                    in_linked,
+                ));
             }
             let out: Option<Vec<Condition>> = out.into_iter().collect();
             return out.map(|v| {
@@ -588,7 +598,7 @@ impl Ctx<'_> {
             );
             return None;
         }
-        let mut bad = |ctx: &mut Self, m: String| {
+        let bad = |ctx: &mut Self, m: String| {
             ctx.err(&opath, RuleErrorCode::BadValue, m);
             None
         };
@@ -611,7 +621,12 @@ impl Ctx<'_> {
                         Operator::Contains(s.to_owned())
                     }
                 }
-                _ => return bad(self, format!("'{}' is not an allowed value", clip(&v.to_string()))),
+                _ => {
+                    return bad(
+                        self,
+                        format!("'{}' is not an allowed value", clip(&v.to_string())),
+                    );
+                }
             },
             ("is" | "at_least" | "at_most", AttrType::Integer) => match v.as_i64() {
                 Some(n) if in_range(n) => match *op_name {
@@ -633,7 +648,10 @@ impl Ctx<'_> {
                         _ => {
                             return bad(
                                 self,
-                                format!("'{}' is not allowed or listed twice", clip(&x.to_string())),
+                                format!(
+                                    "'{}' is not allowed or listed twice",
+                                    clip(&x.to_string())
+                                ),
                             );
                         }
                     }
@@ -780,13 +798,25 @@ pub(crate) fn validate_rules(
                 errors.push(RuleError::new(file, Some(rid), path.to_owned(), code, m));
             };
             if !is_rule_id(rid) {
-                e("id", RuleErrorCode::RuleId, "rule ID must match ^R-[0-9]{4}$".into());
+                e(
+                    "id",
+                    RuleErrorCode::RuleId,
+                    "rule ID must match ^R-[0-9]{4}$".into(),
+                );
             }
             if !ids.insert(r.id.clone()) {
-                e("id", RuleErrorCode::DuplicateId, format!("rule ID {} is used twice", clip(rid)));
+                e(
+                    "id",
+                    RuleErrorCode::DuplicateId,
+                    format!("rule ID {} is used twice", clip(rid)),
+                );
             }
             if !len_in(&r.title, 1, 120) || r.title.contains(['\n', '\r']) {
-                e("title", RuleErrorCode::Title, "title must be one line of 1 to 120 characters".into());
+                e(
+                    "title",
+                    RuleErrorCode::Title,
+                    "title must be one line of 1 to 120 characters".into(),
+                );
             }
             if r.status == RuleStatus::Retired {
                 retired.push((r.id.clone(), r.title.clone()));
@@ -896,28 +926,53 @@ fn check_rule(
 ) -> Option<Rule> {
     let start = errors.len();
     let rid = r.id.clone();
-    let mut e = |errors: &mut Vec<RuleError>, path: &str, code, m: String| {
+    let e = |errors: &mut Vec<RuleError>, path: &str, code, m: String| {
         errors.push(RuleError::new(file, Some(&rid), path.to_owned(), code, m));
     };
     let rationale = r.rationale.as_deref().unwrap_or_default().trim().to_owned();
     if !len_in(&rationale, 20, 1200) {
-        e(errors, "rationale", RuleErrorCode::Rationale, "rationale must be 20 to 1,200 characters".into());
+        e(
+            errors,
+            "rationale",
+            RuleErrorCode::Rationale,
+            "rationale must be 20 to 1,200 characters".into(),
+        );
     }
     let severity = r.severity.as_deref().and_then(Severity::parse);
     if severity.is_none() {
-        e(errors, "severity", RuleErrorCode::Severity, "severity must be info, low, medium, high or critical".into());
+        e(
+            errors,
+            "severity",
+            RuleErrorCode::Severity,
+            "severity must be info, low, medium, high or critical".into(),
+        );
     }
     // 4. applies_to
     let applies_to = r.applies_to.unwrap_or_default();
     if applies_to.is_empty() {
-        e(errors, "applies_to", RuleErrorCode::AppliesTo, "applies_to is empty".into());
+        e(
+            errors,
+            "applies_to",
+            RuleErrorCode::AppliesTo,
+            "applies_to is empty".into(),
+        );
     }
     let mut seen = BTreeSet::new();
     for (i, t) in applies_to.iter().enumerate() {
         if !vocab.has_type(t) {
-            e(errors, &format!("applies_to[{i}]"), RuleErrorCode::AppliesTo, format!("unknown asset type '{}'", clip(t)));
+            e(
+                errors,
+                &format!("applies_to[{i}]"),
+                RuleErrorCode::AppliesTo,
+                format!("unknown asset type '{}'", clip(t)),
+            );
         } else if !seen.insert(t) {
-            e(errors, &format!("applies_to[{i}]"), RuleErrorCode::AppliesTo, format!("'{t}' listed twice"));
+            e(
+                errors,
+                &format!("applies_to[{i}]"),
+                RuleErrorCode::AppliesTo,
+                format!("'{t}' listed twice"),
+            );
         }
     }
     // 5 to 7, 12: condition
@@ -933,19 +988,33 @@ fn check_rule(
             };
             let c = ctx.cond(w, &applies_to, "when", 1, false);
             if ctx.nodes > 64 {
-                ctx.err("when", RuleErrorCode::TooManyNodes, "more than 64 condition nodes".into());
+                ctx.err(
+                    "when",
+                    RuleErrorCode::TooManyNodes,
+                    "more than 64 condition nodes".into(),
+                );
             }
             c
         }
         None => {
-            e(errors, "when", RuleErrorCode::Condition, "when is missing".into());
+            e(
+                errors,
+                "when",
+                RuleErrorCode::Condition,
+                "when is missing".into(),
+            );
             None
         }
     };
     // 8. techniques
     let techniques = r.techniques.unwrap_or_default();
     if techniques.is_empty() {
-        e(errors, "techniques", RuleErrorCode::Technique, "techniques is empty".into());
+        e(
+            errors,
+            "techniques",
+            RuleErrorCode::Technique,
+            "techniques is empty".into(),
+        );
     }
     let mut seen = BTreeSet::new();
     for (i, t) in techniques.iter().enumerate() {
@@ -954,33 +1023,68 @@ fn check_rule(
             .ok()
             .is_some_and(|id| atlas.technique(&id).is_some());
         if !current {
-            e(errors, &path, RuleErrorCode::Technique, not_current(t, atlas, idc, "technique"));
+            e(
+                errors,
+                &path,
+                RuleErrorCode::Technique,
+                not_current(t, atlas, idc, "technique"),
+            );
         } else if !seen.insert(t) {
-            e(errors, &path, RuleErrorCode::Technique, format!("{t} listed twice"));
+            e(
+                errors,
+                &path,
+                RuleErrorCode::Technique,
+                format!("{t} listed twice"),
+            );
         }
     }
     // 9. references
     let references = r.references.unwrap_or_default();
     if references.is_empty() {
-        e(errors, "references", RuleErrorCode::Reference, "at least one reference is required".into());
+        e(
+            errors,
+            "references",
+            RuleErrorCode::Reference,
+            "at least one reference is required".into(),
+        );
     }
     for (i, x) in references.iter().enumerate() {
         let path = format!("references[{i}]");
         match (&x.atlas, &x.url, &x.title) {
             (Some(id), None, None) => {
                 if !AtlasId::parse(id).is_ok_and(|a| atlas.contains(&a)) {
-                    e(errors, &path, RuleErrorCode::Reference, not_current(id, atlas, idc, "ID"));
+                    e(
+                        errors,
+                        &path,
+                        RuleErrorCode::Reference,
+                        not_current(id, atlas, idc, "ID"),
+                    );
                 }
             }
             (None, Some(url), Some(title)) => {
                 if !url.starts_with("https://") || url.chars().count() > 2048 {
-                    e(errors, &path, RuleErrorCode::Reference, "url must start with https:// and be at most 2,048 characters".into());
+                    e(
+                        errors,
+                        &path,
+                        RuleErrorCode::Reference,
+                        "url must start with https:// and be at most 2,048 characters".into(),
+                    );
                 }
                 if !len_in(title, 1, 200) {
-                    e(errors, &path, RuleErrorCode::Reference, "title must be 1 to 200 characters".into());
+                    e(
+                        errors,
+                        &path,
+                        RuleErrorCode::Reference,
+                        "title must be 1 to 200 characters".into(),
+                    );
                 }
             }
-            _ => e(errors, &path, RuleErrorCode::Reference, "a reference is either atlas, or url with title".into()),
+            _ => e(
+                errors,
+                &path,
+                RuleErrorCode::Reference,
+                "a reference is either atlas, or url with title".into(),
+            ),
         }
     }
     if errors.len() != start {

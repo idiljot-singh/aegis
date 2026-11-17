@@ -142,7 +142,11 @@ impl ValidatedAssetGraph {
     }
 
     /// Targets of outgoing links of `rel` from `id`, ascending.
-    pub(crate) fn targets<'a>(&'a self, id: &str, rel: &'a str) -> impl Iterator<Item = &'a AssetInput> {
+    pub(crate) fn targets<'a>(
+        &'a self,
+        id: &str,
+        rel: &'a str,
+    ) -> impl Iterator<Item = &'a AssetInput> {
         self.out
             .get(id)
             .into_iter()
@@ -195,18 +199,38 @@ pub fn validate_graph(
     for (i, a) in input.assets.iter_mut().enumerate() {
         let p = format!("assets[{i}]");
         if !id_ok(&a.id) {
-            err(format!("{p}.id"), "bad_id", format!("asset ID '{}' is not well formed", clip(&a.id)));
+            err(
+                format!("{p}.id"),
+                "bad_id",
+                format!("asset ID '{}' is not well formed", clip(&a.id)),
+            );
         } else if index.insert(a.id.clone(), i).is_some() {
-            err(format!("{p}.id"), "duplicate_id", format!("asset ID '{}' is used twice", a.id));
+            err(
+                format!("{p}.id"),
+                "duplicate_id",
+                format!("asset ID '{}' is used twice", a.id),
+            );
         }
         if !vocabulary.has_type(&a.asset_type) {
-            err(format!("{p}.type"), "bad_type", format!("unknown asset type '{}'", clip(&a.asset_type)));
+            err(
+                format!("{p}.type"),
+                "bad_type",
+                format!("unknown asset type '{}'", clip(&a.asset_type)),
+            );
         }
         if !len_in(&a.name, 1, 200) {
-            err(format!("{p}.name"), "bad_name", "name must be 1 to 200 characters".into());
+            err(
+                format!("{p}.name"),
+                "bad_name",
+                "name must be 1 to 200 characters".into(),
+            );
         }
         if a.attributes.len() > 64 {
-            err(format!("{p}.attributes"), "too_many_attributes", "at most 64 attributes per asset".into());
+            err(
+                format!("{p}.attributes"),
+                "too_many_attributes",
+                "at most 64 attributes per asset".into(),
+            );
         }
         for (name, attr) in &mut a.attributes {
             let ap = format!("{p}.attributes.{}", clip(name));
@@ -214,44 +238,85 @@ pub fn validate_graph(
                 Ok(v) => attr.value = v,
                 Err(e) => err(ap.clone(), e.code, e.message),
             }
-            if attr.source_ref.as_ref().is_some_and(|s| s.chars().count() > 200) {
-                err(format!("{ap}.source_ref"), "bad_provenance", "source_ref is longer than 200 characters".into());
+            if attr
+                .source_ref
+                .as_ref()
+                .is_some_and(|s| s.chars().count() > 200)
+            {
+                err(
+                    format!("{ap}.source_ref"),
+                    "bad_provenance",
+                    "source_ref is longer than 200 characters".into(),
+                );
             }
             if attr.set_by.as_ref().is_some_and(|s| s.chars().count() > 64) {
-                err(format!("{ap}.set_by"), "bad_provenance", "set_by is longer than 64 characters".into());
+                err(
+                    format!("{ap}.set_by"),
+                    "bad_provenance",
+                    "set_by is longer than 64 characters".into(),
+                );
             }
             if attr.set_at.as_ref().is_some_and(|s| {
-                chrono::DateTime::parse_from_rfc3339(s).map_or(true, |t| t.offset().local_minus_utc() != 0)
+                chrono::DateTime::parse_from_rfc3339(s)
+                    .map_or(true, |t| t.offset().local_minus_utc() != 0)
             }) {
-                err(format!("{ap}.set_at"), "bad_provenance", "set_at must be an RFC 3339 UTC time".into());
+                err(
+                    format!("{ap}.set_at"),
+                    "bad_provenance",
+                    "set_at must be an RFC 3339 UTC time".into(),
+                );
             }
         }
     }
     let focus = input.focus.clone();
     if !index.contains_key(&focus) {
-        err("focus".into(), "bad_focus", "focus does not name an asset in assets".into());
+        err(
+            "focus".into(),
+            "bad_focus",
+            "focus does not name an asset in assets".into(),
+        );
     }
-    let type_of = |id: &str| index.get(id).and_then(|i| input.assets.get(*i)).map(|a| a.asset_type.as_str());
+    let type_of = |id: &str| {
+        index
+            .get(id)
+            .and_then(|i| input.assets.get(*i))
+            .map(|a| a.asset_type.as_str())
+    };
     let mut seen = BTreeSet::new();
     let mut out: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
     for (i, l) in input.links.iter().enumerate() {
         let p = format!("links[{i}]");
         let (Some(ft), Some(tt)) = (type_of(&l.from), type_of(&l.to)) else {
-            err(p, "bad_link", "both ends of a link must be assets in the graph".into());
+            err(
+                p,
+                "bad_link",
+                "both ends of a link must be assets in the graph".into(),
+            );
             continue;
         };
         if l.from == l.to {
             err(p, "bad_link", "a link cannot point to its own asset".into());
         } else if !vocabulary.link_allowed(ft, &l.rel, tt) {
-            err(p, "bad_link", format!("the vocabulary does not allow {ft} {} {tt}", clip(&l.rel)));
+            err(
+                p,
+                "bad_link",
+                format!("the vocabulary does not allow {ft} {} {tt}", clip(&l.rel)),
+            );
         } else if !seen.insert(l.clone()) {
             err(p, "duplicate_link", "the same link is listed twice".into());
         } else {
-            out.entry(l.from.clone()).or_default().push((l.rel.clone(), l.to.clone()));
+            out.entry(l.from.clone())
+                .or_default()
+                .push((l.rel.clone(), l.to.clone()));
         }
     }
     // reachability: exactly the two-step outgoing neighbourhood of the focus
-    let step1: BTreeSet<&str> = out.get(&focus).into_iter().flatten().map(|(_, t)| t.as_str()).collect();
+    let step1: BTreeSet<&str> = out
+        .get(&focus)
+        .into_iter()
+        .flatten()
+        .map(|(_, t)| t.as_str())
+        .collect();
     let mut reach: BTreeSet<&str> = step1.clone();
     reach.insert(focus.as_str());
     for s in &step1 {
@@ -260,12 +325,23 @@ pub fn validate_graph(
     if index.contains_key(&focus) {
         for (i, l) in input.links.iter().enumerate() {
             if l.from != focus && !step1.contains(l.from.as_str()) {
-                err(format!("links[{i}]"), "not_in_neighbourhood", "link does not start at the focus or one step from it".into());
+                err(
+                    format!("links[{i}]"),
+                    "not_in_neighbourhood",
+                    "link does not start at the focus or one step from it".into(),
+                );
             }
         }
         for (i, a) in input.assets.iter().enumerate() {
             if !reach.contains(a.id.as_str()) {
-                err(format!("assets[{i}]"), "not_in_neighbourhood", format!("asset '{}' is not within two outgoing links of the focus", clip(&a.id)));
+                err(
+                    format!("assets[{i}]"),
+                    "not_in_neighbourhood",
+                    format!(
+                        "asset '{}' is not within two outgoing links of the focus",
+                        clip(&a.id)
+                    ),
+                );
             }
         }
     }
@@ -327,12 +403,20 @@ pub fn parse_offline_file(bytes: &[u8]) -> Result<OfflineFile, GraphErrors> {
         return Err(one("format", "format", "format must be 1"));
     }
     if f.assets.len() > 2000 || f.links.len() > 10_000 {
-        return Err(one("", "too_large", "at most 2,000 assets and 10,000 links"));
+        return Err(one(
+            "",
+            "too_large",
+            "at most 2,000 assets and 10,000 links",
+        ));
     }
     let mut ids = BTreeSet::new();
     for (i, a) in f.assets.iter().enumerate() {
         if !ids.insert(a.id.as_str()) {
-            return Err(one(format!("assets[{i}].id"), "duplicate_id", format!("asset ID '{}' is used twice", clip(&a.id))));
+            return Err(one(
+                format!("assets[{i}].id"),
+                "duplicate_id",
+                format!("asset ID '{}' is used twice", clip(&a.id)),
+            ));
         }
     }
     Ok(f)
@@ -342,7 +426,11 @@ pub fn parse_offline_file(bytes: &[u8]) -> Result<OfflineFile, GraphErrors> {
 /// neighbourhood, attributes marked `source: import`.
 pub fn offline_graph(file: &OfflineFile, focus: &str) -> Result<AssetGraphInput, GraphErrors> {
     if !file.assets.iter().any(|a| a.id == focus) {
-        return Err(one("focus", "bad_focus", format!("no asset '{}' in the file", clip(focus))));
+        return Err(one(
+            "focus",
+            "bad_focus",
+            format!("no asset '{}' in the file", clip(focus)),
+        ));
     }
     let from = |ids: &BTreeSet<&str>| -> BTreeSet<&str> {
         file.links

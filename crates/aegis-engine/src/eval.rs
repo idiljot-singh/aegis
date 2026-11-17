@@ -49,7 +49,11 @@ fn derive(graph: &ValidatedAssetGraph, bundle: &Bundle, focus: &AssetInput) -> E
             _ => {}
         }
     }
-    let caps = |a: &AssetInput| a.attributes.get(CAPABILITIES).and_then(|v| v.value.as_array().cloned());
+    let caps = |a: &AssetInput| {
+        a.attributes
+            .get(CAPABILITIES)
+            .and_then(|v| v.value.as_array().cloned())
+    };
     let present: BTreeSet<String> = sources
         .values()
         .filter_map(|a| caps(a))
@@ -175,7 +179,11 @@ impl Evaluator<'_> {
         });
         let result = match c {
             Condition::All(xs) | Condition::Any(xs) => {
-                let key = if matches!(c, Condition::All(_)) { "all" } else { "any" };
+                let key = if matches!(c, Condition::All(_)) {
+                    "all"
+                } else {
+                    "any"
+                };
                 let rs: Vec<Tri> = xs
                     .iter()
                     .enumerate()
@@ -199,7 +207,9 @@ impl Evaluator<'_> {
                     .filter(|t| &t.asset_type == asset_type)
                     .collect();
                 if let Some(e) = ev.get_mut(at) {
-                    e.actual = Some(Actual::LinkedCount(u32::try_from(targets.len()).unwrap_or(u32::MAX)));
+                    e.actual = Some(Actual::LinkedCount(
+                        u32::try_from(targets.len()).unwrap_or(u32::MAX),
+                    ));
                 }
                 match filter {
                     None => tri(!targets.is_empty()),
@@ -286,7 +296,9 @@ impl Evaluator<'_> {
         };
         let tested: Vec<&str> = match op {
             Operator::Contains(v) => vec![v.as_str()],
-            Operator::ContainsAny(v) | Operator::ContainsAll(v) => v.iter().map(String::as_str).collect(),
+            Operator::ContainsAny(v) | Operator::ContainsAll(v) => {
+                v.iter().map(String::as_str).collect()
+            }
             _ => Vec::new(),
         };
         let ps: Vec<Presence> = tested.iter().map(|v| eff.presence(v)).collect();
@@ -318,7 +330,10 @@ impl Evaluator<'_> {
         }
         let actual = Actual::Derived(DerivedActual {
             wholly_missing: eff.out.wholly_missing,
-            values: tested.iter().map(|v| ((*v).to_owned(), eff.presence(v))).collect(),
+            values: tested
+                .iter()
+                .map(|v| ((*v).to_owned(), eff.presence(v)))
+                .collect(),
         });
         let prov = Provenance {
             source: "derived".into(),
@@ -368,7 +383,7 @@ pub fn assess(
         .rules
         .rules()
         .iter()
-        .filter(|r| r.applies_to.iter().any(|t| *t == focus.asset_type))
+        .filter(|r| r.applies_to.contains(&focus.asset_type))
         .collect();
     for r in &rules {
         let mut ev = Vec::new();
@@ -440,7 +455,11 @@ pub fn assess(
             FindingStatus::Undetermined
         };
         let same: Vec<&&Finding> = fs.iter().filter(|f| f.status == status).collect();
-        let severity = same.iter().map(|f| f.severity).max().unwrap_or(Severity::Info);
+        let severity = same
+            .iter()
+            .map(|f| f.severity)
+            .max()
+            .unwrap_or(Severity::Info);
         let rule_ids: Vec<String> = same
             .iter()
             .map(|f| f.rule_id.clone())
@@ -502,7 +521,7 @@ pub fn assess(
                 inherent,
                 defence,
                 f,
-                residual: (inherent * f + 3) / 4,
+                residual: (inherent * f).div_ceil(4),
                 family: tid.get(..9).unwrap_or(tid).to_owned(),
                 counted: false,
             },
@@ -558,8 +577,13 @@ pub fn assess(
     };
 
     // Questions: one per distinct missing fact across undetermined findings.
-    let mut qs: BTreeMap<(bool, String, String), (BTreeSet<String>, BTreeSet<String>)> = BTreeMap::new();
-    for f in findings.iter().filter(|f| f.status == FindingStatus::Undetermined) {
+    #[allow(clippy::type_complexity)]
+    let mut qs: BTreeMap<(bool, String, String), (BTreeSet<String>, BTreeSet<String>)> =
+        BTreeMap::new();
+    for f in findings
+        .iter()
+        .filter(|f| f.status == FindingStatus::Undetermined)
+    {
         if let Some(m) = rule_missing.get(f.rule_id.as_str()) {
             for (asset, attr) in m.values() {
                 let e = qs

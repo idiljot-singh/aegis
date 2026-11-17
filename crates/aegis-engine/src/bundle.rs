@@ -96,8 +96,13 @@ pub fn validate_bundle(
     id_changes: &IdChanges,
 ) -> Result<Bundle, BundleError> {
     let mut errors = Vec::new();
-    let get = |p: &str| files.iter().find(|(f, _)| f == p).map(|(_, b)| normalise(b));
-    let mut need = |p: &str, errors: &mut Vec<RuleError>| {
+    let get = |p: &str| {
+        files
+            .iter()
+            .find(|(f, _)| f == p)
+            .map(|(_, b)| normalise(b))
+    };
+    let need = |p: &str, errors: &mut Vec<RuleError>| {
         let b = get(p);
         if b.is_none() {
             errors.push(RuleError::new(
@@ -191,7 +196,10 @@ pub fn bundled_files() -> Vec<(String, Vec<u8>)> {
         .iter()
         .map(|(p, c)| ((*p).to_owned(), c.as_bytes().to_vec()))
         .collect();
-    v.push((ID_CHANGES.to_owned(), aegis_data::PINNED_ID_CHANGES.to_vec()));
+    v.push((
+        ID_CHANGES.to_owned(),
+        aegis_data::PINNED_ID_CHANGES.to_vec(),
+    ));
     v.push((SIGNOFF.to_owned(), SIGNOFF_FILE.as_bytes().to_vec()));
     v
 }
