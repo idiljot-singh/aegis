@@ -18,7 +18,8 @@ Doing: WP 1.3+1.6 (builder A) and WP 1.5 (builder C) in parallel worktrees, rela
 
 Paused 2026-11-17 for a restart (both trees clean):
 - Builder A: branch `worktree-agent-a6e726e1ca3f212bc` at `570a0c9`. aegis-engine source written but never compiled. Next: `cargo build -p aegis-engine` and fix errors (re-export `bundle::bundled_files` in lib.rs), then tests (bundle, semantics, golden against `rules/reference-agents/*/expected.yaml`, properties), fuzz crate, aegis-cli.
-- Builder C: branch `worktree-agent-a770bbd7aa0b447da` at `119b075`. aegis-net done with tests; aegis-api has config.rs and error.rs only and does not build. Next: lib.rs route table, middleware, auth. It replaced openidconnect with jsonwebtoken (rsa 0.9 advisory): the orchestrator checks this against the handoff at merge.
+- Builder C: branch `worktree-agent-a770bbd7aa0b447da` at `7af1fb1`. aegis-net done with tests; aegis-api has config, errors and lib.rs route table, does not build yet. Next: middleware, ratelimit, auth, oidc, schema, routes, main.rs.
+- Both resumed after the restart (same agents, same worktrees). If lost again, the branch's last WIP commit is the resume point. It replaced openidconnect with jsonwebtoken (rsa 0.9 advisory): the orchestrator checks this against the handoff at merge.
 - Relaunch each builder in a new worktree on its branch (or `git checkout` the branch there) with the same prompt plus "continue from the last WIP commit".
 
 Sequencing (Architect): `rules/ruleset.yaml` and `rules/vocabulary.yaml` must exist before builders A and C can compile. Root `Cargo.toml` needs the dependencies in the handoff ground rules. CI needs OpenAPI freshness, session-SET grep, testcontainers and fuzz smoke steps.
