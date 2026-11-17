@@ -18,7 +18,7 @@ WP 1.4 done 2026-11-17 (merged eca31fa): `aegis-db`, migrations 0001-0008, 16 te
 
 WP 1.5 done and merged 2026-11-17 (cb0954d, b84b806): aegis-api and aegis-net. Orchestrator wired the real engine: the `Engine` adapter moved into `aegis-api/src/engine.rs` (programs may not depend on each other, ADR 0002); `aegis-cli/src/engine.rs` keeps a copy of `rule_set_info` only, which must stay identical. Re-ran fmt, clippy, cargo deny, OpenAPI freshness, and every test including the database and API suites: pass. OIDC uses `jsonwebtoken` 12 instead of `openidconnect` (RUSTSEC-2023-0071 in rsa 0.9), with the relying-party checks written in `crates/aegis-api/src/oidc.rs`; review this at the 1.7 gate.
 
-Next: WP 1.7 phase 1 gate (Security and QA). Carry into it:
+Doing: WP 1.7 phase 1 gate (Security and QA agent, own worktree branch `worktree-agent-*`; resume from its last WIP commit). Carry into it:
 - API exit test compares tenants A and B on a stub engine; switch it to the real engine and the golden snapshots.
 - aegis-db is missing `rule_set_exists(bundle_sha256)` (C3 step 4 not checked at start-up), a single-member lookup (`GET /session` pages through members), tenant count and invite-days for `tenant create`.
 - Not tested: rules-unsigned 503 path, each C3 start-up refusal, CLI migrate / tenant create / purge-expired, fuzz targets (Linux and nightly).
@@ -59,7 +59,7 @@ None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirme
 | 1.4 | `aegis-db`, migrations, audit log, snapshots | Backend builder B | done | Runtime sqlx queries (no compile-time macros). No quota load tests yet (1.7 gate) |
 | 1.5 | `aegis-api` | Backend builder C | done | Merged cb0954d, real engine wired b84b806. 49 operations in openapi.json |
 | 1.6 | `aegis-cli` | Backend builder A | done | Merged eb5dece. No integration tests for migrate, tenant create, purge-expired |
-| 1.7 | Gate | Security and QA | todo | |
+| 1.7 | Gate | Security and QA | doing | Started 2026-11-17 in a worktree; report goes to docs/security/phase-1-gate.md |
 
 ## Phase 2: Web app, controls, heatmap, compliance
 
