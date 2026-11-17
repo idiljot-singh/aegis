@@ -139,7 +139,7 @@ fn main() -> ExitCode {
         Command::Migrate => owner(|db| async move {
             let atlas = aegis_data::pinned().map_err(Fail::runtime)?;
             let bundle = compiled()?;
-            let info = aegis_db::engine::Engine::rule_set(&engine::BundledEngine { bundle, atlas });
+            let info = engine::rule_set_info(bundle);
             let r = db
                 .migrate(atlas, Some(&info))
                 .await

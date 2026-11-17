@@ -27,10 +27,27 @@ testcontainers-modules = { version = "0.15", features = ["postgres"] }
 # Phase 1 (WP 1.3 aegis-engine, WP 1.6 aegis-cli).
 clap = { version = "4.6", features = ["derive"] }
 insta = { version = "1.49", features = ["yaml"] }
+# Phase 1 (WP 1.5, aegis-api and aegis-net).
+axum = "0.8"
+tower-http = { version = "0.7", features = ["fs"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+utoipa = { version = "6", features = ["chrono", "uuid"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "1"
+http = "1"
+subtle = "2"
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body-util = "0.1"
+# ID token verification. Not openidconnect 4.1: it pins rsa 0.9 (RUSTSEC-2023-0071, no fix).
+jsonwebtoken = { version = "12", default-features = false, features = ["rust_crypto"] }
+p256 = { version = "0.14", features = ["pkcs8"] }
 
 aegis-data = { path = "crates/aegis-data" }
 aegis-db = { path = "crates/aegis-db" }
 aegis-engine = { path = "crates/aegis-engine" }
+aegis-net = { path = "crates/aegis-net" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
