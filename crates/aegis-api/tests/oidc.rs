@@ -61,7 +61,7 @@ fn hs256(claims: &Value) -> String {
     jsonwebtoken::encode(
         &Header::new(Algorithm::HS256),
         claims,
-        &EncodingKey::from_secret(b"dev-only-hmac-key"),
+        &EncodingKey::from_secret(b"dev-only-hmac-key").unwrap(),
     )
     .unwrap()
 }
