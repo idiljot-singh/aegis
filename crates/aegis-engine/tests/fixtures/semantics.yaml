@@ -1,0 +1,108 @@
+# Fixture rules for tests/semantics.rs. Not curated rules. Each tests one piece of A7 semantics.
+- id: R-0001
+  title: all with a true and a missing child is unknown
+  applies_to: [agent]
+  when: { all: [ { attr: autonomy, is: autonomous }, { attr: has_persistent_memory, is: true } ] }
+  techniques: [AML.T0053]
+  severity: high
+  rationale: Fixture rule for the all truth table, not shown to customers.
+  references: [ { atlas: AML.T0053 } ]
+- id: R-0002
+  title: all with a false and a missing child is false
+  applies_to: [agent]
+  when: { all: [ { attr: credential_access, is: none }, { attr: has_persistent_memory, is: true } ] }
+  techniques: [AML.T0053]
+  severity: high
+  rationale: Fixture rule for the all truth table, not shown to customers.
+  references: [ { atlas: AML.T0053 } ]
+- id: R-0003
+  title: any with a true and a missing child is true
+  applies_to: [agent]
+  when: { any: [ { attr: has_persistent_memory, is: true }, { attr: autonomy, in: [autonomous, suggest_only] } ] }
+  techniques: [AML.T0050]
+  severity: medium
+  rationale: Fixture rule for the any truth table, not shown to customers.
+  references: [ { atlas: AML.T0050 } ]
+- id: R-0004
+  title: any with a false and a missing child is unknown
+  applies_to: [agent]
+  when: { any: [ { attr: has_persistent_memory, is: true }, { attr: credential_access, is: none } ] }
+  techniques: [AML.T0050]
+  severity: critical
+  rationale: Fixture rule for the any truth table, not shown to customers.
+  references: [ { atlas: AML.T0050 } ]
+- id: R-0005
+  title: not of missing is unknown
+  applies_to: [agent]
+  when: { not: { attr: has_persistent_memory, is: true } }
+  techniques: [AML.T0051]
+  severity: low
+  rationale: Fixture rule for the not truth table, not shown to customers.
+  references: [ { atlas: AML.T0051 } ]
+- id: R-0006
+  title: not of false is true, known never unknown
+  applies_to: [agent]
+  when: { all: [ { not: { attr: credential_access, is: none } }, { attr: has_persistent_memory, known: false } ] }
+  techniques: [AML.T0051.000]
+  severity: high
+  rationale: Fixture rule for not and known, not shown to customers.
+  references: [ { atlas: AML.T0051.000 } ]
+- id: R-0007
+  title: linked where on a model
+  applies_to: [agent]
+  when: { linked: { rel: uses, type: model, where: { attr: weights_source, is: public_model_hub } } }
+  techniques: [AML.T0010]
+  severity: medium
+  rationale: Fixture rule for linked with where, not shown to customers.
+  references: [ { atlas: AML.T0010 } ]
+- id: R-0008
+  title: linked without where, and no such link
+  applies_to: [agent]
+  when: { any: [ { linked: { rel: uses, type: knowledge_base } } ] }
+  techniques: [AML.T0010]
+  severity: medium
+  rationale: Fixture rule for linked without where, not shown to customers.
+  references: [ { atlas: AML.T0010 } ]
+- id: R-0009
+  title: effective capabilities contains
+  applies_to: [agent]
+  when: { attr: effective_capabilities, contains: shell_exec }
+  techniques: [AML.T0050]
+  severity: info
+  rationale: Fixture rule for effective capabilities, not shown to customers.
+  references: [ { atlas: AML.T0050 } ]
+- id: R-0010
+  title: effective capabilities contains a value nobody declared
+  applies_to: [agent]
+  when: { attr: effective_capabilities, contains_any: [code_exec, payment_or_transaction] }
+  techniques: [AML.T0050]
+  severity: info
+  rationale: Fixture rule for effective capabilities, not shown to customers.
+  references: [ { atlas: AML.T0050 } ]
+- id: R-0011
+  title: effective capabilities contains all
+  applies_to: [agent]
+  when: { attr: effective_capabilities, contains_all: [shell_exec, file_read] }
+  techniques: [AML.T0050]
+  severity: info
+  rationale: Fixture rule for effective capabilities, not shown to customers.
+  references: [ { atlas: AML.T0050 } ]
+- id: R-0012
+  title: effective capabilities known
+  applies_to: [agent]
+  when: { attr: effective_capabilities, known: true }
+  techniques: [AML.T0050]
+  severity: info
+  rationale: Fixture rule for effective capabilities, not shown to customers.
+  references: [ { atlas: AML.T0050 } ]
+- id: R-0013
+  title: set operators on a plain attribute
+  applies_to: [agent]
+  when: { all: [ { attr: input_channels, contains: email }, { attr: input_channels, contains_all: [email, web_content] } ] }
+  techniques: [AML.T0051.001]
+  severity: high
+  rationale: Fixture rule for set operators, not shown to customers.
+  references: [ { atlas: AML.T0051.001 } ]
+- id: R-0014
+  title: retired rules are not evaluated
+  status: retired

@@ -1,0 +1,1863 @@
+---
+source: crates/aegis-engine/tests/golden.rs
+expression: a
+---
+output_format: 1
+engine_version: 0.1.0
+scoring_version: 1
+rule_set:
+  id: aegis-core
+  version: 1.0.0
+  bundle_sha256: cf0b5f70433df4d2239945470f4e222d0aec3516d3b756deafc4c5a72be0b628
+  signed: false
+atlas_release: "2026.10"
+vocabulary_version: 1
+asset:
+  id: ra4-model
+  type: model
+  name: Fine-tuned payments model
+effective_capabilities: ~
+evaluations:
+  - rule_id: R-0300
+    title: Outsiders can send requests straight to the model
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: inference_api_exposure
+        operator: in
+        expected:
+          - authenticated_external
+          - public
+        actual:
+          value: internal
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0301
+    title: Outsiders can query a classification or prediction model
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: model_kind
+        operator: is
+        expected: predictive
+        actual:
+          value: generative_text
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: inference_api_exposure
+        operator: in
+        expected:
+          - authenticated_external
+          - public
+        actual:
+          value: internal
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0302
+    title: Outsiders can query the model and see its scores
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: returns_confidence_scores
+        operator: is
+        expected: true
+        actual:
+          value: false
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: inference_api_exposure
+        operator: in
+        expected:
+          - authenticated_external
+          - public
+        actual:
+          value: internal
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0303
+    title: Model you trained may repeat sensitive training data
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: in
+        expected:
+          - trained_in_house
+          - fine_tuned_in_house
+        actual:
+          value: fine_tuned_in_house
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[1]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[1].any[0]"
+        subject: self
+        node: attr
+        attribute: learns_from_production_data
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[1].any[1]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 1
+        provenance: ~
+        result: "true"
+      - path: "when.all[1].any[1].linked.where"
+        subject: "dataset:ra4-data"
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[1].any[1].linked.where.any[0]"
+        subject: "dataset:ra4-data"
+        node: attr
+        attribute: data_sensitivity
+        operator: in
+        expected:
+          - confidential
+          - restricted
+        actual:
+          value: restricted
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[1].any[1].linked.where.any[1]"
+        subject: "dataset:ra4-data"
+        node: attr
+        attribute: handles_personal_data
+        operator: is
+        expected: true
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0304
+    title: "The model is a public download, so attackers have an exact copy"
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: is
+        expected: public_model_hub
+        actual:
+          value: fine_tuned_in_house
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0305
+    title: Attackers can hold a full copy of a classification or prediction model
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: model_kind
+        operator: is
+        expected: predictive
+        actual:
+          value: generative_text
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[1].any[0]"
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: is
+        expected: public_model_hub
+        actual:
+          value: fine_tuned_in_house
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1].any[1]"
+        subject: self
+        node: attr
+        attribute: hosting
+        operator: is
+        expected: on_device
+        actual:
+          value: self_hosted_cloud
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0306
+    title: "Your own model runs on people's devices"
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: hosting
+        operator: is
+        expected: on_device
+        actual:
+          value: self_hosted_cloud
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: in
+        expected:
+          - trained_in_house
+          - fine_tuned_in_house
+        actual:
+          value: fine_tuned_in_house
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+  - rule_id: R-0307
+    title: The model is stored where anyone can download it
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 1
+        provenance: ~
+        result: "false"
+      - path: when.linked.where
+        subject: "ml_platform:ra4-registry"
+        node: attr
+        attribute: read_access
+        operator: is
+        expected: public
+        actual:
+          value: broad
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0308
+    title: "The model comes from a public hub, where poisoned models are published"
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: is
+        expected: public_model_hub
+        actual:
+          value: fine_tuned_in_house
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0309
+    title: Model file format can run code and the file could have been tampered with
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: artifact_format
+        operator: is
+        expected: pickle_based
+        actual:
+          value: pickle_based
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[1]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[1].any[0]"
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: is
+        expected: public_model_hub
+        actual:
+          value: fine_tuned_in_house
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1].any[1]"
+        subject: self
+        node: attr
+        attribute: supplier
+        operator: in
+        expected:
+          - third_party_unvetted
+          - open_source_community
+        actual:
+          value: in_house
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1].any[2]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 1
+        provenance: ~
+        result: "true"
+      - path: "when.all[1].any[2].linked.where"
+        subject: "ml_platform:ra4-registry"
+        node: attr
+        attribute: publish_access
+        operator: in
+        expected:
+          - broad
+          - public
+        actual:
+          value: broad
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+  - rule_id: R-0310
+    title: Model package bundles chat templates from an unchecked source
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: artifact_format
+        operator: is
+        expected: gguf
+        actual:
+          value: pickle_based
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[1].any[0]"
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: is
+        expected: public_model_hub
+        actual:
+          value: fine_tuned_in_house
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1].any[1]"
+        subject: self
+        node: attr
+        attribute: supplier
+        operator: in
+        expected:
+          - third_party_unvetted
+          - open_source_community
+        actual:
+          value: in_house
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0311
+    title: Training data for the model can be poisoned
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: in
+        expected:
+          - trained_in_house
+          - fine_tuned_in_house
+        actual:
+          value: fine_tuned_in_house
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[1]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[1].any[0]"
+        subject: self
+        node: attr
+        attribute: learns_from_production_data
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[1].any[1]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 1
+        provenance: ~
+        result: "true"
+      - path: "when.all[1].any[1].linked.where"
+        subject: "dataset:ra4-data"
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[1].any[1].linked.where.any[0]"
+        subject: "dataset:ra4-data"
+        node: attr
+        attribute: origins
+        operator: contains_any
+        expected:
+          - public_web
+          - public_repository
+          - user_contributed
+        actual:
+          value:
+            - internal
+            - user_contributed
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[1].any[1].linked.where.any[1]"
+        subject: "dataset:ra4-data"
+        node: attr
+        attribute: write_access
+        operator: is
+        expected: broad
+        actual:
+          value: broad
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+  - rule_id: R-0312
+    title: Classification or prediction model can be given a hidden trigger
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: model_kind
+        operator: is
+        expected: predictive
+        actual:
+          value: generative_text
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: weights_source
+        operator: in
+        expected:
+          - trained_in_house
+          - fine_tuned_in_house
+        actual:
+          value: fine_tuned_in_house
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[2]"
+        subject: self
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[2].any[0]"
+        subject: self
+        node: attr
+        attribute: learns_from_production_data
+        operator: is
+        expected: true
+        actual:
+          value: true
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[2].any[1]"
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 1
+        provenance: ~
+        result: "true"
+      - path: "when.all[2].any[1].linked.where"
+        subject: "dataset:ra4-data"
+        node: any
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[2].any[1].linked.where.any[0]"
+        subject: "dataset:ra4-data"
+        node: attr
+        attribute: origins
+        operator: contains_any
+        expected:
+          - public_web
+          - public_repository
+          - user_contributed
+        actual:
+          value:
+            - internal
+            - user_contributed
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[2].any[1].linked.where.any[1]"
+        subject: "dataset:ra4-data"
+        node: attr
+        attribute: write_access
+        operator: is
+        expected: broad
+        actual:
+          value: broad
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+  - rule_id: R-0313
+    title: The model is stored where many people can replace it
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: linked
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual:
+          linked_count: 1
+        provenance: ~
+        result: "true"
+      - path: when.linked.where
+        subject: "ml_platform:ra4-registry"
+        node: attr
+        attribute: publish_access
+        operator: in
+        expected:
+          - broad
+          - public
+        actual:
+          value: broad
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+  - rule_id: R-0314
+    title: Classification or prediction model makes security decisions
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: model_kind
+        operator: is
+        expected: predictive
+        actual:
+          value: generative_text
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: security_decisions
+        operator: contains_any
+        expected:
+          - fraud_detection
+          - malware_or_intrusion_detection
+          - content_moderation
+          - identity_verification
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0315
+    title: Classification model screens files or content for threats
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: model_kind
+        operator: is
+        expected: predictive
+        actual:
+          value: generative_text
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: security_decisions
+        operator: contains_any
+        expected:
+          - malware_or_intrusion_detection
+          - content_moderation
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0316
+    title: "Model verifies people's identity"
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: model_kind
+        operator: is
+        expected: predictive
+        actual:
+          value: generative_text
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: security_decisions
+        operator: contains
+        expected: identity_verification
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0317
+    title: "Model reads camera, audio or sensor input"
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: model_kind
+        operator: in
+        expected:
+          - predictive
+          - generative_multimodal
+        actual:
+          value: generative_text
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: processes_physical_world_input
+        operator: is
+        expected: true
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0318
+    title: Outsiders can make the model do expensive work
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: inference_api_exposure
+        operator: in
+        expected:
+          - authenticated_external
+          - public
+        actual:
+          value: internal
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+  - rule_id: R-0700
+    title: "Reachable from the internet, so scanners can find it"
+    result: unknown
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: internet_exposed
+        operator: is
+        expected: true
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0701
+    title: "Reachable from the internet, so flaws in it can be exploited from outside"
+    result: unknown
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: internet_exposed
+        operator: is
+        expected: true
+        actual: missing
+        provenance: ~
+        result: unknown
+findings:
+  - technique_id: AML.T0000.003
+    rule_id: R-0700
+    status: undetermined
+    severity: low
+    rationale: "It can be reached from the internet. Internet-wide scanners and search services list reachable AI services, so attackers can find it and identify what it runs without contacting you first."
+    references:
+      - atlas: AML.T0000.003
+      - atlas: AML.T0006.002
+    missing_attributes:
+      - internet_exposed
+  - technique_id: AML.T0006
+    rule_id: R-0700
+    status: undetermined
+    severity: low
+    rationale: "It can be reached from the internet. Internet-wide scanners and search services list reachable AI services, so attackers can find it and identify what it runs without contacting you first."
+    references:
+      - atlas: AML.T0000.003
+      - atlas: AML.T0006.002
+    missing_attributes:
+      - internet_exposed
+  - technique_id: AML.T0006.002
+    rule_id: R-0700
+    status: undetermined
+    severity: low
+    rationale: "It can be reached from the internet. Internet-wide scanners and search services list reachable AI services, so attackers can find it and identify what it runs without contacting you first."
+    references:
+      - atlas: AML.T0000.003
+      - atlas: AML.T0006.002
+    missing_attributes:
+      - internet_exposed
+  - technique_id: AML.T0010.003
+    rule_id: R-0313
+    status: applies
+    severity: high
+    rationale: "This model is kept on a platform where many people, or anyone, can upload or replace files. Whoever can replace it can swap in a version with changed weights or structure that behaves differently only when it matters to them."
+    references:
+      - atlas: AML.T0018.001
+      - atlas: AML.T0010.003
+    missing_attributes: []
+  - technique_id: AML.T0011
+    rule_id: R-0309
+    status: applies
+    severity: high
+    rationale: "This model is stored in a format that can run program code when the file is loaded, and the file came from an unchecked source or sits where many people can replace it. A tampered file runs the attacker's code on whatever machine loads it, and can be built to crash file scanners first."
+    references:
+      - atlas: AML.T0018.002
+      - atlas: AML.T0011.000
+      - atlas: AML.T0112.001
+    missing_attributes: []
+  - technique_id: AML.T0011.000
+    rule_id: R-0309
+    status: applies
+    severity: high
+    rationale: "This model is stored in a format that can run program code when the file is loaded, and the file came from an unchecked source or sits where many people can replace it. A tampered file runs the attacker's code on whatever machine loads it, and can be built to crash file scanners first."
+    references:
+      - atlas: AML.T0018.002
+      - atlas: AML.T0011.000
+      - atlas: AML.T0112.001
+    missing_attributes: []
+  - technique_id: AML.T0018
+    rule_id: R-0311
+    status: applies
+    severity: high
+    rationale: "This model is trained on data that outsiders or many people can influence: data from the web or users, data that many people can change, or data collected while the model is in use. Poisoned samples can teach it hidden behaviour that only shows for inputs the attacker chooses."
+    references:
+      - atlas: AML.T0020
+      - atlas: AML.T0018.000
+    missing_attributes: []
+  - technique_id: AML.T0018
+    rule_id: R-0313
+    status: applies
+    severity: high
+    rationale: "This model is kept on a platform where many people, or anyone, can upload or replace files. Whoever can replace it can swap in a version with changed weights or structure that behaves differently only when it matters to them."
+    references:
+      - atlas: AML.T0018.001
+      - atlas: AML.T0010.003
+    missing_attributes: []
+  - technique_id: AML.T0018.000
+    rule_id: R-0311
+    status: applies
+    severity: high
+    rationale: "This model is trained on data that outsiders or many people can influence: data from the web or users, data that many people can change, or data collected while the model is in use. Poisoned samples can teach it hidden behaviour that only shows for inputs the attacker chooses."
+    references:
+      - atlas: AML.T0020
+      - atlas: AML.T0018.000
+    missing_attributes: []
+  - technique_id: AML.T0018.000
+    rule_id: R-0313
+    status: applies
+    severity: high
+    rationale: "This model is kept on a platform where many people, or anyone, can upload or replace files. Whoever can replace it can swap in a version with changed weights or structure that behaves differently only when it matters to them."
+    references:
+      - atlas: AML.T0018.001
+      - atlas: AML.T0010.003
+    missing_attributes: []
+  - technique_id: AML.T0018.001
+    rule_id: R-0313
+    status: applies
+    severity: high
+    rationale: "This model is kept on a platform where many people, or anyone, can upload or replace files. Whoever can replace it can swap in a version with changed weights or structure that behaves differently only when it matters to them."
+    references:
+      - atlas: AML.T0018.001
+      - atlas: AML.T0010.003
+    missing_attributes: []
+  - technique_id: AML.T0018.002
+    rule_id: R-0309
+    status: applies
+    severity: high
+    rationale: "This model is stored in a format that can run program code when the file is loaded, and the file came from an unchecked source or sits where many people can replace it. A tampered file runs the attacker's code on whatever machine loads it, and can be built to crash file scanners first."
+    references:
+      - atlas: AML.T0018.002
+      - atlas: AML.T0011.000
+      - atlas: AML.T0112.001
+    missing_attributes: []
+  - technique_id: AML.T0020
+    rule_id: R-0311
+    status: applies
+    severity: high
+    rationale: "This model is trained on data that outsiders or many people can influence: data from the web or users, data that many people can change, or data collected while the model is in use. Poisoned samples can teach it hidden behaviour that only shows for inputs the attacker chooses."
+    references:
+      - atlas: AML.T0020
+      - atlas: AML.T0018.000
+    missing_attributes: []
+  - technique_id: AML.T0049
+    rule_id: R-0701
+    status: undetermined
+    severity: medium
+    rationale: "It can be reached from the internet. Any bug or weak setting in it, or in the software it is built on, can be used by anyone as a way in."
+    references:
+      - atlas: AML.T0049
+    missing_attributes:
+      - internet_exposed
+  - technique_id: AML.T0076
+    rule_id: R-0309
+    status: applies
+    severity: high
+    rationale: "This model is stored in a format that can run program code when the file is loaded, and the file came from an unchecked source or sits where many people can replace it. A tampered file runs the attacker's code on whatever machine loads it, and can be built to crash file scanners first."
+    references:
+      - atlas: AML.T0018.002
+      - atlas: AML.T0011.000
+      - atlas: AML.T0112.001
+    missing_attributes: []
+  - technique_id: AML.T0112
+    rule_id: R-0309
+    status: applies
+    severity: high
+    rationale: "This model is stored in a format that can run program code when the file is loaded, and the file came from an unchecked source or sits where many people can replace it. A tampered file runs the attacker's code on whatever machine loads it, and can be built to crash file scanners first."
+    references:
+      - atlas: AML.T0018.002
+      - atlas: AML.T0011.000
+      - atlas: AML.T0112.001
+    missing_attributes: []
+  - technique_id: AML.T0112.001
+    rule_id: R-0309
+    status: applies
+    severity: high
+    rationale: "This model is stored in a format that can run program code when the file is loaded, and the file came from an unchecked source or sits where many people can replace it. A tampered file runs the attacker's code on whatever machine loads it, and can be built to crash file scanners first."
+    references:
+      - atlas: AML.T0018.002
+      - atlas: AML.T0011.000
+      - atlas: AML.T0112.001
+    missing_attributes: []
+  - technique_id: AML.T0137
+    rule_id: R-0303
+    status: applies
+    severity: high
+    rationale: "Your organisation trained or fine-tuned this model on sensitive or personal data, or on data collected while it is in use. Models can memorise parts of their training data, and the right prompts can make them repeat it word for word to whoever uses the model."
+    references:
+      - atlas: AML.T0137.003
+    missing_attributes: []
+  - technique_id: AML.T0137.003
+    rule_id: R-0303
+    status: applies
+    severity: high
+    rationale: "Your organisation trained or fine-tuned this model on sensitive or personal data, or on data collected while it is in use. Models can memorise parts of their training data, and the right prompts can make them repeat it word for word to whoever uses the model."
+    references:
+      - atlas: AML.T0137.003
+    missing_attributes: []
+techniques:
+  - technique_id: AML.T0000.003
+    name: Scan Databases
+    tactic_ids:
+      - AML.TA0002
+    maturity: Realized
+    status: undetermined
+    severity: low
+    rule_ids:
+      - R-0700
+    score:
+      severity: low
+      s: 2
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 24
+      defence: not_recorded
+      f: 4
+      residual: 24
+      family: AML.T0000
+      counted: true
+    mitigations:
+      - id: AML.M0039
+        name: AI Honeypots
+        description: "Decoy assets are catalogued by the same internet scan databases (e.g., Shodan, Censys) that adversaries query to locate exposed AI infrastructure. Adversarial engagement that originates from those platforms can grant defenders visibility into those discovery channels."
+        control_state: not_recorded
+  - technique_id: AML.T0006
+    name: Active Scanning
+    tactic_ids:
+      - AML.TA0002
+    maturity: Realized
+    status: undetermined
+    severity: low
+    rule_ids:
+      - R-0700
+    score:
+      severity: low
+      s: 2
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 24
+      defence: not_recorded
+      f: 4
+      residual: 24
+      family: AML.T0006
+      counted: true
+    mitigations:
+      - id: AML.M0019
+        name: Control Access to AI Models and Data in Production
+        description: Require authenticated access to production AI endpoints and monitor queries to limit unauthenticated probing of exposed AI services.
+        control_state: not_recorded
+      - id: AML.M0032
+        name: Segmentation of AI Agent Components
+        description: Segment AI agent components so an exposed service does not reveal or provide reachability to additional internal components.
+        control_state: not_recorded
+      - id: AML.M0039
+        name: AI Honeypots
+        description: "By capturing adversarial fingerprinting behavior, honeypots can help provide early warning of sweeping activity meant to discover exposed AI targets and attack surfaces being explored by adversaries."
+        control_state: not_recorded
+  - technique_id: AML.T0006.002
+    name: Scan for Exposed AI Infrastructure
+    tactic_ids:
+      - AML.TA0002
+    maturity: Feasible
+    status: undetermined
+    severity: low
+    rule_ids:
+      - R-0700
+    score:
+      severity: low
+      s: 2
+      maturity: Feasible
+      l: 1
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 8
+      defence: not_recorded
+      f: 4
+      residual: 8
+      family: AML.T0006
+      counted: false
+    mitigations:
+      - id: AML.M0039
+        name: AI Honeypots
+        description: "By capturing adversarial fingerprinting behavior, honeypots can help provide early warning of sweeping activity meant to discover exposed AI targets and attack surfaces being explored by adversaries."
+        control_state: not_recorded
+  - technique_id: AML.T0010.003
+    name: Model Repository
+    tactic_ids:
+      - AML.TA0004
+    maturity: Realized
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0313
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 48
+      defence: not_recorded
+      f: 4
+      residual: 48
+      family: AML.T0010
+      counted: true
+    mitigations:
+      - id: AML.M0005
+        name: Control Access to AI Models and Data at Rest
+        description: Access controls can prevent tampering with ML artifacts and prevent unauthorized copying.
+        control_state: not_recorded
+      - id: AML.M0008
+        name: Validate AI Model
+        description: "Evaluate acquired models for unexpected outputs, backdoor behavior, and sensitive information disclosure before deployment. Reject or quarantine models that fail acceptance criteria and revalidate replacements."
+        control_state: not_recorded
+      - id: AML.M0013
+        name: Code Signing
+        description: Enforce properly signed model files.
+        control_state: not_recorded
+      - id: AML.M0014
+        name: Verify AI Artifacts
+        description: "Pin models to approved versions and digests, and verify all model files and bundled components before loading. Obtain expected values from authenticated sources or protected approval records."
+        control_state: not_recorded
+      - id: AML.M0017
+        name: AI Model Distribution Methods
+        description: An adversary could repackage the application with a malicious version of the model.
+        control_state: not_recorded
+      - id: AML.M0023
+        name: Maintain an AI Bill of Materials
+        description: "Record model publishers, repositories, versions, available digests, and bundled components. Use these records to trace compromised releases to fine-tuned derivatives and consuming applications and guide investigation, replacement, or rollback."
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Introduce a controlled untrusted or modified model through representative acquisition and deployment paths. Verify provenance, scanning, signing, approval, isolation, and rollback."
+        control_state: not_recorded
+      - id: AML.M0042
+        name: Threat Intelligence Program
+        description: "Collect, analyze, and share intelligence on model repositories and distribution services delivering compromised models, including affected publishing accounts, model versions, and references. Use this intelligence to identify affected model dependencies, prevent integration of compromised models, and prioritize investigation of systems that have already incorporated them."
+        control_state: not_recorded
+  - technique_id: AML.T0011
+    name: User Execution
+    tactic_ids:
+      - AML.TA0005
+    maturity: Realized
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0309
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 48
+      defence: not_recorded
+      f: 4
+      residual: 48
+      family: AML.T0011
+      counted: true
+    mitigations:
+      - id: AML.M0011
+        name: Restrict Library Loading
+        description: Restricting binaries from loading external libraries can limit their ability to execute malicious code.
+        control_state: not_recorded
+      - id: AML.M0014
+        name: Verify AI Artifacts
+        description: "Verify artifacts against protected approval records before deserialization, loading, interpretation, or inference. Reject unauthorized changes before executable or behavior-shaping components are processed."
+        control_state: not_recorded
+      - id: AML.M0016
+        name: Vulnerability Scanning
+        description: Vulnerability scanning can help identify malicious binaries and prevent user execution.
+        control_state: not_recorded
+      - id: AML.M0018
+        name: User Training
+        description: Training users to be able to identify attempts at manipulation will make them less susceptible to performing techniques that cause the execution of malicious code.
+        control_state: not_recorded
+  - technique_id: AML.T0011.000
+    name: Unsafe AI Artifacts
+    tactic_ids:
+      - AML.TA0005
+    maturity: Realized
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0309
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 48
+      defence: not_recorded
+      f: 4
+      residual: 48
+      family: AML.T0011
+      counted: false
+    mitigations:
+      - id: AML.M0011
+        name: Restrict Library Loading
+        description: Restrict library loading by ML artifacts.
+        control_state: not_recorded
+      - id: AML.M0013
+        name: Code Signing
+        description: Prevent execution of ML artifacts that are not properly signed.
+        control_state: not_recorded
+      - id: AML.M0014
+        name: Verify AI Artifacts
+        description: "Verify artifacts against protected approval records before deserialization, loading, or inference. Reject unauthorized changes before executable components are processed."
+        control_state: not_recorded
+      - id: AML.M0016
+        name: Vulnerability Scanning
+        description: "Vulnerability scanning can help identify malicious AI artifacts, such as models or data, and prevent user execution."
+        control_state: not_recorded
+      - id: AML.M0018
+        name: User Training
+        description: Train users to identify attempts of manipulation to prevent them from running unsafe code which when executed could develop unsafe artifacts. These artifacts may have a detrimental effect on the system.
+        control_state: not_recorded
+  - technique_id: AML.T0018
+    name: Manipulate AI Model
+    tactic_ids:
+      - AML.TA0001
+      - AML.TA0006
+    maturity: Realized
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0311
+      - R-0313
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 48
+      defence: not_recorded
+      f: 4
+      residual: 48
+      family: AML.T0018
+      counted: true
+    mitigations:
+      - id: AML.M0005
+        name: Control Access to AI Models and Data at Rest
+        description: Access controls can prevent tampering with AI artifacts and prevent unauthorized modification.
+        control_state: not_recorded
+      - id: AML.M0008
+        name: Validate AI Model
+        description: Evaluate models against trusted baselines and representative adversarial inputs for behavior consistent with manipulation. Investigate unexplained regressions or input-dependent behavior and restrict deployment until findings are resolved.
+        control_state: not_recorded
+      - id: AML.M0013
+        name: Code Signing
+        description: Code signing provides a guarantee that the model has not been manipulated after signing took place.
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Attempt controlled modification or substitution of models, weights, adapters, and related configuration. Remediate weaknesses in authorization, artifact integrity, deployment approval, monitoring, and recovery."
+        control_state: not_recorded
+  - technique_id: AML.T0018.000
+    name: Poison AI Model
+    tactic_ids:
+      - AML.TA0001
+      - AML.TA0006
+    maturity: Demonstrated
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0311
+      - R-0313
+    score:
+      severity: high
+      s: 4
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 32
+      defence: not_recorded
+      f: 4
+      residual: 32
+      family: AML.T0018
+      counted: false
+    mitigations:
+      - id: AML.M0005
+        name: Control Access to AI Models and Data at Rest
+        description: Access controls can prevent tampering with ML artifacts and prevent unauthorized copying.
+        control_state: not_recorded
+      - id: AML.M0007
+        name: Sanitize Training Data
+        description: Screen training data for poisoning that could introduce malicious model behavior. Quarantine and remediate affected data before training.
+        control_state: not_recorded
+      - id: AML.M0008
+        name: Validate AI Model
+        description: "Evaluate trained and acquired models using clean evaluation data and targeted tests for backdoors, prediction bias, and other poisoning effects. Include measures beyond aggregate accuracy, which may remain normal in poisoned models."
+        control_state: not_recorded
+      - id: AML.M0013
+        name: Code Signing
+        description: Code signing provides a guarantee that the model has not been manipulated after signing took place.
+        control_state: not_recorded
+      - id: AML.M0014
+        name: Verify AI Artifacts
+        description: Verify model weights and checkpoints against protected approval records before loading or deployment. Reject unauthorized substitutions or changes made after approval.
+        control_state: not_recorded
+      - id: AML.M0023
+        name: Maintain an AI Bill of Materials
+        description: "Record relationships between base models, checkpoints, fine-tuned derivatives, and deployed applications. Use these records to trace poisoned model versions to potentially affected derivatives and deployments and guide evaluation, replacement, or retraining."
+        control_state: not_recorded
+      - id: AML.M0025
+        name: Maintain AI Dataset Provenance
+        description: Dataset provenance can protect against poisoning of models.
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Test whether controlled changes to model weights, fine-tuning, or associated artifacts can introduce targeted or persistent behavior. Improve model provenance, validation, integrity monitoring, and rollback."
+        control_state: not_recorded
+  - technique_id: AML.T0018.001
+    name: Modify AI Model Architecture
+    tactic_ids:
+      - AML.TA0001
+      - AML.TA0006
+    maturity: Demonstrated
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0313
+    score:
+      severity: high
+      s: 4
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 32
+      defence: not_recorded
+      f: 4
+      residual: 32
+      family: AML.T0018
+      counted: false
+    mitigations:
+      - id: AML.M0005
+        name: Control Access to AI Models and Data at Rest
+        description: Access controls can prevent tampering with ML artifacts and prevent unauthorized copying.
+        control_state: not_recorded
+      - id: AML.M0008
+        name: Validate AI Model
+        description: "Evaluate models against trusted baselines for changes in class coverage, predictions, input-dependent behavior, or resource consumption caused by architecture or preprocessing modifications. Investigate unexplained deviations before deployment."
+        control_state: not_recorded
+      - id: AML.M0013
+        name: Code Signing
+        description: Code signing provides a guarantee that the model has not been manipulated after signing took place.
+        control_state: not_recorded
+      - id: AML.M0014
+        name: Verify AI Artifacts
+        description: Verify model architecture definitions against approved manifests before loading or deployment. Reject unauthorized changes even when model weights remain unchanged.
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Attempt controlled unauthorized changes to model architecture or executable model components. Verify review, integrity checking, signing, deployment approval, and restoration controls."
+        control_state: not_recorded
+  - technique_id: AML.T0018.002
+    name: Embed Malware
+    tactic_ids:
+      - AML.TA0001
+      - AML.TA0006
+    maturity: Realized
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0309
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 48
+      defence: not_recorded
+      f: 4
+      residual: 48
+      family: AML.T0018
+      counted: false
+    mitigations:
+      - id: AML.M0013
+        name: Code Signing
+        description: Code signing provides a guarantee that the model has not been manipulated after signing took place.
+        control_state: not_recorded
+      - id: AML.M0014
+        name: Verify AI Artifacts
+        description: Verify model packages against protected approval records before loading or deserialization. Reject unauthorized substitutions or changes that could introduce executable content.
+        control_state: not_recorded
+  - technique_id: AML.T0020
+    name: Training Data Poisoning
+    tactic_ids:
+      - AML.TA0006
+    maturity: Realized
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0311
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 48
+      defence: not_recorded
+      f: 4
+      residual: 48
+      family: AML.T0020
+      counted: true
+    mitigations:
+      - id: AML.M0001
+        name: Limit Model Artifact Release
+        description: Published datasets can be a target for poisoning attacks.
+        control_state: not_recorded
+      - id: AML.M0005
+        name: Control Access to AI Models and Data at Rest
+        description: Access controls can prevent tampering with ML artifacts and prevent unauthorized copying.
+        control_state: not_recorded
+      - id: AML.M0007
+        name: Sanitize Training Data
+        description: "Screen training samples, labels, annotations, and metadata for poisoning. Quarantine and remediate affected data before training."
+        control_state: not_recorded
+      - id: AML.M0008
+        name: Validate AI Model
+        description: "Evaluate models against independently maintained evaluation data for targeted errors, backdoor behavior, or performance changes caused by poisoning. Repeat evaluation after dataset remediation and retraining."
+        control_state: not_recorded
+      - id: AML.M0014
+        name: Verify AI Artifacts
+        description: "Verify training datasets and annotations against protected manifests before training. Investigate unexpected additions, removals, or changes, and update reference values only through an authorized approval process."
+        control_state: not_recorded
+      - id: AML.M0023
+        name: Maintain an AI Bill of Materials
+        description: "Record training and fine-tuning dataset identities, versions, and relationships to derived models and deployed applications. Use these records to trace poisoned data to affected models and applications and guide dataset replacement, model reevaluation, or retraining."
+        control_state: not_recorded
+      - id: AML.M0025
+        name: Maintain AI Dataset Provenance
+        description: Dataset provenance can protect against poisoning of training data
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Introduce controlled poisoned records or triggers into representative data pipelines. Verify and improve provenance, sanitization, review, drift detection, model validation, and rollback controls."
+        control_state: not_recorded
+  - technique_id: AML.T0049
+    name: Exploit Public-Facing Application
+    tactic_ids:
+      - AML.TA0004
+    maturity: Realized
+    status: undetermined
+    severity: medium
+    rule_ids:
+      - R-0701
+    score:
+      severity: medium
+      s: 3
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 36
+      defence: not_recorded
+      f: 4
+      residual: 36
+      family: AML.T0049
+      counted: true
+    mitigations:
+      - id: AML.M0039
+        name: AI Honeypots
+        description: "Honeypots can safely absorb real attacks and exploit attempts, turning payloads into mapped defensive signatures for a potential target without risking real assets."
+        control_state: not_recorded
+      - id: AML.M0042
+        name: Threat Intelligence Program
+        description: "Collect, analyze, and share intelligence on adversary use of exploits, including zero-day vulnerabilities, against public-facing applications. Use this intelligence to identify exposed applications, prioritize remediation and compensating controls, and update detection and response procedures."
+        control_state: not_recorded
+  - technique_id: AML.T0076
+    name: Corrupt AI Model
+    tactic_ids:
+      - AML.TA0007
+    maturity: Realized
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0309
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 48
+      defence: not_recorded
+      f: 4
+      residual: 48
+      family: AML.T0076
+      counted: true
+    mitigations: []
+  - technique_id: AML.T0112
+    name: Machine Compromise
+    tactic_ids:
+      - AML.TA0011
+    maturity: Demonstrated
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0309
+    score:
+      severity: high
+      s: 4
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 32
+      defence: not_recorded
+      f: 4
+      residual: 32
+      family: AML.T0112
+      counted: true
+    mitigations: []
+  - technique_id: AML.T0112.001
+    name: AI Artifacts
+    tactic_ids:
+      - AML.TA0011
+    maturity: Feasible
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0309
+    score:
+      severity: high
+      s: 4
+      maturity: Feasible
+      l: 1
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 16
+      defence: not_recorded
+      f: 4
+      residual: 16
+      family: AML.T0112
+      counted: false
+    mitigations:
+      - id: AML.M0005
+        name: Control Access to AI Models and Data at Rest
+        description: Restrict write access to model registries and AI artifact stores.
+        control_state: not_recorded
+  - technique_id: AML.T0137
+    name: Training Data Information from AI Models
+    tactic_ids:
+      - AML.TA0009
+    maturity: Demonstrated
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0303
+    score:
+      severity: high
+      s: 4
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 32
+      defence: not_recorded
+      f: 4
+      residual: 32
+      family: AML.T0137
+      counted: true
+    mitigations:
+      - id: AML.M0040
+        name: Adaptive AI Response Degradation
+        description: Degrade responses during suspected adversarial activity to limit signals used to infer information about private data used in model training.
+        control_state: not_recorded
+      - id: AML.M0041
+        name: Privacy-Preserving AI Training and Inference
+        description: "Use privacy-preserving mechanisms to limit how much individual training data influences model behavior and outputs, reducing disclosure of sensitive information about the data used to train or fine-tune the model."
+        control_state: not_recorded
+  - technique_id: AML.T0137.003
+    name: Extract Memorized Data
+    tactic_ids:
+      - AML.TA0009
+    maturity: Demonstrated
+    status: applies
+    severity: high
+    rule_ids:
+      - R-0303
+    score:
+      severity: high
+      s: 4
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 32
+      defence: not_recorded
+      f: 4
+      residual: 32
+      family: AML.T0137
+      counted: false
+    mitigations:
+      - id: AML.M0008
+        name: Validate AI Model
+        description: Evaluate generative models for reproduction of sensitive training data using controlled extraction attempts and comparisons with known samples. Investigate confirmed disclosures and repeat evaluation after remediation.
+        control_state: not_recorded
+      - id: AML.M0020
+        name: Generative AI Guardrails
+        description: Inspect generated outputs for sensitive training content or recognizable portions of protected records before release. Use sensitive-data detection and protected reference matching where available. Block or redact detected disclosures.
+        control_state: not_recorded
+      - id: AML.M0040
+        name: Adaptive AI Response Degradation
+        description: Degrade responses during suspected adversarial activity to reduce disclosure of memorized training content.
+        control_state: not_recorded
+      - id: AML.M0041
+        name: Privacy-Preserving AI Training and Inference
+        description: "Use privacy-preserving mechanisms to limit model memorization of individual training records and their influence on outputs, reducing the ability to elicit training content."
+        control_state: not_recorded
+questions:
+  - subject:
+      asset_id: ra4-model
+      type: model
+      name: Fine-tuned payments model
+    attribute: data_sensitivity
+    label: Data sensitivity
+    question: "What is the most sensitive information it handles or can reach - public, internal, confidential or restricted?"
+    techniques: []
+    rules: []
+    used_by_score: true
+  - subject:
+      asset_id: ra4-model
+      type: model
+      name: Fine-tuned payments model
+    attribute: internet_exposed
+    label: Reachable from the internet
+    question: "Can it be reached from the public internet, even if a password or key is needed?"
+    techniques:
+      - AML.T0000.003
+      - AML.T0006
+      - AML.T0006.002
+      - AML.T0049
+    rules:
+      - R-0700
+      - R-0701
+    used_by_score: false
+score:
+  total: 304
+  potential: 84
+  rating: critical
+  potential_rating: high
+  assumptions:
+    - attribute: data_sensitivity
+      assumed: restricted
+      reason: "data_sensitivity not answered, assumed restricted"

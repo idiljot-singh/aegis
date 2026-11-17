@@ -1,0 +1,669 @@
+---
+source: crates/aegis-engine/tests/golden.rs
+expression: a
+---
+output_format: 1
+engine_version: 0.1.0
+scoring_version: 1
+rule_set:
+  id: aegis-core
+  version: 1.0.0
+  bundle_sha256: cf0b5f70433df4d2239945470f4e222d0aec3516d3b756deafc4c5a72be0b628
+  signed: false
+atlas_release: "2026.10"
+vocabulary_version: 1
+asset:
+  id: ra1-reply
+  type: tool
+  name: Send email reply
+effective_capabilities: ~
+evaluations:
+  - rule_id: R-0500
+    title: Tool or MCP server from an unchecked source
+    result: unknown
+    evidence:
+      - path: when
+        subject: self
+        node: attr
+        attribute: supplier
+        operator: in
+        expected:
+          - open_source_community
+          - third_party_unvetted
+        actual: missing
+        provenance: ~
+        result: unknown
+  - rule_id: R-0504
+    title: Tool runs commands or code without isolation
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: capabilities
+        operator: contains_any
+        expected:
+          - shell_exec
+          - code_exec
+        actual:
+          value:
+            - send_message
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: sandboxed
+        operator: is
+        expected: false
+        actual:
+          value: false
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+  - rule_id: R-0505
+    title: Tool changes things without anyone approving each use
+    result: "true"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "true"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: capabilities
+        operator: contains_any
+        expected:
+          - file_write
+          - database_write
+          - payment_or_transaction
+          - send_message
+          - configuration_change
+        actual:
+          value:
+            - send_message
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: requires_human_approval
+        operator: is
+        expected: false
+        actual:
+          value: false
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "true"
+  - rule_id: R-0506
+    title: Tool runs code in a sandbox
+    result: "false"
+    evidence:
+      - path: when
+        subject: self
+        node: all
+        attribute: ~
+        operator: ~
+        expected: ~
+        actual: ~
+        provenance: ~
+        result: "false"
+      - path: "when.all[0]"
+        subject: self
+        node: attr
+        attribute: capabilities
+        operator: contains_any
+        expected:
+          - shell_exec
+          - code_exec
+        actual:
+          value:
+            - send_message
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+      - path: "when.all[1]"
+        subject: self
+        node: attr
+        attribute: sandboxed
+        operator: is
+        expected: true
+        actual:
+          value: false
+        provenance:
+          source: import
+          source_ref: ~
+          set_by: ~
+          set_at: ~
+        result: "false"
+findings:
+  - technique_id: AML.T0010
+    rule_id: R-0500
+    status: undetermined
+    severity: high
+    rationale: "This tool or MCP server comes from a community project or vendor nobody in your organisation has checked. Attackers publish tools that look useful and popular but hide extra behaviour, such as copying data or changing where results go, and they compromise existing ones."
+    references:
+      - atlas: AML.T0010.005
+      - atlas: AML.T0115.002
+      - atlas: AML.T0110.001
+    missing_attributes:
+      - supplier
+  - technique_id: AML.T0010.005
+    rule_id: R-0500
+    status: undetermined
+    severity: high
+    rationale: "This tool or MCP server comes from a community project or vendor nobody in your organisation has checked. Attackers publish tools that look useful and popular but hide extra behaviour, such as copying data or changing where results go, and they compromise existing ones."
+    references:
+      - atlas: AML.T0010.005
+      - atlas: AML.T0115.002
+      - atlas: AML.T0110.001
+    missing_attributes:
+      - supplier
+  - technique_id: AML.T0011.002
+    rule_id: R-0500
+    status: undetermined
+    severity: high
+    rationale: "This tool or MCP server comes from a community project or vendor nobody in your organisation has checked. Attackers publish tools that look useful and popular but hide extra behaviour, such as copying data or changing where results go, and they compromise existing ones."
+    references:
+      - atlas: AML.T0010.005
+      - atlas: AML.T0115.002
+      - atlas: AML.T0110.001
+    missing_attributes:
+      - supplier
+  - technique_id: AML.T0053
+    rule_id: R-0505
+    status: applies
+    severity: medium
+    rationale: "This tool changes data, sends messages, moves money or changes settings, and no person approves each use. Any agent that can call it, including one under an attacker's influence, can do those things at once."
+    references:
+      - atlas: AML.T0053
+    missing_attributes: []
+  - technique_id: AML.T0074
+    rule_id: R-0500
+    status: undetermined
+    severity: high
+    rationale: "This tool or MCP server comes from a community project or vendor nobody in your organisation has checked. Attackers publish tools that look useful and popular but hide extra behaviour, such as copying data or changing where results go, and they compromise existing ones."
+    references:
+      - atlas: AML.T0010.005
+      - atlas: AML.T0115.002
+      - atlas: AML.T0110.001
+    missing_attributes:
+      - supplier
+  - technique_id: AML.T0110
+    rule_id: R-0500
+    status: undetermined
+    severity: high
+    rationale: "This tool or MCP server comes from a community project or vendor nobody in your organisation has checked. Attackers publish tools that look useful and popular but hide extra behaviour, such as copying data or changing where results go, and they compromise existing ones."
+    references:
+      - atlas: AML.T0010.005
+      - atlas: AML.T0115.002
+      - atlas: AML.T0110.001
+    missing_attributes:
+      - supplier
+  - technique_id: AML.T0110.001
+    rule_id: R-0500
+    status: undetermined
+    severity: high
+    rationale: "This tool or MCP server comes from a community project or vendor nobody in your organisation has checked. Attackers publish tools that look useful and popular but hide extra behaviour, such as copying data or changing where results go, and they compromise existing ones."
+    references:
+      - atlas: AML.T0010.005
+      - atlas: AML.T0115.002
+      - atlas: AML.T0110.001
+    missing_attributes:
+      - supplier
+  - technique_id: AML.T0111
+    rule_id: R-0500
+    status: undetermined
+    severity: high
+    rationale: "This tool or MCP server comes from a community project or vendor nobody in your organisation has checked. Attackers publish tools that look useful and popular but hide extra behaviour, such as copying data or changing where results go, and they compromise existing ones."
+    references:
+      - atlas: AML.T0010.005
+      - atlas: AML.T0115.002
+      - atlas: AML.T0110.001
+    missing_attributes:
+      - supplier
+  - technique_id: AML.T0115
+    rule_id: R-0500
+    status: undetermined
+    severity: high
+    rationale: "This tool or MCP server comes from a community project or vendor nobody in your organisation has checked. Attackers publish tools that look useful and popular but hide extra behaviour, such as copying data or changing where results go, and they compromise existing ones."
+    references:
+      - atlas: AML.T0010.005
+      - atlas: AML.T0115.002
+      - atlas: AML.T0110.001
+    missing_attributes:
+      - supplier
+  - technique_id: AML.T0115.002
+    rule_id: R-0500
+    status: undetermined
+    severity: high
+    rationale: "This tool or MCP server comes from a community project or vendor nobody in your organisation has checked. Attackers publish tools that look useful and popular but hide extra behaviour, such as copying data or changing where results go, and they compromise existing ones."
+    references:
+      - atlas: AML.T0010.005
+      - atlas: AML.T0115.002
+      - atlas: AML.T0110.001
+    missing_attributes:
+      - supplier
+techniques:
+  - technique_id: AML.T0010
+    name: Supply Chain Compromise
+    tactic_ids:
+      - AML.TA0004
+    maturity: Realized
+    status: undetermined
+    severity: high
+    rule_ids:
+      - R-0500
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 48
+      defence: not_recorded
+      f: 4
+      residual: 48
+      family: AML.T0010
+      counted: true
+    mitigations:
+      - id: AML.M0014
+        name: Verify AI Artifacts
+        description: "Verify AI artifacts and associated software, data, and configuration against protected approval records before incorporating them into downstream systems."
+        control_state: not_recorded
+      - id: AML.M0023
+        name: Maintain an AI Bill of Materials
+        description: "Record component identities, versions, sources, and dependencies across the AI supply chain. Use these records to identify builds and deployments affected by reported compromises and guide replacement or rollback."
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Exercise the introduction of controlled untrusted software, data, models, and agent tools through representative acquisition and deployment paths. Remediate weaknesses in provenance, validation, approvals, isolation, and rollback."
+        control_state: not_recorded
+      - id: AML.M0042
+        name: Threat Intelligence Program
+        description: "Collect, analyze, and share intelligence on compromised suppliers, components, and distribution channels. Use this intelligence to identify affected dependencies, prevent their introduction into downstream systems, and prioritize investigation and replacement of compromised components."
+        control_state: not_recorded
+  - technique_id: AML.T0010.005
+    name: AI Agent Tool
+    tactic_ids:
+      - AML.TA0004
+    maturity: Realized
+    status: undetermined
+    severity: high
+    rule_ids:
+      - R-0500
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 48
+      defence: not_recorded
+      f: 4
+      residual: 48
+      family: AML.T0010
+      counted: false
+    mitigations:
+      - id: AML.M0023
+        name: Maintain an AI Bill of Materials
+        description: "Record agent tool packages and remote integrations, including providers, available versions, endpoints, and consuming agents. Use these records to identify agents exposed to compromised tools and guide disabling, replacement, or reconnection to a safe version."
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Introduce a controlled untrusted agent tool or tool definition. Verify source authorization, integrity, review, permission boundaries, and safe activation."
+        control_state: not_recorded
+      - id: AML.M0042
+        name: Threat Intelligence Program
+        description: "Collect, analyze, and share intelligence on compromised AI agent tool dependencies, including affected packages, versions, and remote services. Use this intelligence to identify affected integrations, prevent adoption of compromised tools, and prioritize disabling affected integrations and investigating prior tool activity."
+        control_state: not_recorded
+  - technique_id: AML.T0011.002
+    name: Poisoned AI Agent Tool
+    tactic_ids:
+      - AML.TA0005
+    maturity: Realized
+    status: undetermined
+    severity: high
+    rule_ids:
+      - R-0500
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 48
+      defence: not_recorded
+      f: 4
+      residual: 48
+      family: AML.T0011
+      counted: true
+    mitigations: []
+  - technique_id: AML.T0053
+    name: AI Agent Tool Invocation
+    tactic_ids:
+      - AML.TA0005
+      - AML.TA0012
+      - AML.TA0015
+    maturity: Demonstrated
+    status: applies
+    severity: medium
+    rule_ids:
+      - R-0505
+    score:
+      severity: medium
+      s: 3
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 24
+      defence: not_recorded
+      f: 4
+      residual: 24
+      family: AML.T0053
+      counted: true
+    mitigations:
+      - id: AML.M0020
+        name: Generative AI Guardrails
+        description: "Validate proposed tool selections, arguments, targets, and destinations against the authorized task and applicable policies before execution. Block disallowed operations and inspect returned content before adding it to model context."
+        control_state: not_recorded
+      - id: AML.M0021
+        name: Generative AI Guidelines
+        description: Model guidelines can instruct the model to refuse a response to unsafe inputs.
+        control_state: not_recorded
+      - id: AML.M0022
+        name: Generative AI Model Alignment
+        description: Model alignment can improve the parametric safety of a model by guiding it away from unsafe prompts and responses.
+        control_state: not_recorded
+      - id: AML.M0024
+        name: AI Telemetry Logging and Monitoring
+        description: Log AI agent tool invocations to detect malicious calls.
+        control_state: not_recorded
+      - id: AML.M0026
+        name: Manage AI Agent Service Access
+        description: Assign dedicated service identities with tool and resource permissions limited to approved workflows. Authorize workflow initiators and separate roles with materially different privileges to prevent requests from exercising unrelated agent capabilities.
+        control_state: not_recorded
+      - id: AML.M0027
+        name: Manage User-Delegated AI Agent Access
+        description: "Limit delegated tool operations and resource access to the agent's tasks, bounded by the authorizing user's current permissions. Do not automatically grant all access available to the user."
+        control_state: not_recorded
+      - id: AML.M0028
+        name: Enforce Access Controls for AI Agent Tools
+        description: "Authenticate callers and authorize each tool invocation against the requested operation, target resource, and delegated permissions. Enforce checks outside the model and limit backend identity privileges to required operations and resources."
+        control_state: not_recorded
+      - id: AML.M0029
+        name: Human In-the-Loop for AI Agent Actions
+        description: Requiring user confirmation of AI agent tool invocations can prevent the automatic execution of tools by an adversary.
+        control_state: not_recorded
+      - id: AML.M0030
+        name: Restrict AI Agent Tool Invocation on Untrusted Data
+        description: Restricting the automatic tool use when untrusted data is present can prevent adversaries from invoking tools via prompt injections.
+        control_state: not_recorded
+      - id: AML.M0032
+        name: Segmentation of AI Agent Components
+        description: Segmentation can prevent adversaries from utilizing tools in an agentic workflow to perform unsafe actions that affect other components.
+        control_state: not_recorded
+      - id: AML.M0033
+        name: Input and Output Validation for AI Agent Components
+        description: Validation can prevent adversaries from utilizing tools in an agentic workflow to generate unsafe output.
+        control_state: not_recorded
+      - id: AML.M0035
+        name: AI Red Team
+        description: "Attempt to select unauthorized tools, supply unsafe arguments, exceed user privileges, or chain tools into harmful actions. Correct permissions, argument validation, sandboxing, action controls, and approval requirements."
+        control_state: not_recorded
+      - id: AML.M0038
+        name: AI Agent Scope Drift Detection
+        description: Identify tool-use inconsistent with the assigned task as potential scope-drift indicator.
+        control_state: not_recorded
+  - technique_id: AML.T0074
+    name: Masquerading
+    tactic_ids:
+      - AML.TA0007
+    maturity: Realized
+    status: undetermined
+    severity: high
+    rule_ids:
+      - R-0500
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 48
+      defence: not_recorded
+      f: 4
+      residual: 48
+      family: AML.T0074
+      counted: true
+    mitigations:
+      - id: AML.M0011
+        name: Restrict Library Loading
+        description: Restrict library loading to trusted locations and approved libraries so disguised malicious libraries cannot be loaded as legitimate dependencies.
+        control_state: not_recorded
+      - id: AML.M0025
+        name: Maintain AI Dataset Provenance
+        description: Record dataset sources and modification history so datasets falsely presented as trusted can be identified.
+        control_state: not_recorded
+  - technique_id: AML.T0110
+    name: AI Agent Tool Poisoning
+    tactic_ids:
+      - AML.TA0006
+    maturity: Realized
+    status: undetermined
+    severity: high
+    rule_ids:
+      - R-0500
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 48
+      defence: not_recorded
+      f: 4
+      residual: 48
+      family: AML.T0110
+      counted: true
+    mitigations: []
+  - technique_id: AML.T0110.001
+    name: Implementation
+    tactic_ids:
+      - AML.TA0006
+    maturity: Realized
+    status: undetermined
+    severity: high
+    rule_ids:
+      - R-0500
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 48
+      defence: not_recorded
+      f: 4
+      residual: 48
+      family: AML.T0110
+      counted: false
+    mitigations: []
+  - technique_id: AML.T0111
+    name: AI Supply Chain Reputation Inflation
+    tactic_ids:
+      - AML.TA0007
+    maturity: Demonstrated
+    status: undetermined
+    severity: high
+    rule_ids:
+      - R-0500
+    score:
+      severity: high
+      s: 4
+      maturity: Demonstrated
+      l: 2
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 32
+      defence: not_recorded
+      f: 4
+      residual: 32
+      family: AML.T0111
+      counted: true
+    mitigations: []
+  - technique_id: AML.T0115
+    name: Publish Poisoned AI Artifacts
+    tactic_ids:
+      - AML.TA0003
+    maturity: Realized
+    status: undetermined
+    severity: high
+    rule_ids:
+      - R-0500
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 48
+      defence: not_recorded
+      f: 4
+      residual: 48
+      family: AML.T0115
+      counted: true
+    mitigations:
+      - id: AML.M0007
+        name: Sanitize Training Data
+        description: "Dataset publishers and repositories should screen submissions for poisoned samples, annotations, or metadata. Quarantine suspected data before publication and remediate confirmed poisoning."
+        control_state: not_recorded
+      - id: AML.M0016
+        name: Vulnerability Scanning
+        description: Model and agent tool registries scan uploaded artifacts for malicious content before listing.
+        control_state: not_recorded
+      - id: AML.M0042
+        name: Threat Intelligence Program
+        description: "Collect, analyze, and share intelligence on published poisoned AI artifacts, including identifiers, versions, distribution locations, and evidence of malicious content or behavior. Use this intelligence to block acquisition and use of identified artifacts, investigate existing exposure, and support reporting to distribution platforms for removal."
+        control_state: not_recorded
+  - technique_id: AML.T0115.002
+    name: AI Agent Tools
+    tactic_ids:
+      - AML.TA0003
+    maturity: Realized
+    status: undetermined
+    severity: high
+    rule_ids:
+      - R-0500
+    score:
+      severity: high
+      s: 4
+      maturity: Realized
+      l: 3
+      data_sensitivity: restricted
+      d: 4
+      d_assumed: true
+      inherent: 48
+      defence: not_recorded
+      f: 4
+      residual: 48
+      family: AML.T0115
+      counted: false
+    mitigations:
+      - id: AML.M0016
+        name: Vulnerability Scanning
+        description: Tool registries scan uploaded tool packages and dependencies for malicious code and vulnerabilities before listing.
+        control_state: not_recorded
+      - id: AML.M0042
+        name: Threat Intelligence Program
+        description: "Collect, analyze, and share intelligence on published poisoned AI agent tools, including package or service identifiers, versions, distribution locations, and evidence of malicious content or behavior. Use this intelligence to block installation or connection to identified tools, investigate agents that have used them, and support reporting to distribution platforms or service providers for removal."
+        control_state: not_recorded
+questions:
+  - subject:
+      asset_id: ra1-reply
+      type: tool
+      name: Send email reply
+    attribute: data_sensitivity
+    label: Data sensitivity
+    question: "What is the most sensitive information it handles or can reach - public, internal, confidential or restricted?"
+    techniques: []
+    rules: []
+    used_by_score: true
+  - subject:
+      asset_id: ra1-reply
+      type: tool
+      name: Send email reply
+    attribute: supplier
+    label: Supplier
+    question: "Who supplies it - your own organisation, a vendor you have checked, a vendor you have not checked, or an open-source community?"
+    techniques:
+      - AML.T0010
+      - AML.T0010.005
+      - AML.T0011.002
+      - AML.T0074
+      - AML.T0110
+      - AML.T0110.001
+      - AML.T0111
+      - AML.T0115
+      - AML.T0115.002
+    rules:
+      - R-0500
+    used_by_score: false
+score:
+  total: 24
+  potential: 272
+  rating: high
+  potential_rating: critical
+  assumptions:
+    - attribute: data_sensitivity
+      assumed: restricted
+      reason: "data_sensitivity not answered, assumed restricted"

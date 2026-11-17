@@ -1,0 +1,30 @@
+[package]
+name = "aegis-engine-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+# Kept out of the main workspace: cargo-fuzz needs nightly and Linux.
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+aegis-data = { path = "../../aegis-data" }
+aegis-engine = { path = ".." }
+
+[[bin]]
+name = "rule_bundle"
+path = "fuzz_targets/rule_bundle.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "offline_file"
+path = "fuzz_targets/offline_file.rs"
+test = false
+doc = false
+bench = false
