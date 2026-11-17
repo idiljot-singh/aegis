@@ -15,7 +15,7 @@ use clap::{Parser, Subcommand, ValueEnum};
 /// Exit codes (A14).
 const RUNTIME: u8 = 1;
 const INVALID: u8 = 2;
-const BUNDLE: u8 = 3;
+pub(crate) const BUNDLE: u8 = 3;
 
 #[derive(Parser)]
 #[command(name = "aegis-cli", version, about = "AEGIS operator and rule tools")]
