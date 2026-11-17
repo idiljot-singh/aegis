@@ -648,7 +648,7 @@ pub fn actor(user: UserId) -> Actor {
     }
 }
 
-/// Count audit rows with `action` in a tenant.
+/// Count audit rows with `action` (empty: all) in a tenant.
 pub async fn audit_count(db: &Db, t: TenantId, action: &str) -> usize {
     let mut tx = db.begin_tenant(t).await.unwrap();
     let mut n = 0;
@@ -657,7 +657,7 @@ pub async fn audit_count(db: &Db, t: TenantId, action: &str) -> usize {
         let p = aegis_db::audit::list(
             &mut tx,
             &aegis_db::audit::AuditFilter {
-                action: Some(action.into()),
+                action: (!action.is_empty()).then(|| action.into()),
                 ..Default::default()
             },
             aegis_db::PageReq { limit: 200, after },
