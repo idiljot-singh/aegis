@@ -48,7 +48,9 @@ pub struct OperatorOrigin {
 impl OperatorOrigin {
     /// Parse the origin of an absolute URL.
     pub fn from_url(url: &str) -> Result<Self, NetError> {
-        let uri: http::Uri = url.parse().map_err(|_| NetError::Refused("malformed url"))?;
+        let uri: http::Uri = url
+            .parse()
+            .map_err(|_| NetError::Refused("malformed url"))?;
         origin_of(&uri)
     }
 }
@@ -178,7 +180,8 @@ pub fn is_private(ip: IpAddr) -> bool {
 impl Client {
     /// Build a client with the given policy. TLS uses the Mozilla roots (webpki-roots) and ring.
     pub fn new(policy: Policy) -> Result<Self, NetError> {
-        let roots = rustls::RootCertStore::from_iter(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
+        let roots =
+            rustls::RootCertStore::from_iter(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
         let tls = rustls::ClientConfig::builder_with_provider(Arc::new(
             rustls::crypto::ring::default_provider(),
         ))
@@ -302,7 +305,13 @@ mod tests {
         ] {
             assert!(is_always_refused(ip(s)), "{s}");
         }
-        for s in ["10.1.2.3", "172.16.0.1", "192.168.1.1", "100.64.0.1", "fc00::1"] {
+        for s in [
+            "10.1.2.3",
+            "172.16.0.1",
+            "192.168.1.1",
+            "100.64.0.1",
+            "fc00::1",
+        ] {
             assert!(is_private(ip(s)), "{s}");
             assert!(!is_always_refused(ip(s)), "{s}");
         }
