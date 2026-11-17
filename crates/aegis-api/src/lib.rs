@@ -243,7 +243,8 @@ pub fn router(state: AppState) -> Router {
             state.clone(),
             middleware::guard,
         ));
-    api.fallback(middleware::fallback)
+    api.method_not_allowed_fallback(middleware::method_not_allowed)
+        .fallback(middleware::fallback)
         .layer(axum::middleware::from_fn_with_state(
             state.clone(),
             middleware::outer,
@@ -379,6 +380,33 @@ pub fn openapi_json() -> Result<String, String> {
             };
             if let Some(o) = op.as_object_mut() {
                 o.insert("x-aegis-permission".into(), Value::from(route.perm.as_str()));
+                let mut extra: Vec<(&str, &str)> = Vec::new();
+                if route.perm != Perm::Public {
+                    extra.extend([
+                        ("401", "`unauthenticated`"),
+                        ("403", "`forbidden` or `csrf_failed`"),
+                        ("429", "`rate_limited`"),
+                        ("500", "`internal`"),
+                    ]);
+                }
+                if route.body {
+                    extra.extend([
+                        ("413", "`payload_too_large`"),
+                        ("415", "`unsupported_media_type`"),
+                        ("422", "`validation_failed`"),
+                    ]);
+                }
+                let responses = o
+                    .entry("responses")
+                    .or_insert_with(|| Value::Object(Default::default()));
+                if let Some(r) = responses.as_object_mut() {
+                    for (code, desc) in extra {
+                        r.entry(code).or_insert_with(|| {
+                            serde_json::json!({ "description": desc, "content": { "application/problem+json": {
+                                "schema": { "$ref": "#/components/schemas/Problem" } } } })
+                        });
+                    }
+                }
                 seen += 1;
             }
         }
