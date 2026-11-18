@@ -52,7 +52,7 @@ Run on 18 November 2026 by the orchestrator on the build machine (Windows 11, Ru
 
 ## OIDC review (`crates/aegis-api/src/oidc.rs`, `jsonwebtoken` 12 in place of `openidconnect`)
 
-Checked: issuer exact match at discovery and in the token; every endpoint on the issuer's origin; IdP calls only through `aegis-net`; PKCE S256 (RFC 7636 vector tested); algorithms limited to RS256, PS256, ES256 (no `none`, no HMAC) and the key family must match; `exp`, `iss`, `aud`, `sub` required with 60 s leeway; `iat` not in the future; `azp` checked when present; nonce present and compared in constant time; unknown `kid` refreshes keys at most once per 60 s; client secret sent with `client_secret_basic` and form-encoded; no token or claim values in errors. Accepted. Two low notes, L1 and L2.
+Checked: issuer exact match at discovery and in the token; every endpoint on the issuer's origin; IdP calls only through `aegis-net`; PKCE S256 (RFC 7636 vector tested); algorithms limited to RS256, PS256, ES256 (no `none`, no HMAC) and the key family must match; `exp`, `iss`, `aud`, `sub` required with 60 s leeway; `iat` not in the future; `azp` checked when present; nonce present and compared in constant time; unknown `kid` refreshes keys at most once per 60 s; client secret sent with `client_secret_basic` and form-encoded; no token or claim values in errors. Accepted. Two low notes, L1 and L2, both fixed after the gate.
 
 ## API deviations from the handoff (confirmed)
 
@@ -61,7 +61,7 @@ Checked: issuer exact match at discovery and in the token; every endpoint on the
 | `503 idp_unavailable` on login before discovery succeeds | Accepted, clearer than a 500; `/readyz` already reports not ready |
 | `413` for a body on a route that takes none | Accepted; the handoff says such routes reject a body without naming the code |
 | `414` and `405` returned as problem JSON | Accepted; consistent error format |
-| No audit row when `select-tenant` fails the `Origin` check | Accepted: there is no session or tenant yet, and a cross-site post does not carry the `SameSite=Lax` login cookie. Revisit with NULL-tenant security events (L4) |
+| No audit row when `select-tenant` fails the `Origin` check | Accepted: there is no session or tenant yet, and a cross-site post does not carry the `SameSite=Lax` login cookie (L4) |
 | Vocabulary served as objects keyed by name, values sorted | Accepted; `openapi.json` is the contract. Frontend builder to note in WP 2.4 |
 | `GET /session` pages through members to find the caller | Accepted: correct, tenants are small; add a single-member query if member lists grow |
 
@@ -72,10 +72,10 @@ No critical, high or medium findings in shipped code.
 | ID | Severity | Finding | Action |
 |---|---|---|---|
 | G1 | Open | Fuzz smoke passes in CI; the 1-hour run per target is owed | Run 1 hour per target (manual CI dispatch or a Linux machine) before the phase 2 gate |
-| L1 | Low | ID tokens with several audiences and no `azp` are accepted (OIDC Core says SHOULD check). One IdP per deployment limits the risk | Reject multi-audience tokens without `azp` in WP 2.3 |
-| L2 | Low | `iat` has no upper age limit; `exp` alone bounds replay of a stolen ID token, and the nonce binds it to one login attempt | Consider a 10-minute `iat` age limit with L1 |
+| L1 | Fixed | ID tokens with several audiences and no `azp` were accepted (OIDC Core 3.1.3.7) | Fixed 2026-11-18: rejected; `oidc.rs` bad-token case added |
+| L2 | Fixed | `iat` had no age limit | Fixed 2026-11-18: `iat` older than 10 minutes rejected; test case added |
 | L3 | Low | `npm audit` with development tools: 13 findings (7 high) in `picomatch` (no fixed release exists) and `minimatch`, reached only through Vite, Vitest and typescript-eslint on our own glob patterns. CI now audits shipped code only at `high` | Re-check each phase gate; upgrade when fixed releases exist |
-| L4 | Low | Cross-origin `select-tenant` refusals are logged but not audited | Phase 2: NULL-tenant `authz.denied` rows, like `auth.login_denied` |
+| L4 | Closed, no change | Cross-origin `select-tenant` refusals are in the request log but not the audit log | Kept on purpose: such a request carries no login cookie (`SameSite=Lax`), so it is anonymous, and audit rows from anonymous requests would let anyone grow the audit log. `auth.login_denied` rows differ: they follow a valid IdP token |
 | I1 | Info | RUSTSEC-2026-0543 (chrono unmaintained, no vulnerability) stays ignored | Revisit at the phase 8 audit; replacing chrono needs an ADR |
 | I2 | Info | Carried from phase 0: L1 favicon (phase 2), L2 `IdChanges::resolve` text comparison | Unchanged |
 
