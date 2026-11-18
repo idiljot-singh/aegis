@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AEGIS explainer</title>
+<style>
+  :root { --bg:#0b1220; --panel:#121b2e; --line:#24314d; --text:#e8eefb; --muted:#8fa0c2;
+          --cyan:#3fd0e0; --amber:#f5b041; --red:#ef5b5b; --green:#4cd38a; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:1920px; height:1080px; overflow:hidden; background:var(--bg); color:var(--text);
+    font-family:"Segoe UI", Inter, system-ui, sans-serif; }
+  body { background: radial-gradient(1200px 700px at 70% 20%, #13213d 0%, var(--bg) 60%); }
+  .scene { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; opacity:0; }
+  h1 { font-size:84px; font-weight:700; letter-spacing:-1px; text-align:center; line-height:1.1; }
+  h2 { font-size:60px; font-weight:650; text-align:center; line-height:1.15; }
+  .sub { font-size:34px; color:var(--muted); margin-top:28px; text-align:center; }
+  .accent { color:var(--cyan); } .amber { color:var(--amber); }
+  .row { display:flex; gap:48px; align-items:center; justify-content:center; }
+  .card { background:var(--panel); border:2px solid var(--line); border-radius:22px; padding:30px 38px; }
+  .chip { background:var(--panel); border:2px solid var(--line); border-radius:999px; padding:18px 34px;
+    font-size:34px; }
+  .k { color:var(--muted); } .yes { color:var(--green); font-weight:600; }
+  table { border-collapse:collapse; font-size:30px; }
+  td { padding:14px 22px; border-bottom:1px solid var(--line); }
+  .mono { font-family:Consolas, "Cascadia Mono", monospace; }
+  .badge { border-radius:10px; padding:6px 16px; font-size:26px; font-weight:700; }
+  .crit { background:#5a1e24; color:#ff9a9a; } .high { background:#5a3b12; color:#ffd08a; }
+  .und { background:#24314d; color:#b9c6e4; }
+  .node { width:250px; height:250px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:40px; font-weight:700; background:var(--panel); border:3px solid var(--cyan); }
+  svg text { font-family:"Segoe UI", Inter, sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- 1 hook -->
+<section class="scene" id="s1">
+  <div class="row" style="margin-bottom:60px">
+    <div class="chip f" data-in="0.3">Support agent</div>
+    <div class="chip f" data-in="0.7">Coding agent</div>
+    <div class="chip f" data-in="1.1">Research agent</div>
+  </div>
+  <h1 class="f" data-in="1.6">Which attacks apply to<br><span class="accent">each of your AI agents?</span></h1>
+</section>
+
+<!-- 2 problem -->
+<section class="scene" id="s2">
+  <svg width="1500" height="640" viewBox="0 0 1500 640">
+    <g class="f" data-in="0.2">
+      <circle cx="750" cy="320" r="120" fill="#121b2e" stroke="#3fd0e0" stroke-width="4"/>
+      <text x="750" y="335" fill="#e8eefb" font-size="44" font-weight="700" text-anchor="middle">AI agent</text>
+    </g>
+    <g class="f" data-in="0.9">
+      <line x1="640" y1="270" x2="300" y2="120" stroke="#ef5b5b" stroke-width="4" stroke-dasharray="14 10"/>
+      <rect x="60" y="70" width="300" height="90" rx="18" fill="#121b2e" stroke="#ef5b5b" stroke-width="3"/>
+      <text x="210" y="128" fill="#e8eefb" font-size="34" text-anchor="middle">Outside email</text>
+    </g>
+    <g class="f" data-in="1.6">
+      <line x1="870" y1="270" x2="1200" y2="120" stroke="#ef5b5b" stroke-width="4" stroke-dasharray="14 10"/>
+      <rect x="1140" y="70" width="300" height="90" rx="18" fill="#121b2e" stroke="#ef5b5b" stroke-width="3"/>
+      <text x="1290" y="128" fill="#e8eefb" font-size="34" text-anchor="middle">Tool calls</text>
+    </g>
+    <g class="f" data-in="2.3">
+      <line x1="750" y1="440" x2="750" y2="520" stroke="#ef5b5b" stroke-width="4" stroke-dasharray="14 10"/>
+      <rect x="560" y="520" width="380" height="90" rx="18" fill="#121b2e" stroke="#ef5b5b" stroke-width="3"/>
+      <text x="750" y="578" fill="#e8eefb" font-size="34" text-anchor="middle">Customer data</text>
+    </g>
+  </svg>
+  <h2 class="f" data-in="4.3" style="margin-top:20px">Every capability is <span class="amber">a new way in.</span></h2>
+</section>
+
+<!-- 3 how -->
+<section class="scene" id="s3">
+  <h2 class="f" data-in="0.1" style="margin-bottom:56px">Start from <span class="accent">your own AI systems</span></h2>
+  <div class="row">
+    <div class="card f" data-in="0.6" style="width:560px;font-size:30px;line-height:1.9">
+      <div style="font-size:34px;font-weight:700;margin-bottom:10px">Support inbox assistant</div>
+      <div class="f" data-in="1.2"><span class="k">Reads outside email</span> &nbsp;<span class="yes">yes</span></div>
+      <div class="f" data-in="1.6"><span class="k">Can send email</span> &nbsp;<span class="yes">yes</span></div>
+      <div class="f" data-in="2.0"><span class="k">Updates the CRM</span> &nbsp;<span class="yes">yes</span></div>
+      <div class="f" data-in="2.4"><span class="k">Data sensitivity</span> &nbsp;<span class="amber">confidential</span></div>
+    </div>
+    <div class="f" data-in="7.8" style="font-size:80px;color:var(--cyan)">&rarr;</div>
+    <div class="card f" data-in="8.4" style="text-align:center;width:330px">
+      <div style="font-size:36px;font-weight:700">Signed<br>rule set</div>
+      <div class="k" style="font-size:26px;margin-top:10px">97 reviewed rules</div>
+    </div>
+    <div class="f" data-in="9.6" style="font-size:80px;color:var(--cyan)">&rarr;</div>
+    <div class="card f" data-in="10.2" style="text-align:center;width:360px;border-color:var(--cyan)">
+      <div style="font-size:36px;font-weight:700">MITRE ATLAS</div>
+      <div class="k" style="font-size:26px;margin-top:10px">public knowledge base<br>of attacks on AI</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 threat profile (real results for reference agent RA-1) -->
+<section class="scene" id="s4">
+  <div class="card f" data-in="0.1" style="width:1500px;padding:40px 50px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+      <div style="font-size:42px;font-weight:700">Threat profile &middot; Support inbox assistant</div>
+      <span class="badge crit" style="font-size:32px">CRITICAL</span>
+    </div>
+    <table style="width:100%">
+      <tr class="f" data-in="2.6"><td class="mono">AML.T0086</td><td>Exfiltration via AI Agent Tool Invocation</td><td><span class="badge crit">critical</span></td><td class="mono k">R-0004</td></tr>
+      <tr class="f" data-in="3.1"><td class="mono">AML.T0051.001</td><td>LLM Prompt Injection: Indirect</td><td><span class="badge high">high</span></td><td class="mono k">R-0020</td></tr>
+      <tr class="f" data-in="3.6"><td class="mono">AML.T0052.000</td><td>Spearphishing via Social Engineering LLM</td><td><span class="badge high">high</span></td><td class="mono k">R-0006</td></tr>
+      <tr class="f" data-in="4.1"><td class="mono">AML.T0054</td><td>LLM Jailbreak</td><td><span class="badge high">high</span></td><td class="mono k">R-0021</td></tr>
+      <tr class="f" data-in="4.6"><td class="mono">AML.T0011.002</td><td>Poisoned AI Agent Tool</td><td><span class="badge und">open question</span></td><td class="mono k">R-0030</td></tr>
+    </table>
+  </div>
+  <div class="row" style="margin-top:44px">
+    <div class="chip f" data-in="7.4">Same facts, <span class="accent">same answer</span></div>
+    <div class="chip f" data-in="10.5">Every finding <span class="accent">names its rule</span></div>
+  </div>
+</section>
+
+<!-- 5 trust -->
+<section class="scene" id="s5">
+  <div class="row" style="align-items:stretch">
+    <div class="card f" data-in="0.2" style="width:640px;text-align:center;padding:50px">
+      <div style="font-size:90px">&#9878;</div>
+      <div style="font-size:44px;font-weight:700;margin-top:10px">Rules, not guesses</div>
+      <div class="sub" style="font-size:30px">No AI model decides your risk</div>
+    </div>
+    <div class="card f" data-in="2.8" style="width:640px;text-align:center;padding:50px">
+      <div style="font-size:90px">&#128274;</div>
+      <div style="font-size:44px;font-weight:700;margin-top:10px">Isolated by design</div>
+      <div class="sub" style="font-size:30px">Your data never mixes with<br>another customer's</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 coming next -->
+<section class="scene" id="s6">
+  <h2 class="f" data-in="0.1" style="margin-bottom:56px">Coming next</h2>
+  <div class="row" style="flex-wrap:wrap;width:1500px;gap:32px">
+    <div class="chip f" data-in="1.2">Controls &amp; evidence</div>
+    <div class="chip f" data-in="1.9">Heatmaps</div>
+    <div class="chip f" data-in="2.6">Compliance reports</div>
+    <div class="chip f" data-in="3.3">Threat intelligence</div>
+  </div>
+</section>
+
+<!-- 7 brand -->
+<section class="scene" id="s7">
+  <svg class="f" data-in="0.1" width="190" height="220" viewBox="0 0 100 116">
+    <path d="M50 4 L92 20 V54 C92 82 72 102 50 112 C28 102 8 82 8 54 V20 Z" fill="#121b2e" stroke="#3fd0e0" stroke-width="5"/>
+    <path d="M32 58 L45 71 L70 44" fill="none" stroke="#3fd0e0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <h1 class="f" data-in="0.5" style="font-size:130px;letter-spacing:8px;margin-top:30px">AEGIS</h1>
+  <div class="sub f" data-in="1.2" style="font-size:44px">Know your AI attack surface.</div>
+</section>
+
+<script>
+// Scene start times in seconds; set from the voiceover pauses by render.py.
+window.SCENES = window.SCENES || [0, 5.0, 14.6, 28.8, 41.8, 47.5, 52.9];
+window.END = window.END || 60;
+const FADE = 0.45;
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => 1 - Math.pow(1 - x, 3);
+window.render = function (t) {
+  const scenes = document.querySelectorAll('.scene');
+  scenes.forEach((s, i) => {
+    const a = SCENES[i], b = i + 1 < SCENES.length ? SCENES[i + 1] : END + 1;
+    const op = Math.min(clamp((t - a) / FADE), clamp((b - t) / FADE));
+    s.style.opacity = op;
+    s.querySelectorAll('.f').forEach((el) => {
+      const p = ease(clamp((t - a - parseFloat(el.dataset.in || 0)) / 0.6));
+      el.style.opacity = p;
+      el.style.transform = `translateY(${(1 - p) * 24}px)`;
+    });
+  });
+};
+render(0);
+</script>
+</body>
+</html>
