@@ -29,6 +29,8 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       # --include-ignored also runs the aegis-db testcontainers suites (PostgreSQL 16; the runner has Docker).
       - run: cargo test --workspace --locked -- --include-ignored
+      - name: OpenAPI freshness
+        run: cargo run -q --locked -p aegis-api -- openapi > docs/api/openapi.json && git diff --exit-code docs/api/openapi.json
       - name: No session-level tenant setting (handoff B9)
         shell: bash
         run: |
@@ -61,6 +63,32 @@ jobs:
               || { echo "::error::$m needs [lints] workspace = true"; exit 1; }
           done
 
+  fuzz:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: crates/aegis-engine
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install nightly --profile minimal
+      - run: cargo install cargo-fuzz@0.12.0 --locked
+      - name: Seed corpora (real rules, golden inputs)
+        run: |
+          set -euo pipefail
+          mkdir -p fuzz/corpus/rule_bundle fuzz/corpus/offline_file
+          r=../../rules
+          { cat $r/ruleset.yaml; printf '\0'; cat $r/vocabulary.yaml; printf '\0'; cat $r/coverage.yaml
+            for f in $r/mapping/*.yaml; do printf '\0'; cat "$f"; done; } > fuzz/corpus/rule_bundle/real
+          for d in tests/golden/*/; do cp "$d/input.yaml" "fuzz/corpus/offline_file/$(basename "$d")"; done
+      - name: Fuzz smoke, 60 s per target
+        run: |
+          set -euo pipefail
+          for t in rule_bundle offline_file; do
+            cargo +nightly fuzz run "$t" -- -max_total_time=60 -timeout=1
+          done
+
   supply-chain:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -90,7 +118,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - run: npm audit --audit-level=high
+      # Shipped code only: dev tooling has advisories with no fixed release (phase 1 gate, L-finding).
+      - run: npm audit --omit=dev --audit-level=high
 
   sbom:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

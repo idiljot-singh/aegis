@@ -429,26 +429,20 @@ fn rules_fingerprint(dir: &Path) -> Result<(), Fail> {
 }
 
 fn tenant_create(name: String, admin_email: String, invite_days: u32) -> Result<(), Fail> {
-    // ponytail: aegis-db's create_tenant fixes the invitation at 7 days and has no tenant count;
-    // both need a function in aegis-db before the other values and the self-hosted check work.
-    if invite_days != 7 {
-        return Err(Fail::invalid(
-            "--invite-days: only 7 is supported until aegis-db takes the value",
-        ));
-    }
-    if std::env::var("AEGIS_EDITION").is_ok_and(|v| v == "self_hosted") {
-        return Err(Fail::runtime(
-            "self-hosted edition: cannot yet check for an existing tenant; refusing to create one",
-        ));
-    }
+    let self_hosted = std::env::var("AEGIS_EDITION").is_ok_and(|v| v == "self_hosted");
     if name.trim().is_empty() || name.chars().count() > 200 || !admin_email.contains('@') {
         return Err(Fail::invalid(
             "a name of 1 to 200 characters and an email address are required",
         ));
     }
     owner(|db| async move {
+        if self_hosted && db.tenant_count().await.map_err(Fail::runtime)? > 0 {
+            return Err(Fail::runtime(
+                "self-hosted edition: a tenant already exists; refusing to create another",
+            ));
+        }
         let t = db
-            .create_tenant(&name, &admin_email)
+            .create_tenant_with(&name, &admin_email, invite_days)
             .await
             .map_err(Fail::runtime)?;
         println!("{}", t.tenant_id);

@@ -214,13 +214,32 @@ impl OwnerDb {
         Ok(problems)
     }
 
-    /// `aegis-cli tenant create`: the tenant plus an admin invitation (7 days), audit `tenant.create`
-    /// with actor `system`, in one transaction.
+    /// [`OwnerDb::create_tenant_with`] with the default 7-day invitation.
     pub async fn create_tenant(
         &self,
         name: &str,
         admin_email: &str,
     ) -> Result<CreatedTenant, DbError> {
+        self.create_tenant_with(name, admin_email, 7).await
+    }
+
+    /// Number of tenants (the owner role bypasses row-level security). Used by the self-hosted
+    /// one-tenant check.
+    pub async fn tenant_count(&self) -> Result<i64, DbError> {
+        Ok(sqlx::query_scalar("SELECT count(*) FROM tenants")
+            .fetch_one(&self.pool)
+            .await?)
+    }
+
+    /// `aegis-cli tenant create`: the tenant plus an admin invitation valid `invite_days` days,
+    /// audit `tenant.create` with actor `system`, in one transaction.
+    pub async fn create_tenant_with(
+        &self,
+        name: &str,
+        admin_email: &str,
+        invite_days: u32,
+    ) -> Result<CreatedTenant, DbError> {
+        let days = i32::try_from(invite_days).unwrap_or(i32::MAX);
         let tenant_id = TenantId(Uuid::now_v7());
         let invitation_id = Uuid::now_v7();
         let mut tx = self.pool.begin().await?;
@@ -235,11 +254,12 @@ impl OwnerDb {
             .await?;
         sqlx::query(
             "INSERT INTO invitations (id, tenant_id, email, role, expires_at)
-             VALUES ($1, $2, $3, 'admin', now() + interval '7 days')",
+             VALUES ($1, $2, $3, 'admin', now() + make_interval(days => $4))",
         )
         .bind(invitation_id)
         .bind(tenant_id)
         .bind(admin_email)
+        .bind(days)
         .execute(&mut *tx)
         .await?;
         audit::insert(
