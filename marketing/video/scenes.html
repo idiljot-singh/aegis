@@ -4,142 +4,185 @@
 <meta charset="utf-8">
 <title>AEGIS explainer</title>
 <style>
-  :root { --bg:#0b1220; --panel:#121b2e; --line:#24314d; --text:#e8eefb; --muted:#8fa0c2;
-          --cyan:#3fd0e0; --amber:#f5b041; --red:#ef5b5b; --green:#4cd38a; }
+  :root { --bg:#0a1120; --panel:#111a2c; --line:#22304b; --text:#e9eef9; --muted:#8e9dbd;
+          --cyan:#3fd0e0; --amber:#f2b250; --red:#ef6262; --green:#4ccf8a; }
   * { box-sizing:border-box; margin:0; padding:0; }
   html, body { width:1920px; height:1080px; overflow:hidden; background:var(--bg); color:var(--text);
     font-family:"Segoe UI", Inter, system-ui, sans-serif; }
-  body { background: radial-gradient(1200px 700px at 70% 20%, #13213d 0%, var(--bg) 60%); }
+  body { background: radial-gradient(1300px 760px at 72% 18%, #12203b 0%, var(--bg) 62%); }
+  body::after { content:""; position:absolute; inset:0; pointer-events:none;
+    background-image: linear-gradient(rgba(63,208,224,.035) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(63,208,224,.035) 1px, transparent 1px);
+    background-size: 64px 64px; }
   .scene { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
-    justify-content:center; opacity:0; }
-  h1 { font-size:84px; font-weight:700; letter-spacing:-1px; text-align:center; line-height:1.1; }
-  h2 { font-size:60px; font-weight:650; text-align:center; line-height:1.15; }
-  .sub { font-size:34px; color:var(--muted); margin-top:20px; text-align:center; }
-  .accent { color:var(--cyan); } .amber { color:var(--amber); } .red { color:var(--red); }
+    justify-content:center; opacity:0; z-index:1; }
+  h1 { font-size:80px; font-weight:700; letter-spacing:-1px; text-align:center; line-height:1.12; }
+  h2 { font-size:56px; font-weight:650; text-align:center; line-height:1.18; letter-spacing:-.5px; }
+  .eyebrow { font-size:24px; letter-spacing:6px; text-transform:uppercase; color:var(--cyan); margin-bottom:22px; font-weight:600; }
+  .sub { font-size:32px; color:var(--muted); margin-top:20px; text-align:center; }
+  .accent { color:var(--cyan); } .amber { color:var(--amber); } .red { color:var(--red); } .green { color:var(--green); }
   .row { display:flex; gap:40px; align-items:center; justify-content:center; }
-  .card { background:var(--panel); border:2px solid var(--line); border-radius:24px; padding:30px 38px; }
-  .chip { background:var(--panel); border:2px solid var(--line); border-radius:999px; padding:18px 34px;
-    font-size:36px; display:flex; gap:14px; align-items:center; }
-  .icon { font-size:96px; line-height:1; }
-  .arrow { font-size:72px; color:var(--cyan); }
+  .card { background:linear-gradient(180deg,#131d31,#0f1828); border:1.5px solid var(--line); border-radius:20px; padding:30px 38px; }
+  .chip { background:var(--panel); border:1.5px solid var(--line); border-radius:14px; padding:18px 30px;
+    font-size:34px; display:flex; gap:20px; align-items:center; }
   .k { color:var(--muted); }
-  .badge { border-radius:10px; padding:4px 14px; font-size:24px; font-weight:700; white-space:nowrap; }
-  .crit { background:#5a1e24; color:#ff9a9a; } .high { background:#5a3b12; color:#ffd08a; }
-  .step { width:500px; min-height:470px; text-align:center; display:flex; flex-direction:column; align-items:center; }
-  .num { width:72px; height:72px; border-radius:50%; background:var(--cyan); color:#0b1220; font-size:40px;
-    font-weight:800; display:flex; align-items:center; justify-content:center; margin-bottom:18px; }
-  .step h3 { font-size:42px; margin:14px 0 18px; }
-  .step .line { font-size:28px; color:var(--muted); line-height:1.7; }
-  .finding { text-align:left; font-size:25px; line-height:1.35; padding:12px 0; border-top:1px solid var(--line); width:100%; }
+  svg.ic { fill:none; stroke:var(--cyan); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  svg.ic.red { stroke:var(--red); } svg.ic.green { stroke:var(--green); } svg.ic.amber { stroke:var(--amber); }
+  .arrow { width:70px; height:4px; background:linear-gradient(90deg,var(--line),var(--cyan)); position:relative; flex:none; }
+  .arrow::after { content:""; position:absolute; right:-2px; top:-8px; border-left:14px solid var(--cyan);
+    border-top:10px solid transparent; border-bottom:10px solid transparent; }
+  .arrow.red { background:linear-gradient(90deg,var(--line),var(--red)); } .arrow.red::after { border-left-color:var(--red); }
+  .badge { border-radius:8px; padding:3px 12px; font-size:20px; font-weight:700; letter-spacing:1px; white-space:nowrap; }
+  .crit { background:#4d1b22; color:#ff9b9b; } .high { background:#4d3412; color:#ffd08a; }
+  .ok { background:#123b2a; color:#8ff0bd; } .miss { background:#4d1b22; color:#ff9b9b; }
+  .step { width:392px; min-height:500px; display:flex; flex-direction:column; align-items:flex-start; padding:30px 30px; }
+  .num { font-size:20px; font-weight:700; letter-spacing:3px; color:var(--cyan); margin:18px 0 6px; }
+  .step h3 { font-size:38px; margin-bottom:18px; }
+  .step .line { font-size:24px; color:var(--muted); line-height:1.5; }
+  .item { width:100%; font-size:22px; line-height:1.35; padding:12px 0; border-top:1px solid var(--line); }
+  .item b { color:var(--text); font-weight:600; }
+  .bubble { border-radius:18px; padding:20px 26px; font-size:28px; line-height:1.4; max-width:640px; }
+  .q { background:#1b2a44; align-self:flex-end; }
+  .a { background:var(--panel); border:1.5px solid var(--cyan); align-self:flex-start; }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13v1M15 13v1M9.5 17h5"/><circle cx="12" cy="3.5" r="1"/></symbol>
+    <symbol id="mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+    <symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .6 3.2 2.4 3.5 5.2"/></symbol>
+    <symbol id="zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="msgwarn" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M13 8v4.5M13 15.5v.01"/></symbol>
+    <symbol id="dbout" viewBox="0 0 24 24"><ellipse cx="10" cy="5.5" rx="7" ry="2.5"/><path d="M3 5.5v12c0 1.4 3.1 2.5 7 2.5M17 5.5V10M3 11.5c0 1.4 3.1 2.5 7 2.5"/><path d="M15 17h7M19 14l3 3-3 3"/></symbol>
+    <symbol id="alert" viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4.5M12 17v.01"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2.5 20 6v6c0 5-3.4 8.6-8 9.5C7.4 20.6 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="doc" viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 12.5h7M8.5 16h5"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M2.5 5.5C5 4.3 8.5 4.3 12 6c3.5-1.7 7-1.7 9.5-.5v13c-2.5-1.2-6-1.2-9.5.5-3.5-1.7-7-1.7-9.5-.5z"/><path d="M12 6v13"/></symbol>
+    <symbol id="report" viewBox="0 0 24 24"><rect x="4.5" y="4" width="15" height="17" rx="2"/><path d="M9 2.8h6v2.4H9zM8 10h8M8 13.5h8M8 17h5"/></symbol>
+    <symbol id="defend" viewBox="0 0 24 24"><path d="M12 2.5 20 6v6c0 5-3.4 8.6-8 9.5C7.4 20.6 4 17 4 12V6z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10 11V9.5a2 2 0 0 1 4 0V11"/></symbol>
+    <symbol id="rules" viewBox="0 0 24 24"><path d="M4 6h10M4 12h10M4 18h10"/><path d="m17 5 1.5 1.5L21 4M17 11l1.5 1.5L21 10M17 17l1.5 1.5L21 16"/></symbol>
+    <symbol id="chat" viewBox="0 0 24 24"><path d="M21 11.5a8 8 0 0 1-8 8H5l-2 2V11.5a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8 10.5h8M8 14h5"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  </defs>
+</svg>
 
 <!-- 1 AI assistants at work -->
 <section class="scene" id="s1">
+  <div class="eyebrow f" data-in="0.1">AI at work</div>
   <h2 class="f" data-in="0.1" style="margin-bottom:70px">Your company is starting to use <span class="accent">AI assistants</span></h2>
-  <div class="row" style="gap:56px">
-    <div class="card f" data-in="0.8" style="text-align:center;border-color:var(--cyan)">
-      <div class="icon">&#129302;</div><div style="font-size:36px;font-weight:700;margin-top:10px">AI assistant</div>
+  <div class="row" style="gap:70px">
+    <div class="card f" data-in="0.8" style="text-align:center;padding:40px 54px;border-color:var(--cyan)">
+      <svg class="ic" width="120" height="120"><use href="#bot"/></svg>
+      <div style="font-size:34px;font-weight:600;margin-top:14px">AI assistant</div>
     </div>
-    <div style="display:flex;flex-direction:column;gap:26px">
-      <div class="chip f" data-in="3.6">&#9993;&#65039; Reads email</div>
-      <div class="chip f" data-in="4.3">&#128101; Looks up customers</div>
-      <div class="chip f" data-in="5.4">&#9889; Takes actions on its own</div>
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <div class="chip f" data-in="C1a"><svg class="ic" width="44" height="44"><use href="#mail"/></svg>Reads email</div>
+      <div class="chip f" data-in="C1b"><svg class="ic" width="44" height="44"><use href="#users"/></svg>Looks up customers</div>
+      <div class="chip f" data-in="C1c"><svg class="ic" width="44" height="44"><use href="#zap"/></svg>Acts on its own</div>
     </div>
   </div>
 </section>
 
 <!-- 2 the risk -->
 <section class="scene" id="s2">
-  <div class="row" style="gap:30px">
-    <div class="card f" data-in="1.5" style="text-align:center;width:330px;border-color:var(--red)">
-      <div class="icon">&#127917;</div><div style="font-size:32px;margin-top:10px">Anyone can send<br>it a message</div>
+  <div class="eyebrow f" data-in="0.1" style="color:var(--amber)">The risk</div>
+  <h2 class="f" data-in="0.1" style="margin-bottom:70px">Useful, <span class="amber">but easy to manipulate</span></h2>
+  <div class="row" style="gap:34px">
+    <div class="card f" data-in="C2a" style="text-align:center;width:340px;border-color:var(--red)">
+      <svg class="ic red" width="96" height="96"><use href="#msgwarn"/></svg>
+      <div style="font-size:30px;margin-top:12px">Anyone can send<br>it a message</div>
     </div>
-    <div class="arrow f red" data-in="2.5">&rarr;</div>
-    <div class="card f" data-in="2.8" style="text-align:center;width:300px">
-      <div class="icon">&#129302;</div><div style="font-size:32px;margin-top:10px">AI assistant<br><span class="k">gets tricked</span></div>
+    <div class="arrow red f" data-in="C2a"></div>
+    <div class="card f" data-in="C2b" style="text-align:center;width:320px">
+      <svg class="ic" width="96" height="96"><use href="#bot"/></svg>
+      <div style="font-size:30px;margin-top:12px">AI assistant<br><span class="k">is manipulated</span></div>
     </div>
-    <div class="arrow f red" data-in="4.3">&rarr;</div>
-    <div style="display:flex;flex-direction:column;gap:24px">
-      <div class="chip f" data-in="5.0" style="border-color:var(--red)">&#128228; Leaks data</div>
-      <div class="chip f" data-in="6.2" style="border-color:var(--red)">&#9888;&#65039; Does the wrong thing</div>
+    <div class="arrow red f" data-in="C2c"></div>
+    <div style="display:flex;flex-direction:column;gap:22px">
+      <div class="chip f" data-in="C2c" style="border-color:var(--red)"><svg class="ic red" width="44" height="44"><use href="#dbout"/></svg>Leaks data</div>
+      <div class="chip f" data-in="C2d" style="border-color:var(--red)"><svg class="ic red" width="44" height="44"><use href="#alert"/></svg>Does the wrong thing</div>
     </div>
   </div>
-  <h2 class="f" data-in="0.2" style="margin-top:70px;font-size:52px">Useful, <span class="amber">but easy to trick</span></h2>
 </section>
 
 <!-- 3 what AEGIS is -->
 <section class="scene" id="s3">
-  <svg class="f" data-in="0.1" width="170" height="200" viewBox="0 0 100 116">
-    <path d="M50 4 L92 20 V54 C92 82 72 102 50 112 C28 102 8 82 8 54 V20 Z" fill="#121b2e" stroke="#3fd0e0" stroke-width="5"/>
-    <path d="M32 58 L45 71 L70 44" fill="none" stroke="#3fd0e0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>
-  <h1 class="f" data-in="0.4" style="margin-top:30px">AEGIS is a <span class="accent">safety check</span><br>for your AI assistants</h1>
+  <svg class="ic f" data-in="0.1" width="170" height="170" style="stroke-width:1.3"><use href="#shield"/></svg>
+  <h1 class="f" data-in="0.3" style="margin-top:34px">AEGIS is a <span class="accent">safety check</span><br>for your AI assistants</h1>
 </section>
 
-<!-- 4 how it works: flow diagram -->
+<!-- 4 how it works: four-step flow -->
 <section class="scene" id="s4">
-  <h2 class="f" data-in="0.1" style="margin-bottom:50px;font-size:54px">How it works</h2>
-  <div class="row" style="gap:22px;align-items:stretch">
+  <div class="eyebrow f" data-in="0.1">How it works</div>
+  <div class="row" style="gap:14px;align-items:stretch;margin-top:10px">
     <div class="card step f" data-in="S1">
-      <div class="num">1</div><div class="icon">&#128221;</div><h3>Describe</h3>
-      <div class="line f" data-in="S1a">What does it read?</div>
-      <div class="line f" data-in="S1b">What can it do?</div>
-      <div class="line f" data-in="S1c">What data does it touch?</div>
+      <svg class="ic" width="64" height="64"><use href="#doc"/></svg>
+      <div class="num">STEP 1</div><h3>Describe</h3>
+      <div class="line">What does it read?<br>What can it do?<br>What data does it touch?</div>
     </div>
-    <div class="arrow f" data-in="S2" style="align-self:center">&rarr;</div>
+    <div class="arrow f" data-in="S2" style="align-self:center;width:40px"></div>
     <div class="card step f" data-in="S2">
-      <div class="num">2</div><div class="icon">&#128218;</div><h3>Check</h3>
-      <div class="line">against <b style="color:var(--text)">MITRE ATLAS</b>,<br>a public catalogue of<br>known attacks on AI</div>
+      <svg class="ic" width="64" height="64"><use href="#book"/></svg>
+      <div class="num">STEP 2</div><h3>Check</h3>
+      <div class="line">Against <b style="color:var(--text)">MITRE ATLAS</b>, the public catalogue of known attacks on AI</div>
     </div>
-    <div class="arrow f" data-in="S3" style="align-self:center">&rarr;</div>
-    <div class="card step f" data-in="S3" style="border-color:var(--cyan)">
-      <div class="num">3</div><div class="icon">&#128203;</div><h3>Report</h3>
-      <div class="finding f" data-in="S3a"><b>Tricked by a hidden instruction in an email</b> <span class="badge high">HIGH</span><br><span class="k">Why: it reads email from outside</span></div>
-      <div class="finding f" data-in="S3b"><b>Customer data sent to an outsider</b> <span class="badge crit">CRITICAL</span><br><span class="k">Why: it can send email</span></div>
+    <div class="arrow f" data-in="S3" style="align-self:center;width:40px"></div>
+    <div class="card step f" data-in="S3">
+      <svg class="ic" width="64" height="64"><use href="#report"/></svg>
+      <div class="num">STEP 3</div><h3>Report</h3>
+      <div class="item f" data-in="S3a"><b>Hidden instruction in an email</b><br><span class="badge high">HIGH</span></div>
+      <div class="item f" data-in="S3b"><b>Customer data sent out</b><br><span class="badge crit">CRITICAL</span></div>
+    </div>
+    <div class="arrow f" data-in="S4" style="align-self:center;width:40px"></div>
+    <div class="card step f" data-in="S4" style="border-color:var(--cyan)">
+      <svg class="ic" width="64" height="64"><use href="#defend"/></svg>
+      <div class="num">STEP 4</div><h3>Defend</h3>
+      <div class="item f" data-in="S4a"><b>Screen incoming content</b><br><span class="badge ok">IN PLACE</span></div>
+      <div class="item f" data-in="S4b"><b>Approval before sending</b><br><span class="badge miss">MISSING</span></div>
+      <div class="item f" data-in="S4c"><b>Evidence for auditors</b><br><span class="k">Stored and ready</span></div>
     </div>
   </div>
 </section>
 
-<!-- 5 trust -->
+<!-- 5 rules decide, assistant explains -->
 <section class="scene" id="s5">
-  <div class="row" style="align-items:stretch">
-    <div class="card f" data-in="0.2" style="width:640px;text-align:center;padding:50px">
-      <div class="icon">&#128257;</div>
-      <div style="font-size:44px;font-weight:700;margin-top:16px">Same answers,<br>same result</div>
+  <div class="row" style="gap:60px;align-items:stretch">
+    <div class="card f" data-in="0.2" style="width:600px;padding:48px">
+      <svg class="ic" width="80" height="80"><use href="#rules"/></svg>
+      <div style="font-size:42px;font-weight:700;margin-top:20px">Fixed rules decide<br>every risk</div>
+      <div class="sub f" data-in="C5a" style="text-align:left;font-size:30px">Same answers, same result</div>
     </div>
-    <div class="card f" data-in="3.0" style="width:640px;text-align:center;padding:50px">
-      <div class="icon">&#128269;</div>
-      <div style="font-size:44px;font-weight:700;margin-top:16px">Every finding<br>shows its reason</div>
-      <div class="sub f" data-in="5.0" style="font-size:30px">Auditors and customers can check it</div>
+    <div class="card f" data-in="C5b" style="width:760px;padding:40px;display:flex;flex-direction:column;gap:22px">
+      <div style="display:flex;gap:16px;align-items:center;font-size:26px" class="k">
+        <svg class="ic" width="40" height="40"><use href="#chat"/></svg>AI assistant &middot; explains, never decides</div>
+      <div class="bubble q f" data-in="C5c">Why is this risk high?</div>
+      <div class="bubble a f" data-in="C5d">The assistant reads email from outside, so a hidden instruction can reach it. Rule R-0020 applies.</div>
     </div>
   </div>
 </section>
 
-<!-- 6 the goal -->
+<!-- 6 quote -->
 <section class="scene" id="s6">
-  <h2 class="f" data-in="0.1" style="margin-bottom:60px">The goal</h2>
-  <div style="display:flex;flex-direction:column;gap:30px">
-    <div class="chip f" data-in="1.7" style="font-size:46px;padding:24px 44px">&#127919; Know your risks before attackers do</div>
-    <div class="chip f" data-in="4.1" style="font-size:46px;padding:24px 44px">&#128736;&#65039; Fix the most important ones first</div>
-  </div>
+  <svg class="ic f" data-in="0.1" width="110" height="110" style="stroke-width:1.3"><use href="#eye"/></svg>
+  <h1 class="f" data-in="0.3" style="margin-top:36px;font-weight:600">&ldquo;You can&rsquo;t defend<br>what you can&rsquo;t see.&rdquo;</h1>
 </section>
 
 <!-- 7 brand -->
 <section class="scene" id="s7">
-  <svg class="f" data-in="0.1" width="190" height="220" viewBox="0 0 100 116">
-    <path d="M50 4 L92 20 V54 C92 82 72 102 50 112 C28 102 8 82 8 54 V20 Z" fill="#121b2e" stroke="#3fd0e0" stroke-width="5"/>
-    <path d="M32 58 L45 71 L70 44" fill="none" stroke="#3fd0e0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>
-  <h1 class="f" data-in="0.5" style="font-size:130px;letter-spacing:8px;margin-top:30px">AEGIS</h1>
-  <div class="sub f" data-in="1.2" style="font-size:44px">Know your AI attack surface.</div>
+  <svg class="ic f" data-in="0.1" width="150" height="150" style="stroke-width:1.3"><use href="#shield"/></svg>
+  <h1 class="f" data-in="0.3" style="font-size:132px;letter-spacing:12px;margin-top:26px">AEGIS</h1>
+  <div class="f" data-in="0.9" style="font-size:38px;letter-spacing:2px;margin-top:6px">AI Exploit, Governance &amp; Intelligence Shield</div>
+  <div class="f" data-in="C7a" style="width:620px;height:1.5px;background:var(--line);margin:40px 0 30px"></div>
+  <div class="sub f" data-in="C7a" style="margin-top:0;font-size:32px">See every threat. Govern every agent. Prove every defence.</div>
 </section>
 
 <script>
-// Scene starts and named cue times (seconds from scene start), set from the voiceover pauses.
-window.SCENES = window.SCENES || [0, 6.95, 14.5, 17.7, 38.3, 45.5, 52.0];
-window.CUES = window.CUES || { S1: 2.1, S1a: 4.6, S1b: 5.5, S1c: 6.7, S2: 8.0, S3: 14.8, S3a: 17.1, S3b: 18.5 };
+// Scene starts (s) and cue times (s from scene start), set from the voiceover word timings.
+window.SCENES = window.SCENES || [0, 6.5, 13.9, 17.1, 37.6, 49.7, 52.2];
+window.CUES = window.CUES || { C1a: 3.5, C1b: 4.3, C1c: 5.36, C2a: 1.5, C2b: 4.2, C2c: 4.9, C2d: 6.0,
+  S1: 0.1, S2: 2.3, S3: 8.3, S3a: 10.5, S3b: 12.1, S4: 13.6, S4a: 14.9, S4b: 16.6, S4c: 18.9,
+  C5a: 2.7, C5b: 5.2, C5c: 7.7, C5d: 8.8, C7a: 4.4 };
 window.END = window.END || 60;
 const FADE = 0.45;
 const clamp = (x) => Math.max(0, Math.min(1, x));
@@ -152,7 +195,7 @@ window.render = function (t) {
     s.querySelectorAll('.f').forEach((el) => {
       const p = ease(clamp((t - a - at(el.dataset.in)) / 0.6));
       el.style.opacity = p;
-      el.style.transform = `translateY(${(1 - p) * 24}px)`;
+      el.style.transform = `translateY(${(1 - p) * 20}px)`;
     });
   });
 };
