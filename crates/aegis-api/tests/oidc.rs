@@ -168,7 +168,8 @@ async fn sign_in_flow() {
         .await;
     assert_eq!(r.header("location").as_deref(), Some("/sign-in?error=idp"));
 
-    // Bad tokens: wrong iss, aud, nonce, azp; expired; iat in the future; alg none; HS256.
+    // Bad tokens: wrong iss, aud, nonce, azp; expired; iat in the future or over 10 minutes old;
+    // several audiences without azp; alg none; HS256.
     let now = chrono::Utc::now().timestamp();
     let edits: Vec<(&str, Box<dyn Fn(&mut Value)>)> = vec![
         ("iss", Box::new(|c| c["iss"] = json!("http://evil.example"))),
@@ -177,6 +178,11 @@ async fn sign_in_flow() {
         ("azp", Box::new(|c| c["azp"] = json!("someone-else"))),
         ("exp", Box::new(move |c| c["exp"] = json!(now - 120))),
         ("iat", Box::new(move |c| c["iat"] = json!(now + 600))),
+        ("iat age", Box::new(move |c| c["iat"] = json!(now - 1200))),
+        (
+            "aud list without azp",
+            Box::new(|c| c["aud"] = json!([common::CLIENT_ID, "other"])),
+        ),
     ];
     for (name, edit) in &edits {
         let l = login(&fx, "/").await;

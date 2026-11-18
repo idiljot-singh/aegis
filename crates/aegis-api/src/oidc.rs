@@ -60,6 +60,8 @@ pub struct Oidc {
 const ALGS: [Algorithm; 3] = [Algorithm::RS256, Algorithm::PS256, Algorithm::ES256];
 const KEY_REFRESH: Duration = Duration::from_secs(60);
 const SKEW: i64 = 60;
+/// Oldest accepted `iat`: the token comes straight from the token endpoint.
+const MAX_AGE: i64 = 600;
 
 /// Percent-encode for query strings and forms (RFC 3986 unreserved kept).
 pub fn enc(s: &str) -> String {
@@ -93,6 +95,8 @@ struct Claims {
     iss: String,
     sub: String,
     iat: Option<i64>,
+    #[serde(default)]
+    aud: Value,
     nonce: Option<String>,
     azp: Option<String>,
     email: Option<String>,
@@ -304,10 +308,12 @@ impl Oidc {
             .claims;
         let now = chrono::Utc::now().timestamp();
         match c.iat {
-            Some(iat) if iat <= now + SKEW => {}
+            Some(iat) if iat <= now + SKEW && iat >= now - MAX_AGE => {}
             _ => return Err(OidcError::Invalid("iat")),
         }
-        if c.azp.as_deref().is_some_and(|a| a != self.client_id) {
+        // OIDC Core 3.1.3.7: several audiences need an azp naming this client.
+        let several = matches!(&c.aud, Value::Array(a) if a.len() > 1);
+        if several && c.azp.is_none() || c.azp.as_deref().is_some_and(|a| a != self.client_id) {
             return Err(OidcError::Invalid("azp"));
         }
         let sent = c.nonce.as_deref().unwrap_or("");
