@@ -552,3 +552,24 @@ async fn login_attempts_and_purge() {
         .unwrap();
     assert_eq!(before, after);
 }
+
+#[tokio::test]
+#[ignore = "needs docker"]
+async fn tenant_create_with_invite_days_and_count() {
+    let fx = setup().await;
+    let before = fx.owner.tenant_count().await.unwrap();
+    let t = fx
+        .owner
+        .create_tenant_with("Tenant days", "days@example.test", 2)
+        .await
+        .unwrap();
+    assert_eq!(fx.owner.tenant_count().await.unwrap(), before + 1);
+    let days: f64 = sqlx::query_scalar(
+        "SELECT extract(epoch FROM expires_at - now())::float8 / 86400 FROM invitations WHERE id = $1",
+    )
+    .bind(t.invitation_id)
+    .fetch_one(&fx.owner_pool)
+    .await
+    .unwrap();
+    assert!((1.99..=2.0).contains(&days), "{days}");
+}
