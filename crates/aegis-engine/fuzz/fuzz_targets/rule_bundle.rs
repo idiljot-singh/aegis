@@ -4,7 +4,8 @@
 
 use libfuzzer_sys::fuzz_target;
 
-fuzz_target!(|data: &[u8]| {
+// Load the cached ATLAS and bundle before timing starts (first load is slow under ASan).
+fuzz_target!(init: { let _ = (aegis_data::pinned(), aegis_data::pinned_id_changes(), aegis_engine::bundled()); }, |data: &[u8]| {
     let (Ok(atlas), Ok(idc)) = (aegis_data::pinned(), aegis_data::pinned_id_changes()) else {
         return;
     };

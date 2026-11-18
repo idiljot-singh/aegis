@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! `aegis-api serve` and `aegis-api openapi` (handoff C1).
 
 use std::io::Write as _;
