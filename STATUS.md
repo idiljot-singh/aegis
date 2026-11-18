@@ -18,7 +18,7 @@ WP 1.4 done 2026-11-17 (merged eca31fa): `aegis-db`, migrations 0001-0008, 16 te
 
 WP 1.5 done and merged 2026-11-17 (cb0954d, b84b806): aegis-api and aegis-net. Orchestrator wired the real engine: the `Engine` adapter moved into `aegis-api/src/engine.rs` (programs may not depend on each other, ADR 0002); `aegis-cli/src/engine.rs` keeps a copy of `rule_set_info` only, which must stay identical. Re-ran fmt, clippy, cargo deny, OpenAPI freshness, and every test including the database and API suites: pass. OIDC uses `jsonwebtoken` 12 instead of `openidconnect` (RUSTSEC-2023-0071 in rsa 0.9), with the relying-party checks written in `crates/aegis-api/src/oidc.rs`; review this at the 1.7 gate.
 
-WP 1.7 gate passed 2026-11-18 (orchestrator, inline): `docs/security/phase-1-gate.md`. No high or critical findings in shipped code. Fixed at the gate: C3 step 4 rule-set check (`aegis_db::atlas::rule_set_exists`), `tenant create --invite-days` and the self-hosted one-tenant check (`OwnerDb::create_tenant_with`, `tenant_count`), exit test on the real engine against the golden results, start-up refusal tests, CI OpenAPI freshness and fuzz smoke job, CI `npm audit` on shipped code only. CI green on every job (run 44293550724), fuzz smoke included, after two CI fixes (missing `forbid(unsafe_code)` in aegis-api main.rs; fuzz set-up moved to libFuzzer `init`). Still owed (G1): 1-hour fuzz run per target before the phase 2 gate. After the gate: L1 and L2 fixed (ID token `azp` with several audiences, 10-minute `iat` age), L4 closed with no change (reason in the report), L3 open until picomatch has a fixed release. 1-hour fuzz run per target dispatched as CI run 44295399411 (first dispatch 44294929581 was cancelled by the shared concurrency group, fixed).
+WP 1.7 gate passed 2026-11-18 (orchestrator, inline): `docs/security/phase-1-gate.md`. No high or critical findings in shipped code. Fixed at the gate: C3 step 4 rule-set check (`aegis_db::atlas::rule_set_exists`), `tenant create --invite-days` and the self-hosted one-tenant check (`OwnerDb::create_tenant_with`, `tenant_count`), exit test on the real engine against the golden results, start-up refusal tests, CI OpenAPI freshness and fuzz smoke job, CI `npm audit` on shipped code only. CI green on every job (run 44293550724), fuzz smoke included, after two CI fixes (missing `forbid(unsafe_code)` in aegis-api main.rs; fuzz set-up moved to libFuzzer `init`). 1-hour fuzz per target passed (CI run 44295399411), G1 closed. After the gate: L1 and L2 fixed (ID token `azp` with several audiences, 10-minute `iat` age), L4 closed with no change (reason in the report), L3 open until picomatch has a fixed release. 1-hour fuzz run per target dispatched as CI run 44295399411 (first dispatch 44294929581 was cancelled by the shared concurrency group, fixed).
 
 Full suite re-run 2026-11-18 after the gate fixes: 98 passed, 0 failed (`-j 2`; an earlier run was stopped by low memory). Next: phase 2, starting with WP 2.1 (Architect).
 
@@ -30,7 +30,7 @@ Orchestrator rules: subagents use Sonnet 5.5 and Opus 5.5 only. Verify every age
 
 **Save rule (most important).** Nothing may exist only in a session. Every agent, the orchestrator included, commits work in progress at each finished step, at least every 5 minutes of work, and right away on any warning that the limit or session is closing. Builders commit to their own worktree branch with the message `WIP WP x.y: done <what>; next <what>`. The orchestrator updates this file before launching agents and when it learns anything new.
 
-**Resume next session (2026-11-18, 13:05 UTC):** (1) check the 1-hour fuzz run: `gh run view 44295399411`; if green, mark G1 closed in `docs/security/phase-1-gate.md` and here; if red, fix before phase 2. (2) Then start WP 2.1 (Architect, Opus 5.5) with decisions 19 and 20 in its brief. Video v3, council, market research all done and pushed.
+**Resume next session:** phase 1 fully closed 2026-11-18 (1-hour fuzz green, CI run 44295399411, G1 closed). Start WP 2.1 (Architect, Opus 5.5) with decisions 19 and 20 in its brief. Video v3, council, market research all done and pushed.
 
 ## Blockers
 
@@ -58,7 +58,7 @@ None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirme
 | 1.4 | `aegis-db`, migrations, audit log, snapshots | Backend builder B | done | Runtime sqlx queries (no compile-time macros). No quota load tests yet (1.7 gate) |
 | 1.5 | `aegis-api` | Backend builder C | done | Merged cb0954d, real engine wired b84b806. 49 operations in openapi.json |
 | 1.6 | `aegis-cli` | Backend builder A | done | Merged eb5dece. No integration tests for migrate, tenant create, purge-expired |
-| 1.7 | Gate | Security and QA | done | Passed 2026-11-18, `docs/security/phase-1-gate.md`, CI green. Owed: 1-hour fuzz runs |
+| 1.7 | Gate | Security and QA | done | Passed 2026-11-18, `docs/security/phase-1-gate.md`, CI green. 1-hour fuzz passed |
 
 ## Phase 2: Web app, controls, heatmap, compliance
 

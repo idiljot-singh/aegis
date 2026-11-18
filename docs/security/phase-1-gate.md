@@ -16,7 +16,7 @@ Run on 18 November 2026 by the orchestrator on the build machine (Windows 11, Ru
 | OpenAPI freshness | Pass | Regenerated `docs/api/openapi.json` has no diff. Now a CI step |
 | `npm audit --omit=dev` | Pass | 0 vulnerabilities in shipped code |
 | `npm audit` (development tools) | Accepted | 13 (6 moderate, 7 high), all build or lint tooling, see L3 |
-| Fuzz targets `rule_bundle`, `offline_file` | Pass (smoke) | CI, 60 s per target with real seed corpora, no crash. First run timed out on the empty input: the one-time ATLAS and bundle load exceeded 1 s under ASan; moved to libFuzzer `init`. The 1-hour run per target is still owed (G1) |
+| Fuzz targets `rule_bundle`, `offline_file` | Pass (smoke) | CI, 60 s per target with real seed corpora, no crash. First run timed out on the empty input: the one-time ATLAS and bundle load exceeded 1 s under ASan; moved to libFuzzer `init`. 1-hour run per target passed: CI run 44295399411 (G1 closed) |
 | Crate header check (CI) | Pass, fixed at this gate | `aegis-api/src/main.rs` lacked `#![forbid(unsafe_code)]` since WP 1.5; added |
 
 ## Security promises (handoff, "How the phase 1 gate checks the security promises")
@@ -32,7 +32,7 @@ Run on 18 November 2026 by the orchestrator on the build machine (Windows 11, Ru
 | Every route is authorised as ADR 0005 says | Pass | `authz_matrix.rs`, every route by role and by token scope |
 | Sign-in cannot be forged or replayed | Pass | `oidc.rs` cases from the handoff; code review below |
 | Browser cannot be tricked into changing data | Pass | `security.rs` session, CSRF and header cases |
-| Rule parser survives hostile input | Pass (smoke) | CI fuzz smoke; 1-hour runs owed (G1) |
+| Rule parser survives hostile input | Pass | CI fuzz: 60 s smoke on every push, 1 hour per target in run 44295399411 |
 
 ## Start-up checks (C3)
 
@@ -71,7 +71,7 @@ No critical, high or medium findings in shipped code.
 
 | ID | Severity | Finding | Action |
 |---|---|---|---|
-| G1 | Open | Fuzz smoke passes in CI; the 1-hour run per target is owed | Run 1 hour per target (manual CI dispatch or a Linux machine) before the phase 2 gate |
+| G1 | Closed | 1-hour run per target, CI run 44295399411, 18 Nov 2026: `rule_bundle` 177,955 inputs, `offline_file` 9,114,340 inputs, no crash or timeout | None |
 | L1 | Fixed | ID tokens with several audiences and no `azp` were accepted (OIDC Core 3.1.3.7) | Fixed 2026-11-18: rejected; `oidc.rs` bad-token case added |
 | L2 | Fixed | `iat` had no age limit | Fixed 2026-11-18: `iat` older than 10 minutes rejected; test case added |
 | L3 | Low | `npm audit` with development tools: 13 findings (7 high) in `picomatch` (no fixed release exists) and `minimatch`, reached only through Vite, Vitest and typescript-eslint on our own glob patterns. CI now audits shipped code only at `high` | Re-check each phase gate; upgrade when fixed releases exist |
