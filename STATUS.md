@@ -30,6 +30,8 @@ Orchestrator rules: subagents use Sonnet 5.5 and Opus 5.5 only. Verify every age
 
 **Save rule (most important).** Nothing may exist only in a session. Every agent, the orchestrator included, commits work in progress at each finished step, at least every 5 minutes of work, and right away on any warning that the limit or session is closing. Builders commit to their own worktree branch with the message `WIP WP x.y: done <what>; next <what>`. The orchestrator updates this file before launching agents and when it learns anything new.
 
+**Resume next session (2026-11-18, 13:05 UTC):** (1) check the 1-hour fuzz run: `gh run view 44295399411`; if green, mark G1 closed in `docs/security/phase-1-gate.md` and here; if red, fix before phase 2. (2) Then start WP 2.1 (Architect, Opus 5.5) with decisions 19 and 20 in its brief. Video v3, council, market research all done and pushed.
+
 ## Blockers
 
 None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirmed 2026-11-16. New shells may need the .cargo/bin folder in the user profile on PATH.
