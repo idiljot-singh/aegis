@@ -4,6 +4,11 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      fuzz_seconds:
+        description: Fuzz time per target (gate runs use 3600)
+        default: "60"
 
 permissions:
   contents: read
@@ -65,7 +70,7 @@ jobs:
 
   fuzz:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 150
     defaults:
       run:
         shell: bash
@@ -82,11 +87,13 @@ jobs:
           { cat $r/ruleset.yaml; printf '\0'; cat $r/vocabulary.yaml; printf '\0'; cat $r/coverage.yaml
             for f in $r/mapping/*.yaml; do printf '\0'; cat "$f"; done; } > fuzz/corpus/rule_bundle/real
           for d in tests/golden/*/; do cp "$d/input.yaml" "fuzz/corpus/offline_file/$(basename "$d")"; done
-      - name: Fuzz smoke, 60 s per target
+      - name: Fuzz, 60 s per target (or the dispatch input)
+        env:
+          FUZZ_SECONDS: ${{ inputs.fuzz_seconds || '60' }}
         run: |
           set -euo pipefail
           for t in rule_bundle offline_file; do
-            cargo +nightly fuzz run "$t" -- -max_total_time=60 -timeout=1
+            cargo +nightly fuzz run "$t" -- -max_total_time="$FUZZ_SECONDS" -timeout=1
           done
 
   supply-chain:
