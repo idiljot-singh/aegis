@@ -175,7 +175,7 @@ Decided 2026-11-18 by the owner, after an AI council review (5 independent advis
 19. WP 2.1 must design a ranked "top controls to fix first" view and a go/no-go summary on top of the threat profile.
 20. Architect to write an ADR on moving read-only discovery and config import (MCP manifests, tool schemas, OAuth scopes, cloud AI platforms) from phase 5 ahead of phases 6 and 7.
 21. Validate before committing to phases 3 to 8: free threat profiles for 5 to 10 pilot organisations with the existing CLI; record which buyer (security, compliance, engineering) responds. Market research in `docs/market/research-2026-11.md`.
-22. Customer explainer video in `marketing/video/` ends with the free-profile pilot offer.
+22. Customer explainer video in `marketing/video/` is for non-technical viewers: plain-language script, three-step flow diagram (describe, check, report), no pilot offer (owner, 2026-11-18).
 
 ## Carry-over notes
 
