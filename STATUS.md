@@ -20,7 +20,7 @@ WP 1.5 done and merged 2026-11-17 (cb0954d, b84b806): aegis-api and aegis-net. O
 
 WP 1.7 gate passed 2026-11-18 (orchestrator, inline): `docs/security/phase-1-gate.md`. No high or critical findings in shipped code. Fixed at the gate: C3 step 4 rule-set check (`aegis_db::atlas::rule_set_exists`), `tenant create --invite-days` and the self-hosted one-tenant check (`OwnerDb::create_tenant_with`, `tenant_count`), exit test on the real engine against the golden results, start-up refusal tests, CI OpenAPI freshness and fuzz smoke job, CI `npm audit` on shipped code only. One open check (G1): the fuzz job has never run; push to GitHub and close the gate on its first green run, then the 1-hour run per target before the phase 2 gate. Low findings L1 to L4 carried to phase 2 (see the report).
 
-Next: re-run the full workspace test suite (the final run was stopped by low memory; authz_matrix, oidc and security suites not re-run since the fixture gained `setup_with`), merge to main, push, confirm CI green (G1), then phase 2 starting with WP 2.1 (Architect).
+Full suite re-run 2026-11-18 after the gate fixes: 98 passed, 0 failed (`-j 2`; an earlier run was stopped by low memory). Next: push, confirm CI green (G1), then phase 2 starting with WP 2.1 (Architect).
 
 Sequencing (Architect): `rules/ruleset.yaml` and `rules/vocabulary.yaml` must exist before builders A and C can compile. Root `Cargo.toml` needs the dependencies in the handoff ground rules. CI needs OpenAPI freshness, session-SET grep, testcontainers and fuzz smoke steps.
 
