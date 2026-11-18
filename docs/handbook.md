@@ -2,7 +2,7 @@
 
 AEGIS (AI Exploit, Governance & Intelligence Shield) is a security product for organisations that build or run AI systems. This handbook explains what it does, its parts, who uses it, and the words used throughout the documentation.
 
-> **Status, November 2026.** AEGIS is in phase 0 (foundations) of a nine-phase build (phases 0 to 8). Almost nothing in this handbook exists as working software yet. Each module below is marked with the phase that builds it and its current status. The design comes from [the plan](PLAN.md) and the [decision records](adr/README.md); where they differ, this handbook follows the decision records, which are newer.
+> **Status, November 2026.** AEGIS has finished phase 1 of a nine-phase build (phases 0 to 8): the ATLAS loader, the rules engine with 97 signed rules, the multi-tenant database and API, and the CLI are built and passed their security gate on 18 November 2026. Web screens and everything from phase 2 on are not built yet. The module statuses below still show phase 0 and are corrected in the next documentation pass; [STATUS.md](../STATUS.md) is current. Each module below is marked with the phase that builds it and its current status. The design comes from [the plan](PLAN.md) and the [decision records](adr/README.md); where they differ, this handbook follows the decision records, which are newer.
 
 ## What AEGIS is
 
