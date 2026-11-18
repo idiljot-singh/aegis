@@ -297,7 +297,16 @@ pub async fn build(cfg: Config, eng: EngineHandle) -> Result<AppState, String> {
     let releases = aegis_db::atlas::list_releases(&mut g)
         .await
         .map_err(|e| format!("database: {e}"))?;
+    let has_rules = aegis_db::atlas::rule_set_exists(&mut g, &rs.bundle_sha256)
+        .await
+        .map_err(|e| format!("database: {e}"))?;
     drop(g);
+    if !has_rules {
+        return Err(format!(
+            "the database lacks rule set {} {} ({fp}): run aegis-cli migrate",
+            rs.id, rs.version
+        ));
+    }
     if !releases
         .iter()
         .any(|r| r.release == atlas.release() && r.sha256 == atlas.sha256_hex())

@@ -1,8 +1,9 @@
 //! Phase 1 exit test (handoff C11): the five reference cases registered through the API in two
 //! tenants, tenant isolation over every ID kind, and identical profiles apart from IDs.
 //!
-//! The engine runs as the stub in `common` (aegis-engine is wired by the orchestrator), so the
-//! golden-snapshot comparison is replaced by the A-equals-B comparison until then.
+//! Runs the real compiled-in engine; each focus agent's profile is compared with the Curator's
+//! reference result in `rules/reference-agents/*/expected.yaml` (the same file the engine's insta
+//! snapshots are checked against).
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 mod common;
@@ -92,15 +93,79 @@ async fn register(fx: &Fx, t: &Tenant) -> (BTreeMap<String, String>, BTreeMap<St
             for (file_id, uuid) in &ids {
                 text = text.replace(uuid.as_str(), file_id);
             }
+            let got = summary(&serde_json::from_str(&text).unwrap());
+            assert_eq!(
+                got,
+                expected(case, &f),
+                "{case} {f}: profile differs from the golden result"
+            );
             profiles.insert(f, text);
         }
     }
     (ids, profiles)
 }
 
+/// The handoff's compared fields of a profile (IDs already mapped back to file IDs).
+fn summary(p: &Value) -> Value {
+    let me = p["asset"]["id"].as_str().unwrap();
+    let mut qs: Vec<String> = p["questions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|q| {
+            let (id, at) = (q["subject"]["asset_id"].as_str().unwrap(), &q["attribute"]);
+            let at = at.as_str().unwrap();
+            if id == me {
+                at.to_owned()
+            } else {
+                format!("{}:{id}.{at}", q["subject"]["type"].as_str().unwrap())
+            }
+        })
+        .collect();
+    qs.sort();
+    let techniques: Vec<Value> = p["techniques"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|t| {
+            json!({ "technique": t["technique_id"], "status": t["status"],
+                          "rules": t["rule_ids"], "score": t["score"]["residual"] })
+        })
+        .collect();
+    json!({ "score": p["score"]["total"], "potential": p["score"]["potential"],
+            "rating": p["score"]["rating"], "techniques": techniques, "questions": qs })
+}
+
+/// The same fields from the Curator's expected result for `asset` in `case`.
+fn expected(case: &str, asset: &str) -> Value {
+    let text =
+        std::fs::read_to_string(format!("../../rules/reference-agents/{case}/expected.yaml"))
+            .unwrap();
+    let all: Vec<Value> = serde_saphyr::from_str(&text).unwrap();
+    let e = all.into_iter().find(|e| e["asset"] == asset).unwrap();
+    let mut qs: Vec<String> = e["questions"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|q| q.as_str().unwrap().to_owned())
+        .collect();
+    qs.sort();
+    let techniques: Vec<Value> = e["techniques"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|t| {
+            json!({ "technique": t["technique"], "status": t["status"],
+                          "rules": t["rules"], "score": t["score"] })
+        })
+        .collect();
+    json!({ "score": e["score"], "potential": e["potential"], "rating": e["rating"],
+            "techniques": techniques, "questions": qs })
+}
+
 #[tokio::test]
 async fn phase1_exit() {
-    let fx = common::setup().await;
+    let fx = common::setup_with(aegis_api::engine::handle().unwrap()).await;
     let a = fx.tenant("a").await;
     let b = fx.tenant("b").await;
     let a_s = fx.session(a.id, &admin(&a)).await;
@@ -118,7 +183,7 @@ async fn phase1_exit() {
 
     let (a_ids, a_profiles) = register(&fx, &a).await;
     assert!(
-        a_profiles.len() >= 5,
+        a_profiles.len() == 6,
         "every agent of the five cases assessed"
     );
 

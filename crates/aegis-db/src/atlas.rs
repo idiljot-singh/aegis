@@ -189,6 +189,19 @@ pub async fn list_releases(tx: &mut GlobalTx<'_>) -> Result<Vec<Release>, DbErro
         .collect())
 }
 
+/// C3 step 4: whether `rule_sets` holds the compiled bundle.
+pub async fn rule_set_exists(
+    tx: &mut GlobalTx<'_>,
+    bundle_sha256: &[u8; 32],
+) -> Result<bool, DbError> {
+    Ok(
+        sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM rule_sets WHERE bundle_sha256 = $1)")
+            .bind(bundle_sha256.as_slice())
+            .fetch_one(tx.conn())
+            .await?,
+    )
+}
+
 /// Tactics in matrix order.
 pub async fn list_tactics(tx: &mut GlobalTx<'_>, release: &str) -> Result<Vec<TacticRow>, DbError> {
     release_exists(tx, release).await?;

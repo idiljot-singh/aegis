@@ -460,6 +460,11 @@ pub fn engine_handle() -> EngineHandle {
 }
 
 pub async fn setup() -> Fx {
+    setup_with(engine_handle()).await
+}
+
+/// [`setup`] with a chosen engine (the exit test uses the real one).
+pub async fn setup_with(eng: EngineHandle) -> Fx {
     logs();
     let pg = Postgres::default()
         .with_tag("16-alpine")
@@ -490,14 +495,14 @@ pub async fn setup() -> Fx {
     let app_url = format!("postgres://aegis_app:dev-only@{host}:{port}/aegis");
     let owner = OwnerDb::connect(&owner_url.into()).await.unwrap();
     owner
-        .migrate(aegis_data::pinned().unwrap(), Some(&StubEngine.rule_set()))
+        .migrate(aegis_data::pinned().unwrap(), Some(&eng.engine.rule_set()))
         .await
         .expect("migrate");
     let db = Db::connect(&app_url.clone().into(), DbOptions::default())
         .await
         .unwrap();
     let idp = Idp::start().await;
-    let (st, addr) = start_api(config(&app_url, &idp.issuer, &[])).await;
+    let (st, addr) = start_api(config(&app_url, &idp.issuer, &[]), eng).await;
     Fx {
         pg,
         owner,
@@ -544,8 +549,8 @@ async fn psql(pg: &ContainerAsync<Postgres>, db: &str, sql: &str) {
 }
 
 /// Build and serve the API on a free port; waits until OIDC discovery succeeded.
-pub async fn start_api(cfg: Config) -> (AppState, SocketAddr) {
-    let st = aegis_api::build(cfg, engine_handle()).await.unwrap();
+pub async fn start_api(cfg: Config, eng: EngineHandle) -> (AppState, SocketAddr) {
+    let st = aegis_api::build(cfg, eng).await.unwrap();
     for _ in 0..100 {
         if st.oidc.ready() {
             break;
