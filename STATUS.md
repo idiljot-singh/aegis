@@ -62,7 +62,7 @@ None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirme
 
 | WP | Work | Agent | Status | Notes |
 |---|---|---|---|---|
-| 2.1 | UX flows, controls lifecycle, report structure | Architect | todo | |
+| 2.1 | UX flows, controls lifecycle, report structure | Architect | todo | Include ranked fixes and go/no-go summary (decision 19); discovery ADR (decision 20) |
 | 2.2 | Crosswalks | Curator | todo | |
 | 2.2b | Crosswalk review and user sign-off | Orchestrator + user | todo | |
 | 2.3 | Controls, evidence, heatmap, reports API | Backend builders | todo | |
@@ -169,6 +169,13 @@ Answered 2026-11-17, Curator judgement calls on rule set 1.0.0:
 15. Keep R-0506 (sandbox escape, low).
 16. AML.T0024.002 stays removed with no successor.
 17. Sign-off by approving the whole rule set after skimming rule titles; the owner may still reject single rules.
+
+Decided 2026-11-18 by the owner, after an AI council review (5 independent advisors) of whether AEGIS is a strong solution:
+18. The core (deterministic, rule-named findings) is sound; the weak spot is hand-entered facts going stale or being answered conveniently, and long technique lists with no order (reference agents get 27 to 92 techniques each).
+19. WP 2.1 must design a ranked "top controls to fix first" view and a go/no-go summary on top of the threat profile.
+20. Architect to write an ADR on moving read-only discovery and config import (MCP manifests, tool schemas, OAuth scopes, cloud AI platforms) from phase 5 ahead of phases 6 and 7.
+21. Validate before committing to phases 3 to 8: free threat profiles for 5 to 10 pilot organisations with the existing CLI; record which buyer (security, compliance, engineering) responds. Market research in `docs/market/research-2026-11.md`.
+22. Customer explainer video in `marketing/video/` ends with the free-profile pilot offer.
 
 ## Carry-over notes
 
