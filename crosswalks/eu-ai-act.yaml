@@ -1,0 +1,157 @@
+schema: 1
+id: eu-ai-act
+version: 1.0.0
+title: "ATLAS mitigations to the EU AI Act"
+atlas_release: "2026.10"
+framework:
+  name: "Regulation (EU) 2024/1689 (Artificial Intelligence Act)"
+  version: "2024/1689 as amended by 2026/1744"
+  url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
+licence: "EU legislation; reuse of EUR-Lex content authorised under Commission Decision 2011/833/EU with source acknowledged. Only the Official Journal text is authentic. Titles are AEGIS's own short wording."
+sources:
+  - id: eu-2024-1689
+    title: "Regulation (EU) 2024/1689, OJ L, 12.7.2024 (printed OJ page numbers)"
+    url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
+  - id: eu-2026-1744
+    title: "Regulation (EU) 2026/1744 amending Regulation (EU) 2024/1689 (Digital Omnibus on AI), OJ 24.7.2026"
+    url: https://eur-lex.europa.eu/eli/reg/2026/1744/oj
+items:
+  - id: "Art10(2)(b)"
+    title: "Govern how data is collected and where it comes from"
+    group: "Article 10 Data governance"
+  - id: "Art10(2)(c)"
+    title: "Govern data preparation such as cleaning and labelling"
+    group: "Article 10 Data governance"
+  - id: "Art12(1)"
+    title: "System can log events automatically over its life"
+    group: "Article 12 Record-keeping"
+  - id: "Art14(4)(d)"
+    title: "Overseer can ignore, override or reverse output"
+    group: "Article 14 Human oversight"
+  - id: "Art14(4)(e)"
+    title: "Overseer can intervene or stop the system safely"
+    group: "Article 14 Human oversight"
+  - id: "Art15(5)"
+    title: "Resilience against attacks on AI-specific weaknesses"
+    group: "Article 15 Cybersecurity"
+  - id: "Art19(1)"
+    title: "Provider keeps the automatic logs"
+    group: "Article 19 Logs"
+  - id: "Art26(5)"
+    title: "Deployer monitors operation and reports risks"
+    group: "Article 26 Deployer duties"
+  - id: "Art26(6)"
+    title: "Deployer keeps the automatic logs"
+    group: "Article 26 Deployer duties"
+  - id: "Art55(1)(a)"
+    title: "Evaluate and adversarially test systemic-risk GPAI models"
+    group: "Article 55 GPAI systemic risk"
+  - id: "Art55(1)(d)"
+    title: "Protect systemic-risk GPAI models and their infrastructure"
+    group: "Article 55 GPAI systemic risk"
+  - id: "Art72(1)"
+    title: "Provider runs post-market monitoring"
+    group: "Article 72 Post-market monitoring"
+entries:
+  - atlas: AML.M0007
+    item: "Art15(5)"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: eu-2024-1689, locator: "Article 15(5), third subparagraph, OJ L 12.7.2024 p. 61" }
+    note: "Article 15(5) requires measures against attacks that manipulate the training data set (data poisoning); ATLAS Sanitize Training Data detects and removes poisoned data."
+  - atlas: AML.M0014
+    item: "Art15(5)"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: eu-2024-1689, locator: "Article 15(5), third subparagraph, OJ L 12.7.2024 p. 61" }
+    note: "Article 15(5) names model poisoning through pre-trained components; verifying the integrity and source of AI artifacts before loading counters that."
+  - atlas: AML.M0003
+    item: "Art15(5)"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: eu-2024-1689, locator: "Article 15(5), third subparagraph, OJ L 12.7.2024 p. 61" }
+    note: "Article 15(5) names adversarial examples and model evasion; ATLAS Predictive AI Model Hardening trains models to withstand them."
+  - atlas: AML.M0015
+    item: "Art15(5)"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: eu-2024-1689, locator: "Article 15(5), third subparagraph, OJ L 12.7.2024 p. 61" }
+    note: "Article 15(5) asks to detect and respond to adversarial examples; ATLAS Predictive AI Adversarial Input Detection detects and blocks them."
+  - atlas: AML.M0040
+    item: "Art15(5)"
+    relation: supports
+    confidence: low
+    source: { kind: curator, ref: eu-2024-1689, locator: "Article 15(5), third subparagraph, OJ L 12.7.2024 p. 61" }
+    note: "Article 15(5) names confidentiality attacks; degrading responses when extraction or privacy attacks are detected is one response, not a full measure."
+  - atlas: AML.M0024
+    item: "Art12(1)"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: eu-2024-1689, locator: "Article 12(1), OJ L 12.7.2024 p. 59" }
+    note: "Article 12(1) requires automatic recording of events over the system's lifetime; ATLAS AI Telemetry Logging and Monitoring captures those logs."
+  - atlas: AML.M0024
+    item: "Art19(1)"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: eu-2024-1689, locator: "Article 19(1), OJ L 12.7.2024 p. 64" }
+    note: "Article 19(1) requires providers to keep the automatically generated logs; ATLAS telemetry logging includes preserving AI logs."
+  - atlas: AML.M0024
+    item: "Art26(5)"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: eu-2024-1689, locator: "Article 26(5), OJ L 12.7.2024 p. 68" }
+    note: "Article 26(5) requires deployers to monitor the operation of the system; AI telemetry logging and monitoring is the technical means."
+  - atlas: AML.M0024
+    item: "Art26(6)"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: eu-2024-1689, locator: "Article 26(6), OJ L 12.7.2024 p. 68" }
+    note: "Article 26(6) requires deployers to keep the system's logs for at least six months; ATLAS telemetry logging preserves those logs."
+  - atlas: AML.M0029
+    item: "Art14(4)(d)"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: eu-2024-1689, locator: "Article 14(4)(d), OJ L 12.7.2024 p. 61" }
+    note: "Article 14(4)(d) lets the overseeing person disregard, override or reverse the system's output; requiring human approval of agent actions builds that in."
+  - atlas: AML.M0029
+    item: "Art14(4)(e)"
+    relation: supports
+    confidence: low
+    source: { kind: curator, ref: eu-2024-1689, locator: "Article 14(4)(e), OJ L 12.7.2024 p. 61" }
+    note: "Article 14(4)(e) asks for a way to intervene or stop the system; human approval of agent actions is a partial form of intervention."
+  - atlas: AML.M0025
+    item: "Art10(2)(b)"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: eu-2024-1689, locator: "Article 10(2)(b), OJ L 12.7.2024 p. 57" }
+    note: "Article 10(2)(b) requires governance of data collection and the origin of data; ATLAS dataset provenance records source and changes."
+  - atlas: AML.M0007
+    item: "Art10(2)(c)"
+    relation: supports
+    confidence: low
+    source: { kind: curator, ref: eu-2024-1689, locator: "Article 10(2)(c), OJ L 12.7.2024 p. 57" }
+    note: "Article 10(2)(c) covers data preparation such as cleaning; sanitising poisoned data is one security-related cleaning step."
+  - atlas: AML.M0035
+    item: "Art55(1)(a)"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: eu-2024-1689, locator: "Article 55(1)(a), OJ L 12.7.2024 p. 86" }
+    note: "Article 55(1)(a) requires adversarial testing of general-purpose AI models with systemic risk; an AI red team performs that testing."
+  - atlas: AML.M0005
+    item: "Art55(1)(d)"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: eu-2024-1689, locator: "Article 55(1)(d), OJ L 12.7.2024 p. 86" }
+    note: "Article 55(1)(d) requires cybersecurity protection of the model and its infrastructure; controlling access to models and data at rest is a core part."
+  - atlas: AML.M0012
+    item: "Art55(1)(d)"
+    relation: supports
+    confidence: low
+    source: { kind: curator, ref: eu-2024-1689, locator: "Article 55(1)(d), OJ L 12.7.2024 p. 86" }
+    note: "Encrypting model weights and sensitive data contributes to the model protection Article 55(1)(d) asks for."
+  - atlas: AML.M0024
+    item: "Art72(1)"
+    relation: supports
+    confidence: low
+    source: { kind: curator, ref: eu-2024-1689, locator: "Article 72(1), OJ L 12.7.2024 p. 101" }
+    note: "Article 72(1) requires a post-market monitoring system; AI telemetry gives part of the data it analyses, but the article is wider than security."
