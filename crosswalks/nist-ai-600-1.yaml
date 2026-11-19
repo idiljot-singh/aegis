@@ -1,0 +1,273 @@
+schema: 1
+id: nist-ai-600-1
+version: 1.0.0
+title: "ATLAS to NIST AI 600-1 Generative AI Profile"
+atlas_release: "2026.10"
+framework:
+  name: "NIST AI 600-1, AI RMF Generative Artificial Intelligence Profile"
+  version: "July 2024"
+  url: https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence
+licence: "US Government work by NIST, not subject to copyright in the United States (17 U.S.C. 105); cite NIST AI 600-1. Item titles are AEGIS's own short wording."
+sources:
+  - id: nist-ai-600-1
+    title: "NIST AI 600-1, Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile, July 2024 (printed page numbers)"
+    url: https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf
+items:
+  - id: "2.1"
+    title: "Easier access to chemical, biological, radiological or nuclear weapon know-how"
+    group: "GAI risk"
+  - id: "2.2"
+    title: "Confident but false generated content"
+    group: "GAI risk"
+  - id: "2.3"
+    title: "Violent, hateful or dangerous content"
+    group: "GAI risk"
+  - id: "2.4"
+    title: "Leak or inference of personal data"
+    group: "GAI risk"
+  - id: "2.5"
+    title: "Energy and environmental cost"
+    group: "GAI risk"
+  - id: "2.6"
+    title: "Harmful bias and loss of diversity"
+    group: "GAI risk"
+  - id: "2.7"
+    title: "Unhealthy human reliance on or trust in GAI"
+    group: "GAI risk"
+  - id: "2.8"
+    title: "Mis- and disinformation at scale"
+    group: "GAI risk"
+  - id: "2.9"
+    title: "Cyber attacks by and against GAI"
+    group: "GAI risk"
+  - id: "2.10"
+    title: "Copyright, trademark and trade secret exposure"
+    group: "GAI risk"
+  - id: "2.11"
+    title: "Obscene or abusive imagery, incl. non-consensual images"
+    group: "GAI risk"
+  - id: "2.12"
+    title: "Opaque third-party components in the value chain"
+    group: "GAI risk"
+  - id: "MP-2.3-005"
+    title: "Regular adversarial testing of GAI"
+    group: "Suggested action"
+  - id: "MP-5.1-005"
+    title: "Red-teaming and chaos testing for failure modes"
+    group: "Suggested action"
+  - id: "MS-2.7-007"
+    title: "Red-teaming GAI for attack resilience"
+    group: "Suggested action"
+  - id: "MS-2.10-001"
+    title: "Red-teaming for privacy leaks and extraction"
+    group: "Suggested action"
+  - id: "GV-1.6-003"
+    title: "Inventory entries include provenance and known issues"
+    group: "Suggested action"
+  - id: "MS-2.5-005"
+    title: "Verify provenance of training and test data"
+    group: "Suggested action"
+  - id: "MG-4.1-006"
+    title: "Track dataset changes for provenance"
+    group: "Suggested action"
+  - id: "MG-3.2-005"
+    title: "Content filters on generated output"
+    group: "Suggested action"
+  - id: "MG-3.1-002"
+    title: "Test value chain risks such as poisoning and malware"
+    group: "Suggested action"
+  - id: "MG-4.1-002"
+    title: "Post-deployment monitoring incl. cyber risks"
+    group: "Suggested action"
+  - id: "MS-2.6-005"
+    title: "Architecture can monitor and recover from security anomalies"
+    group: "Suggested action"
+  - id: "MG-3.1-003"
+    title: "Re-assess model risk after fine-tuning or for third-party models"
+    group: "Suggested action"
+  - id: "MP-4.1-007"
+    title: "Re-evaluate models built on third-party models"
+    group: "Suggested action"
+  - id: "MG-2.2-009"
+    title: "Use synthetic data and privacy-enhancing techniques"
+    group: "Suggested action"
+entries:
+  - atlas: AML.T0051
+    item: "2.9"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 2.9 Information Security, pp. 10-11" }
+    note: "NIST names prompt injection as an attack GAI is vulnerable to and describes it as input that makes the system behave in unintended ways, which is ATLAS LLM Prompt Injection."
+  - atlas: AML.T0051.000
+    item: "2.9"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 2.9 Information Security, p. 11" }
+    note: "NIST describes direct prompt injection, malicious prompts typed straight into the GAI system; ATLAS has it as the Direct sub-technique."
+  - atlas: AML.T0051.001
+    item: "2.9"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 2.9 Information Security, p. 11" }
+    note: "NIST describes indirect prompt injection through data likely to be retrieved, the ATLAS Indirect sub-technique."
+  - atlas: AML.T0020
+    item: "2.9"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 2.9 Information Security, p. 11" }
+    note: "NIST names data poisoning, an adversary compromising a training dataset to manipulate outputs, which is ATLAS Training Data Poisoning."
+  - atlas: AML.T0017.001
+    item: "2.9"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 2.9 Information Security, p. 10" }
+    note: "NIST notes LLMs can find vulnerabilities and write exploit code; ATLAS Autonomous Exploit Development is an adversary using AI that way."
+  - atlas: AML.T0052.000
+    item: "2.9"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 2.9 Information Security, p. 10" }
+    note: "NIST warns GAI may augment phishing; ATLAS Spearphishing via Social Engineering LLM is that use of an LLM by an attacker."
+  - atlas: AML.T0137
+    item: "2.4"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 2.4 Data Privacy, p. 7" }
+    note: "NIST says models may leak sensitive information from their training data under adversarial attack; ATLAS covers recovering training data information from models."
+  - atlas: AML.T0137.003
+    item: "2.4"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 2.4 Data Privacy, p. 7" }
+    note: "NIST's data memorisation example, training data revealed by an LLM, is ATLAS Extract Memorized Data."
+  - atlas: AML.T0054
+    item: "2.3"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 2.3 Dangerous, Violent, or Hateful Content, p. 6" }
+    note: "NIST notes harmful content can be produced through jailbreaking, prompts that get round output controls, which is ATLAS LLM Jailbreak."
+  - atlas: AML.T0088
+    item: "2.8"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 2.8 Information Integrity, p. 9" }
+    note: "NIST names realistic deepfakes as part of the information integrity risk; ATLAS Generate Deepfakes is an adversary producing them."
+  - atlas: AML.T0088
+    item: "2.11"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 2.11 Obscene, Degrading, and/or Abusive Content, p. 11" }
+    note: "NIST names realistic deepfakes of real people, including intimate images, under this risk; ATLAS Generate Deepfakes is the producing step."
+  - atlas: AML.T0010
+    item: "2.12"
+    relation: related
+    confidence: low
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 2.12 Value Chain and Component Integration, p. 12" }
+    note: "NIST's value chain risk is untraceable third-party components and weak supplier vetting; ATLAS Supply Chain Compromise exploits that. NIST frames it as a governance gap, not an attack."
+  - atlas: AML.T0062
+    item: "2.2"
+    relation: related
+    confidence: low
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 2.2 Confabulation, p. 6" }
+    note: "NIST's confabulation risk is the model producing false content; ATLAS Discover LLM Hallucinations is an attacker hunting such content to exploit. Thematic link only."
+  - atlas: AML.M0035
+    item: "MP-2.3-005"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 3, MAP 2.3, action MP-2.3-005, p. 25" }
+    note: "The action asks for regular adversarial testing of GAI systems, which an ATLAS AI red team carries out."
+  - atlas: AML.M0035
+    item: "MP-5.1-005"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 3, MAP 5.1, action MP-5.1-005, p. 27" }
+    note: "The action names GAI red-teaming and adversarial role-play to find failure modes, the work of an AI red team."
+  - atlas: AML.M0035
+    item: "MS-2.7-007"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 3, MEASURE 2.7, action MS-2.7-007, p. 33" }
+    note: "The action asks for AI red-teaming against prompt injection, adversarial examples, poisoning, membership inference and extraction, which is ATLAS AI Red Team."
+  - atlas: AML.M0035
+    item: "MS-2.10-001"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 3, MEASURE 2.10, action MS-2.10-001, p. 35" }
+    note: "The action asks for AI red-teaming on training data leakage, extraction and membership inference, a privacy-focused use of an AI red team."
+  - atlas: AML.M0025
+    item: "GV-1.6-003"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 3, GOVERN 1.6, action GV-1.6-003, p. 16" }
+    note: "The action asks for data provenance (source, signatures, versioning) in each GAI inventory entry, which dataset provenance records supply."
+  - atlas: AML.M0023
+    item: "GV-1.6-003"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 3, GOVERN 1.6, action GV-1.6-003, p. 16" }
+    note: "The inventory entry this action describes lists components and their origin, which an AI bill of materials holds."
+  - atlas: AML.M0025
+    item: "MS-2.5-005"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 3, MEASURE 2.5, action MS-2.5-005, p. 31" }
+    note: "The action asks to verify the provenance of training, test and fine-tuning data, which needs the records ATLAS dataset provenance keeps."
+  - atlas: AML.M0025
+    item: "MG-4.1-006"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 3, MANAGE 4.1, action MG-4.1-006, p. 44" }
+    note: "The action asks to track dataset changes and deletions for provenance, the history ATLAS Maintain AI Dataset Provenance requires."
+  - atlas: AML.M0020
+    item: "MG-3.2-005"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 3, MANAGE 3.2, action MG-3.2-005, p. 43" }
+    note: "The action asks for rule-based or model-based content filters on GAI output, which are generative AI guardrails."
+  - atlas: AML.M0016
+    item: "MG-3.1-002"
+    relation: supports
+    confidence: low
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 3, MANAGE 3.1, action MG-3.1-002, p. 42" }
+    note: "The action asks to test value chain risks including malware and software vulnerabilities; vulnerability scanning covers only that technical part."
+  - atlas: AML.M0024
+    item: "MG-4.1-002"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 3, MANAGE 4.1, action MG-4.1-002, p. 44" }
+    note: "The action asks for post-deployment monitoring of GAI systems, including for cyber risks, which AI telemetry logging and monitoring provides."
+  - atlas: AML.M0024
+    item: "MS-2.6-005"
+    relation: supports
+    confidence: low
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 3, MEASURE 2.6, action MS-2.6-005, p. 32" }
+    note: "The action asks that the architecture can monitor outputs and react to security anomalies; telemetry and monitoring are the monitoring half."
+  - atlas: AML.M0008
+    item: "MG-3.1-003"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 3, MANAGE 3.1, action MG-3.1-003, p. 42" }
+    note: "The action asks to re-assess model risks after fine-tuning or RAG and for third-party models, which is ATLAS Validate AI Model repeated after change."
+  - atlas: AML.M0008
+    item: "MP-4.1-007"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 3, MAP 4.1, action MP-4.1-007, p. 26" }
+    note: "The action asks to re-evaluate models fine-tuned on top of third-party models; ATLAS model validation covers acquired and fine-tuned models."
+  - atlas: AML.M0041
+    item: "MG-2.2-009"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 3, MANAGE 2.2, action MG-2.2-009, p. 41" }
+    note: "The action suggests synthetic data and other privacy-enhancing techniques in GAI development, as ATLAS privacy-preserving training does."
+unmapped:
+  - item: "2.1"
+    reason: "A misuse-of-output risk about weapons knowledge; no ATLAS technique describes it, and ATLAS mitigations are not specific to it."
+  - item: "2.5"
+    reason: "An environmental cost risk with no adversary involved; outside ATLAS scope."
+  - item: "2.6"
+    reason: "A fairness and bias risk; ATLAS techniques and mitigations do not address it."
+  - item: "2.7"
+    reason: "A human over-reliance risk with no adversary step; ATLAS has no matching technique (closest, trusted-output manipulation, needs an attacker)."
+  - item: "2.10"
+    reason: "A content-rights risk about generated copyrighted material; ATLAS AI Intellectual Property Theft concerns stealing models and is a different harm."
