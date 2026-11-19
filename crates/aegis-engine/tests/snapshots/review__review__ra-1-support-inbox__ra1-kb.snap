@@ -1,0 +1,124 @@
+---
+source: crates/aegis-engine/tests/review.rs
+expression: rv
+---
+decision:
+  review_version: 1
+  verdict: no_go
+  reasons:
+    - code: blocker
+      technique_id: AML.T0093
+      residual: 48
+fixes:
+  - mitigation_id: AML.M0039
+    name: AI Honeypots
+    blockers_cleared: 1
+    gain: 24
+    covers: 1
+    effects:
+      - technique_id: AML.T0093
+        residual_before: 48
+        residual_after: 24
+  - mitigation_id: AML.M0020
+    name: Generative AI Guardrails
+    blockers_cleared: 0
+    gain: 32
+    covers: 2
+    effects:
+      - technique_id: AML.T0070
+        residual_before: 32
+        residual_after: 16
+      - technique_id: AML.T0071
+        residual_before: 32
+        residual_after: 16
+  - mitigation_id: AML.M0000
+    name: Limit Public Release of Information
+    blockers_cleared: 0
+    gain: 16
+    covers: 1
+    effects:
+      - technique_id: AML.T0064
+        residual_before: 32
+        residual_after: 16
+  - mitigation_id: AML.M0035
+    name: AI Red Team
+    blockers_cleared: 0
+    gain: 16
+    covers: 1
+    effects:
+      - technique_id: AML.T0070
+        residual_before: 32
+        residual_after: 16
+  - mitigation_id: AML.M0022
+    name: Generative AI Model Alignment
+    blockers_cleared: 0
+    gain: 12
+    covers: 2
+    effects:
+      - technique_id: AML.T0085
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0085.000
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0024
+    name: AI Telemetry Logging and Monitoring
+    blockers_cleared: 0
+    gain: 12
+    covers: 2
+    effects:
+      - technique_id: AML.T0085
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0085.000
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0026
+    name: Manage AI Agent Service Access
+    blockers_cleared: 0
+    gain: 12
+    covers: 2
+    effects:
+      - technique_id: AML.T0085
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0085.000
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0027
+    name: Manage User-Delegated AI Agent Access
+    blockers_cleared: 0
+    gain: 12
+    covers: 2
+    effects:
+      - technique_id: AML.T0085
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0085.000
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0028
+    name: Enforce Access Controls for AI Agent Tools
+    blockers_cleared: 0
+    gain: 12
+    covers: 2
+    effects:
+      - technique_id: AML.T0085
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0085.000
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0032
+    name: Segmentation of AI Agent Components
+    blockers_cleared: 0
+    gain: 12
+    covers: 2
+    effects:
+      - technique_id: AML.T0085
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0085.000
+        residual_before: 24
+        residual_after: 12
+clearing_facts: []

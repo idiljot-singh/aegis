@@ -1,0 +1,200 @@
+---
+source: crates/aegis-engine/tests/review.rs
+expression: rv
+---
+decision:
+  review_version: 1
+  verdict: conditional
+  reasons:
+    - code: assumed_sensitivity
+fixes: []
+clearing_facts:
+  - asset_id: ra3-model
+    asset_type: model
+    attribute: weights_source
+    value: vendor_api_only
+    provenance:
+      source: import
+      source_ref: ~
+      set_by: ~
+      set_at: ~
+    rules:
+      - R-0303
+      - R-0304
+      - R-0305
+      - R-0306
+      - R-0308
+      - R-0309
+      - R-0310
+      - R-0311
+      - R-0312
+    techniques:
+      - AML.T0002
+      - AML.T0002.001
+      - AML.T0010
+      - AML.T0010.003
+      - AML.T0011
+      - AML.T0011.000
+      - AML.T0018
+      - AML.T0018.000
+      - AML.T0018.002
+      - AML.T0018.003
+      - AML.T0020
+      - AML.T0042
+      - AML.T0043.000
+      - AML.T0043.004
+      - AML.T0044
+      - AML.T0048.004
+      - AML.T0074
+      - AML.T0076
+      - AML.T0111
+      - AML.T0112
+      - AML.T0112.001
+      - AML.T0115
+      - AML.T0115.001
+      - AML.T0137
+      - AML.T0137.003
+  - asset_id: ra3-model
+    asset_type: model
+    attribute: inference_api_exposure
+    value: none
+    provenance:
+      source: import
+      source_ref: ~
+      set_by: ~
+      set_at: ~
+    rules:
+      - R-0300
+      - R-0301
+      - R-0302
+      - R-0318
+    techniques:
+      - AML.T0005
+      - AML.T0005.001
+      - AML.T0013
+      - AML.T0014
+      - AML.T0024
+      - AML.T0029
+      - AML.T0034
+      - AML.T0034.000
+      - AML.T0034.001
+      - AML.T0040
+      - AML.T0042
+      - AML.T0043
+      - AML.T0043.001
+      - AML.T0043.003
+      - AML.T0063
+      - AML.T0135
+      - AML.T0137
+      - AML.T0137.000
+      - AML.T0137.001
+      - AML.T0137.002
+      - AML.T0144
+  - asset_id: ra3-model
+    asset_type: model
+    attribute: model_kind
+    value: generative_text
+    provenance:
+      source: import
+      source_ref: ~
+      set_by: ~
+      set_at: ~
+    rules:
+      - R-0301
+      - R-0305
+      - R-0312
+      - R-0314
+      - R-0315
+      - R-0316
+      - R-0317
+    techniques:
+      - AML.T0013
+      - AML.T0015
+      - AML.T0031
+      - AML.T0041
+      - AML.T0043
+      - AML.T0043.000
+      - AML.T0043.001
+      - AML.T0043.002
+      - AML.T0043.003
+      - AML.T0043.004
+      - AML.T0046
+      - AML.T0088
+      - AML.T0123
+  - asset_id: ra3-model
+    asset_type: model
+    attribute: artifact_format
+    value: not_applicable
+    provenance:
+      source: import
+      source_ref: ~
+      set_by: ~
+      set_at: ~
+    rules:
+      - R-0309
+      - R-0310
+    techniques:
+      - AML.T0011
+      - AML.T0011.000
+      - AML.T0018.002
+      - AML.T0018.003
+      - AML.T0076
+      - AML.T0112
+      - AML.T0112.001
+  - asset_id: ra3-model
+    asset_type: model
+    attribute: supplier
+    value: third_party_vetted
+    provenance:
+      source: import
+      source_ref: ~
+      set_by: ~
+      set_at: ~
+    rules:
+      - R-0309
+      - R-0310
+    techniques:
+      - AML.T0011
+      - AML.T0011.000
+      - AML.T0018.002
+      - AML.T0018.003
+      - AML.T0076
+      - AML.T0112
+      - AML.T0112.001
+  - asset_id: ra3-model
+    asset_type: model
+    attribute: learns_from_production_data
+    value: false
+    provenance:
+      source: import
+      source_ref: ~
+      set_by: ~
+      set_at: ~
+    rules:
+      - R-0303
+      - R-0311
+      - R-0312
+    techniques:
+      - AML.T0018
+      - AML.T0018.000
+      - AML.T0020
+      - AML.T0043.004
+      - AML.T0137
+      - AML.T0137.003
+  - asset_id: ra3-model
+    asset_type: model
+    attribute: returns_confidence_scores
+    value: false
+    provenance:
+      source: import
+      source_ref: ~
+      set_by: ~
+      set_at: ~
+    rules:
+      - R-0302
+    techniques:
+      - AML.T0137
+      - AML.T0137.000
+      - AML.T0137.001
+      - AML.T0137.002
+      - AML.T0144

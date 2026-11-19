@@ -1,0 +1,84 @@
+---
+source: crates/aegis-engine/tests/review.rs
+expression: rv
+---
+decision:
+  review_version: 1
+  verdict: conditional
+  reasons:
+    - code: possible_blocker
+      technique_id: AML.T0010
+      residual: 48
+    - code: possible_blocker
+      technique_id: AML.T0010.005
+      residual: 48
+    - code: possible_blocker
+      technique_id: AML.T0011.002
+      residual: 48
+    - code: possible_blocker
+      technique_id: AML.T0074
+      residual: 48
+    - code: possible_blocker
+      technique_id: AML.T0110
+      residual: 48
+    - code: possible_blocker
+      technique_id: AML.T0110.001
+      residual: 48
+    - code: possible_blocker
+      technique_id: AML.T0115
+      residual: 48
+    - code: possible_blocker
+      technique_id: AML.T0115.002
+      residual: 48
+    - code: assumed_sensitivity
+fixes:
+  - mitigation_id: AML.M0011
+    name: Restrict Library Loading
+    blockers_cleared: 0
+    gain: 18
+    covers: 1
+    effects:
+      - technique_id: AML.T0050
+        residual_before: 36
+        residual_after: 18
+clearing_facts:
+  - asset_id: ra2-shell
+    asset_type: tool
+    attribute: capabilities
+    value:
+      - shell_exec
+    provenance:
+      source: import
+      source_ref: ~
+      set_by: ~
+      set_at: ~
+    rules:
+      - R-0505
+    techniques:
+      - AML.T0053
+  - asset_id: ra2-shell
+    asset_type: tool
+    attribute: requires_human_approval
+    value: true
+    provenance:
+      source: import
+      source_ref: ~
+      set_by: ~
+      set_at: ~
+    rules:
+      - R-0505
+    techniques:
+      - AML.T0053
+  - asset_id: ra2-shell
+    asset_type: tool
+    attribute: sandboxed
+    value: false
+    provenance:
+      source: import
+      source_ref: ~
+      set_by: ~
+      set_at: ~
+    rules:
+      - R-0506
+    techniques:
+      - AML.T0105

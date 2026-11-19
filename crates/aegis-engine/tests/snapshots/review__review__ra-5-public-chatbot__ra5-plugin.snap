@@ -1,0 +1,35 @@
+---
+source: crates/aegis-engine/tests/review.rs
+expression: rv
+---
+decision:
+  review_version: 1
+  verdict: conditional
+  reasons:
+    - code: possible_blocker
+      technique_id: AML.T0010
+      residual: 48
+    - code: possible_blocker
+      technique_id: AML.T0010.005
+      residual: 48
+    - code: possible_blocker
+      technique_id: AML.T0011.002
+      residual: 48
+    - code: possible_blocker
+      technique_id: AML.T0074
+      residual: 48
+    - code: possible_blocker
+      technique_id: AML.T0110
+      residual: 48
+    - code: possible_blocker
+      technique_id: AML.T0110.001
+      residual: 48
+    - code: possible_blocker
+      technique_id: AML.T0115
+      residual: 48
+    - code: possible_blocker
+      technique_id: AML.T0115.002
+      residual: 48
+    - code: assumed_sensitivity
+fixes: []
+clearing_facts: []

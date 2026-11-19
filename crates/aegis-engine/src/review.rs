@@ -549,3 +549,36 @@ pub fn clearing_facts(output: &Value, bundle: &Bundle) -> Result<Vec<ClearingFac
     });
     Ok(out)
 }
+
+/// The three parts of an offline review (`aegis-cli assess`): no controls, no acceptances and no
+/// fact ages, so `stale_facts` is never a reason here.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Review {
+    /// Verdict and reasons.
+    pub decision: Decision,
+    /// Fix-first list, ranked.
+    pub fixes: Vec<Fix>,
+    /// Answers that keep techniques off the profile.
+    pub clearing_facts: Vec<ClearingFact>,
+}
+
+/// Review one fresh assessment with no stored controls, acceptances or fact ages.
+pub fn review_offline(
+    a: &Assessment,
+    bundle: &Bundle,
+    atlas: &Atlas,
+) -> Result<Review, ReviewError> {
+    let rows = TechniqueRow::from_assessment(a);
+    let ctx = DecisionContext {
+        assessed: true,
+        rules_signed: a.rule_set.signed,
+        sensitivity_assumed: a.techniques.iter().any(|t| t.score.d_assumed),
+        ..DecisionContext::default()
+    };
+    let output = serde_json::to_value(a).map_err(|e| ReviewError(e.to_string()))?;
+    Ok(Review {
+        decision: decide(&rows, &ctx),
+        fixes: rank_fixes(&rows, atlas, &BTreeMap::new()),
+        clearing_facts: clearing_facts(&output, bundle)?,
+    })
+}
