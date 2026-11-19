@@ -28,3 +28,10 @@ path = "fuzz_targets/offline_file.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "crosswalk_file"
+path = "fuzz_targets/crosswalk_file.rs"
+test = false
+doc = false
+bench = false

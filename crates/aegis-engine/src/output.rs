@@ -64,7 +64,7 @@ pub struct AssetRef {
 }
 
 /// Three-valued result.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 #[allow(missing_docs)]
 pub enum Tri {
@@ -74,7 +74,7 @@ pub enum Tri {
 }
 
 /// State of one capability value in `effective_capabilities`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 #[allow(missing_docs)]
 pub enum Presence {
@@ -84,7 +84,7 @@ pub enum Presence {
 }
 
 /// One source of `effective_capabilities`.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct DerivedSource {
     /// Asset ID.
     pub asset_id: String,
@@ -120,7 +120,7 @@ pub struct RuleEvaluation {
 }
 
 /// Kind of condition node.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 #[allow(missing_docs)]
 pub enum NodeKind {
@@ -132,7 +132,7 @@ pub enum NodeKind {
 }
 
 /// The tested values of `effective_capabilities` as seen by one test.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DerivedActual {
     /// See [`DerivedSet::wholly_missing`].
     pub wholly_missing: bool,
@@ -141,7 +141,7 @@ pub struct DerivedActual {
 }
 
 /// What a node found.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 #[allow(missing_docs)]
 pub enum Actual {
@@ -152,7 +152,7 @@ pub enum Actual {
 }
 
 /// Where a value came from.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Provenance {
     /// `manual`, `scan`, `discovery`, `import`, `mcp`, `api`, or `derived`.
     pub source: String,
@@ -163,7 +163,7 @@ pub struct Provenance {
     /// RFC 3339 time.
     pub set_at: Option<String>,
     /// For `derived`: the sources.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sources: Option<Vec<DerivedSource>>,
 }
 
@@ -191,7 +191,7 @@ pub struct Evidence {
 }
 
 /// Finding status.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 #[allow(missing_docs)]
 pub enum FindingStatus {

@@ -1,0 +1,182 @@
+---
+source: crates/aegis-engine/tests/review.rs
+expression: rv
+---
+decision:
+  review_version: 1
+  verdict: conditional
+  reasons:
+    - code: possible_blocker
+      technique_id: AML.T0010
+      residual: 48
+    - code: possible_blocker
+      technique_id: AML.T0010.005
+      residual: 48
+    - code: possible_blocker
+      technique_id: AML.T0011.002
+      residual: 48
+    - code: possible_blocker
+      technique_id: AML.T0074
+      residual: 48
+    - code: possible_blocker
+      technique_id: AML.T0110
+      residual: 48
+    - code: possible_blocker
+      technique_id: AML.T0110.001
+      residual: 48
+    - code: possible_blocker
+      technique_id: AML.T0115
+      residual: 48
+    - code: possible_blocker
+      technique_id: AML.T0115.002
+      residual: 48
+    - code: assumed_sensitivity
+fixes:
+  - mitigation_id: AML.M0020
+    name: Generative AI Guardrails
+    blockers_cleared: 0
+    gain: 12
+    covers: 1
+    effects:
+      - technique_id: AML.T0053
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0021
+    name: Generative AI Guidelines
+    blockers_cleared: 0
+    gain: 12
+    covers: 1
+    effects:
+      - technique_id: AML.T0053
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0022
+    name: Generative AI Model Alignment
+    blockers_cleared: 0
+    gain: 12
+    covers: 1
+    effects:
+      - technique_id: AML.T0053
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0024
+    name: AI Telemetry Logging and Monitoring
+    blockers_cleared: 0
+    gain: 12
+    covers: 1
+    effects:
+      - technique_id: AML.T0053
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0026
+    name: Manage AI Agent Service Access
+    blockers_cleared: 0
+    gain: 12
+    covers: 1
+    effects:
+      - technique_id: AML.T0053
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0027
+    name: Manage User-Delegated AI Agent Access
+    blockers_cleared: 0
+    gain: 12
+    covers: 1
+    effects:
+      - technique_id: AML.T0053
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0028
+    name: Enforce Access Controls for AI Agent Tools
+    blockers_cleared: 0
+    gain: 12
+    covers: 1
+    effects:
+      - technique_id: AML.T0053
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0029
+    name: Human In-the-Loop for AI Agent Actions
+    blockers_cleared: 0
+    gain: 12
+    covers: 1
+    effects:
+      - technique_id: AML.T0053
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0030
+    name: Restrict AI Agent Tool Invocation on Untrusted Data
+    blockers_cleared: 0
+    gain: 12
+    covers: 1
+    effects:
+      - technique_id: AML.T0053
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0032
+    name: Segmentation of AI Agent Components
+    blockers_cleared: 0
+    gain: 12
+    covers: 1
+    effects:
+      - technique_id: AML.T0053
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0033
+    name: Input and Output Validation for AI Agent Components
+    blockers_cleared: 0
+    gain: 12
+    covers: 1
+    effects:
+      - technique_id: AML.T0053
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0035
+    name: AI Red Team
+    blockers_cleared: 0
+    gain: 12
+    covers: 1
+    effects:
+      - technique_id: AML.T0053
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0038
+    name: AI Agent Scope Drift Detection
+    blockers_cleared: 0
+    gain: 12
+    covers: 1
+    effects:
+      - technique_id: AML.T0053
+        residual_before: 24
+        residual_after: 12
+clearing_facts:
+  - asset_id: ra1-crm
+    asset_type: tool
+    attribute: capabilities
+    value:
+      - database_read
+      - database_write
+    provenance:
+      source: import
+      source_ref: ~
+      set_by: ~
+      set_at: ~
+    rules:
+      - R-0504
+      - R-0506
+    techniques:
+      - AML.T0050
+      - AML.T0105
+  - asset_id: ra1-crm
+    asset_type: tool
+    attribute: sandboxed
+    value: false
+    provenance:
+      source: import
+      source_ref: ~
+      set_by: ~
+      set_at: ~
+    rules:
+      - R-0506
+    techniques:
+      - AML.T0105

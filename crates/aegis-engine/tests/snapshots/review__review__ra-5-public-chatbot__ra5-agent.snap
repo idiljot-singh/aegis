@@ -1,0 +1,353 @@
+---
+source: crates/aegis-engine/tests/review.rs
+expression: rv
+---
+decision:
+  review_version: 1
+  verdict: no_go
+  reasons:
+    - code: blocker
+      technique_id: AML.T0051
+      residual: 48
+    - code: blocker
+      technique_id: AML.T0051.000
+      residual: 48
+    - code: blocker
+      technique_id: AML.T0051.001
+      residual: 48
+    - code: blocker
+      technique_id: AML.T0054
+      residual: 48
+    - code: blocker
+      technique_id: AML.T0065
+      residual: 48
+    - code: blocker
+      technique_id: AML.T0068
+      residual: 48
+fixes:
+  - mitigation_id: AML.M0035
+    name: AI Red Team
+    blockers_cleared: 5
+    gain: 96
+    covers: 10
+    effects:
+      - technique_id: AML.T0029
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0034
+        residual_before: 12
+        residual_after: 6
+      - technique_id: AML.T0034.000
+        residual_before: 12
+        residual_after: 6
+      - technique_id: AML.T0034.001
+        residual_before: 12
+        residual_after: 6
+      - technique_id: AML.T0051
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0051.000
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0051.001
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0054
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0068
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0085.003
+        residual_before: 12
+        residual_after: 6
+  - mitigation_id: AML.M0020
+    name: Generative AI Guardrails
+    blockers_cleared: 3
+    gain: 66
+    covers: 8
+    effects:
+      - technique_id: AML.T0051
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0054
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0068
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0069
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0069.000
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0069.001
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0069.002
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0085.003
+        residual_before: 12
+        residual_after: 6
+  - mitigation_id: AML.M0024
+    name: AI Telemetry Logging and Monitoring
+    blockers_cleared: 3
+    gain: 36
+    covers: 4
+    effects:
+      - technique_id: AML.T0047
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0051
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0051.000
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0051.001
+        residual_before: 48
+        residual_after: 24
+  - mitigation_id: AML.M0033
+    name: Input and Output Validation for AI Agent Components
+    blockers_cleared: 3
+    gain: 24
+    covers: 3
+    effects:
+      - technique_id: AML.T0051
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0051.000
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0051.001
+        residual_before: 48
+        residual_after: 24
+  - mitigation_id: AML.M0008
+    name: Validate AI Model
+    blockers_cleared: 2
+    gain: 30
+    covers: 3
+    effects:
+      - technique_id: AML.T0051
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0054
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0085.003
+        residual_before: 12
+        residual_after: 6
+  - mitigation_id: AML.M0021
+    name: Generative AI Guidelines
+    blockers_cleared: 2
+    gain: 30
+    covers: 3
+    effects:
+      - technique_id: AML.T0051
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0054
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0085.003
+        residual_before: 12
+        residual_after: 6
+  - mitigation_id: AML.M0022
+    name: Generative AI Model Alignment
+    blockers_cleared: 2
+    gain: 30
+    covers: 3
+    effects:
+      - technique_id: AML.T0051
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0054
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0085.003
+        residual_before: 12
+        residual_after: 6
+  - mitigation_id: AML.M0019
+    name: Control Access to AI Models and Data in Production
+    blockers_cleared: 1
+    gain: 36
+    covers: 8
+    effects:
+      - technique_id: AML.T0006
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0029
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0034
+        residual_before: 12
+        residual_after: 6
+      - technique_id: AML.T0051
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0063
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0069
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0069.000
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0069.002
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0039
+    name: AI Honeypots
+    blockers_cleared: 0
+    gain: 46
+    covers: 6
+    effects:
+      - technique_id: AML.T0000.003
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0006
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0006.002
+        residual_before: 8
+        residual_after: 4
+      - technique_id: AML.T0049
+        residual_before: 36
+        residual_after: 18
+      - technique_id: AML.T0084
+        residual_before: 16
+        residual_after: 8
+      - technique_id: AML.T0133
+        residual_before: 8
+        residual_after: 4
+  - mitigation_id: AML.M0042
+    name: Threat Intelligence Program
+    blockers_cleared: 0
+    gain: 18
+    covers: 1
+    effects:
+      - technique_id: AML.T0049
+        residual_before: 36
+        residual_after: 18
+  - mitigation_id: AML.M0005
+    name: Control Access to AI Models and Data at Rest
+    blockers_cleared: 0
+    gain: 12
+    covers: 4
+    effects:
+      - technique_id: AML.T0069
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0069.000
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0069.001
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0069.002
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0036
+    name: Limit AI Workload Resource Consumption
+    blockers_cleared: 0
+    gain: 12
+    covers: 3
+    effects:
+      - technique_id: AML.T0029
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0034
+        residual_before: 12
+        residual_after: 6
+      - technique_id: AML.T0034.001
+        residual_before: 12
+        residual_after: 6
+  - mitigation_id: AML.M0004
+    name: Limit AI Service Query Volume and Rate
+    blockers_cleared: 0
+    gain: 12
+    covers: 2
+    effects:
+      - technique_id: AML.T0029
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0034
+        residual_before: 12
+        residual_after: 6
+  - mitigation_id: AML.M0002
+    name: Predictive AI Output Obfuscation
+    blockers_cleared: 0
+    gain: 12
+    covers: 1
+    effects:
+      - technique_id: AML.T0063
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0012
+    name: Encrypt Sensitive Information
+    blockers_cleared: 0
+    gain: 12
+    covers: 1
+    effects:
+      - technique_id: AML.T0063
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0015
+    name: Predictive AI Adversarial Input Detection
+    blockers_cleared: 0
+    gain: 12
+    covers: 1
+    effects:
+      - technique_id: AML.T0029
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0017
+    name: AI Model Distribution Methods
+    blockers_cleared: 0
+    gain: 12
+    covers: 1
+    effects:
+      - technique_id: AML.T0063
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0032
+    name: Segmentation of AI Agent Components
+    blockers_cleared: 0
+    gain: 12
+    covers: 1
+    effects:
+      - technique_id: AML.T0006
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0000
+    name: Limit Public Release of Information
+    blockers_cleared: 0
+    gain: 8
+    covers: 3
+    effects:
+      - technique_id: AML.T0069
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0084
+        residual_before: 16
+        residual_after: 8
+      - technique_id: AML.T0084.001
+        residual_before: 16
+        residual_after: 8
+clearing_facts:
+  - asset_id: ra5-model
+    asset_type: model
+    attribute: model_kind
+    value: generative_text
+    provenance:
+      source: import
+      source_ref: ~
+      set_by: ~
+      set_at: ~
+    rules:
+      - R-0201
+    techniques:
+      - AML.T0129
