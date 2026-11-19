@@ -1,17 +1,20 @@
 //! Risk acceptance (handoff Part R, A2).
 
+use aegis_db::authz::Permission;
 use axum::extract::State;
 use axum::response::Response;
-use chrono::NaiveDate;
+use chrono::{Days, NaiveDate, Utc};
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
-use super::{Body, Id, Q};
-use crate::AppState;
+use super::controls::one_of;
+use super::tenant::{created, ok};
+use super::{Body, Check, Id, Q, page, page_out, tx};
 use crate::auth::Ctx;
 use crate::error::{ApiError, ApiResult};
 use crate::schema as s;
+use crate::{AppState, pending};
 
 /// `GET /risk-acceptances` filters.
 #[derive(Debug, Deserialize, IntoParams)]
@@ -49,7 +52,7 @@ pub struct NewAcceptanceReq {
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ApproveReq {
-    /// Optional, 10 to 2,000 characters.
+    /// Optional, up to 2,000 characters.
     pub note: Option<String>,
 }
 
@@ -61,10 +64,48 @@ pub struct NoteReq {
     pub note: String,
 }
 
+/// `AML.T0000` or `AML.T0000.000`.
+pub(crate) fn technique_id_ok(s: &str) -> bool {
+    let b = s.as_bytes();
+    let digits = |r: std::ops::Range<usize>| b[r].iter().all(u8::is_ascii_digit);
+    s.starts_with("AML.T")
+        && ((b.len() == 9 && digits(5..9))
+            || (b.len() == 13 && digits(5..9) && b[9] == b'.' && digits(10..13)))
+}
+
+fn check_technique(field: &str, s: &str) -> ApiResult<()> {
+    if technique_id_ok(s) {
+        Ok(())
+    } else {
+        Err(ApiError::field(field, "format", format!("{field} must look like AML.T0000 or AML.T0000.000")))
+    }
+}
+
 #[utoipa::path(get, path = "/api/v1/risk-acceptances", tag = "risk", params(RiskQ),
     responses((status = 200, body = s::Page<s::RiskAcceptance>)))]
-pub async fn list(State(_st): State<AppState>, _ctx: Ctx, Q(_q): Q<RiskQ>) -> ApiResult<Response> {
-    Err(ApiError::not_implemented())
+pub async fn list(State(st): State<AppState>, ctx: Ctx, Q(q): Q<RiskQ>) -> ApiResult<Response> {
+    if let Some(s) = &q.status {
+        one_of("status", s, &["requested", "active", "expired", "rejected", "revoked"])?;
+    }
+    if let Some(t) = &q.technique_id {
+        check_technique("technique_id", t)?;
+    }
+    if q.expiring_within_days.is_some_and(|d| !(1..=90).contains(&d)) {
+        return Err(ApiError::field(
+            "expiring_within_days",
+            "out_of_range",
+            "expiring_within_days must be 1 to 90",
+        ));
+    }
+    let p = page(q.cursor.as_deref(), q.limit)?;
+    let f = pending::RiskFilter {
+        status: q.status,
+        asset_id: q.asset_id,
+        technique_id: q.technique_id,
+        expiring_within_days: q.expiring_within_days,
+    };
+    let mut tx = tx(&st, &ctx).await?;
+    ok(page_out(pending::list_acceptances(&mut tx, &f, p).await?))
 }
 
 #[utoipa::path(post, path = "/api/v1/risk-acceptances", tag = "risk",
@@ -73,11 +114,55 @@ pub async fn list(State(_st): State<AppState>, _ctx: Ctx, Q(_q): Q<RiskQ>) -> Ap
         (status = 409, description = "`already_active`"),
         (status = 422, description = "`not_in_profile` or `validation_failed`")))]
 pub async fn request(
-    State(_st): State<AppState>,
-    _ctx: Ctx,
-    Body(_b): Body<NewAcceptanceReq>,
+    State(st): State<AppState>,
+    ctx: Ctx,
+    Body(b): Body<NewAcceptanceReq>,
 ) -> ApiResult<Response> {
-    Err(ApiError::not_implemented())
+    let mut c = Check::default();
+    c.text("reason", &b.reason, 20, 2000, true);
+    c.done()?;
+    check_technique("technique_id", &b.technique_id)?;
+    // R2 rule 3, in UTC; the table CHECK repeats it.
+    let today = Utc::now().date_naive();
+    let last = today.checked_add_days(Days::new(365));
+    if b.expires_on <= today || last.is_none_or(|l| b.expires_on > l) {
+        return Err(ApiError::field(
+            "expires_on",
+            "out_of_range",
+            "expires_on must be from tomorrow to 365 days from today (UTC)",
+        ));
+    }
+    let mut tx = tx(&st, &ctx).await?;
+    let out = pending::request_acceptance(
+        &mut tx,
+        &ctx.actor(),
+        b.asset_id,
+        &b.technique_id,
+        &b.reason,
+        b.expires_on,
+    )
+    .await?;
+    tx.commit().await?;
+    created(out)
+}
+
+async fn decide(st: &AppState, ctx: &Ctx, id: Uuid, d: pending::Decide<'_>) -> ApiResult<Response> {
+    // R2 rule 7: people only. Tokens never hold these permissions; this keeps it true if a scope
+    // is ever added by mistake.
+    if ctx.caller.is_token() {
+        return Err(ApiError::forbidden());
+    }
+    let may_approve = ctx.caller.perms.contains(&Permission::RiskApprove);
+    let mut tx = tx(st, ctx).await?;
+    let out = pending::decide_acceptance(&mut tx, &ctx.actor(), id, d, may_approve).await?;
+    tx.commit().await?;
+    ok(out)
+}
+
+fn note(n: &str, min: usize) -> ApiResult<()> {
+    let mut c = Check::default();
+    c.text("note", n, min, 2000, true);
+    c.done()
 }
 
 #[utoipa::path(post, path = "/api/v1/risk-acceptances/{id}/approve", tag = "risk",
@@ -85,12 +170,15 @@ pub async fn request(
     responses((status = 200, body = s::RiskAcceptance), (status = 404),
         (status = 409, description = "`not_open` or `self_approval`")))]
 pub async fn approve(
-    State(_st): State<AppState>,
-    _ctx: Ctx,
-    Id(_id): Id,
-    Body(_b): Body<ApproveReq>,
+    State(st): State<AppState>,
+    ctx: Ctx,
+    Id(id): Id,
+    Body(b): Body<ApproveReq>,
 ) -> ApiResult<Response> {
-    Err(ApiError::not_implemented())
+    if let Some(n) = &b.note {
+        note(n, 0)?;
+    }
+    decide(&st, &ctx, id, pending::Decide::Approve(b.note.as_deref())).await
 }
 
 #[utoipa::path(post, path = "/api/v1/risk-acceptances/{id}/reject", tag = "risk",
@@ -98,12 +186,13 @@ pub async fn approve(
     responses((status = 200, body = s::RiskAcceptance), (status = 404),
         (status = 409, description = "`not_open`")))]
 pub async fn reject(
-    State(_st): State<AppState>,
-    _ctx: Ctx,
-    Id(_id): Id,
-    Body(_b): Body<NoteReq>,
+    State(st): State<AppState>,
+    ctx: Ctx,
+    Id(id): Id,
+    Body(b): Body<NoteReq>,
 ) -> ApiResult<Response> {
-    Err(ApiError::not_implemented())
+    note(&b.note, 10)?;
+    decide(&st, &ctx, id, pending::Decide::Reject(&b.note)).await
 }
 
 #[utoipa::path(post, path = "/api/v1/risk-acceptances/{id}/revoke", tag = "risk",
@@ -111,10 +200,24 @@ pub async fn reject(
     responses((status = 200, body = s::RiskAcceptance), (status = 404),
         (status = 409, description = "`not_open`")))]
 pub async fn revoke(
-    State(_st): State<AppState>,
-    _ctx: Ctx,
-    Id(_id): Id,
-    Body(_b): Body<NoteReq>,
+    State(st): State<AppState>,
+    ctx: Ctx,
+    Id(id): Id,
+    Body(b): Body<NoteReq>,
 ) -> ApiResult<Response> {
-    Err(ApiError::not_implemented())
+    note(&b.note, 10)?;
+    decide(&st, &ctx, id, pending::Decide::Revoke(&b.note)).await
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn technique_ids() {
+        for ok in ["AML.T0051", "AML.T0051.000"] {
+            assert!(super::technique_id_ok(ok), "{ok}");
+        }
+        for bad in ["AML.T051", "AML.T0051.00", "AML.M0001", "AML.T0051x000", "aml.t0051"] {
+            assert!(!super::technique_id_ok(bad), "{bad}");
+        }
+    }
 }

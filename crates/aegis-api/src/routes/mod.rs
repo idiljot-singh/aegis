@@ -152,6 +152,35 @@ pub fn page_out<T>(p: Page<T>) -> PageOut<T> {
     }
 }
 
+/// A download (E4, ADR 0029): `attachment`, `nosniff`, `no-store`, and the `sandbox` policy.
+/// The outer middleware adds the remaining ADR 0020 headers and keeps this policy.
+pub fn attachment(content_type: &str, file_name: &str, bytes: Vec<u8>) -> ApiResult<axum::response::Response> {
+    use axum::http::HeaderValue;
+    let hv = |v: &str| HeaderValue::from_str(v).map_err(|e| crate::error::ApiError::internal(&e));
+    let len = bytes.len();
+    let mut r = axum::response::Response::new(axum::body::Body::from(bytes));
+    let h = r.headers_mut();
+    h.insert(header::CONTENT_TYPE, hv(content_type)?);
+    h.insert(
+        header::CONTENT_DISPOSITION,
+        hv(&crate::evidence::content_disposition(file_name))?,
+    );
+    h.insert(header::CONTENT_LENGTH, HeaderValue::from(len));
+    h.insert("x-content-type-options", HeaderValue::from_static("nosniff"));
+    h.insert(
+        "content-security-policy",
+        HeaderValue::from_static("sandbox; default-src 'none'"),
+    );
+    h.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    Ok(r)
+}
+
+/// Hex SHA-256.
+pub fn sha256_hex(b: &[u8]) -> String {
+    use sha2::Digest;
+    aegis_db::hex(&sha2::Sha256::digest(b))
+}
+
 /// One transaction for the caller's tenant.
 pub async fn tx<'a>(st: &'a AppState, ctx: &Ctx) -> ApiResult<TenantTx<'a>> {
     Ok(st.db.begin_tenant(ctx.caller.tenant).await?)

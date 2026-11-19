@@ -9,6 +9,7 @@ pub mod error;
 pub mod evidence;
 mod middleware;
 pub mod oidc;
+mod pending;
 mod ratelimit;
 pub mod report;
 mod routes;
@@ -55,6 +56,8 @@ pub struct Inner {
     pub oidc: oidc::Oidc,
     /// Rate limits.
     pub(crate) limiter: ratelimit::Limiter,
+    /// Evidence keys (E3).
+    pub keys: evidence::Keys,
 }
 
 impl std::ops::Deref for AppState {
@@ -351,6 +354,9 @@ pub fn router(state: AppState) -> Router {
 /// Start-up checks C3 2 to 5 and the state. `eng` comes from the program wiring.
 pub async fn build(cfg: Config, eng: EngineHandle) -> Result<AppState, String> {
     let atlas = aegis_data::pinned().map_err(|e| format!("pinned ATLAS: {e}"))?;
+    let keys = evidence::Keys::parse(&cfg.evidence_keys)?;
+    // ponytail: the A6 crosswalk check (`aegis_engine::crosswalk::bundled_crosswalks()`) goes
+    // here when builder A merges.
     let rs = eng.engine.rule_set();
     let fp = aegis_db::hex(&rs.bundle_sha256);
     if !rs.signed {
@@ -405,6 +411,7 @@ pub async fn build(cfg: Config, eng: EngineHandle) -> Result<AppState, String> {
         eng,
         oidc,
         limiter: ratelimit::Limiter::default(),
+        keys,
     }));
     let s = state.clone();
     tokio::spawn(async move {

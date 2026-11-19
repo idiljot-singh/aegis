@@ -87,6 +87,8 @@ pub struct Config {
     pub log_json: bool,
     /// `AEGIS_DB_MAX_CONNECTIONS`.
     pub db_max_connections: u32,
+    /// `AEGIS_EVIDENCE_KEYS` (handoff E3), checked here and parsed again by `build`.
+    pub evidence_keys: SecretString,
 }
 
 fn bad(var: &str) -> String {
@@ -157,7 +159,10 @@ impl Config {
             Some("json") => true,
             Some(_) => return Err(bad("AEGIS_LOG_FORMAT")),
         };
+        let evidence_keys = SecretString::from(req("AEGIS_EVIDENCE_KEYS")?);
+        crate::evidence::Keys::parse(&evidence_keys)?;
         Ok(Self {
+            evidence_keys,
             edition,
             database_url: SecretString::from(req("AEGIS_DATABASE_URL")?),
             public_url,
@@ -205,6 +210,10 @@ mod tests {
             ("AEGIS_OIDC_ISSUER", "https://idp.example.test/realms/aegis"),
             ("AEGIS_OIDC_CLIENT_ID", "aegis"),
             ("AEGIS_OIDC_CLIENT_SECRET", "dev-only-secret"),
+            (
+                "AEGIS_EVIDENCE_KEYS",
+                "dev-only:AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+            ),
         ]
         .iter()
         .map(|(a, b)| (a.to_string(), b.to_string()))
@@ -233,6 +242,9 @@ mod tests {
         );
         assert!(cfg(&[("AEGIS_PUBLIC_URL", "https://a.example/app")]).is_err());
         assert!(cfg(&[("AEGIS_EDITION", "x")]).is_err());
+        let e = cfg(&[("AEGIS_EVIDENCE_KEYS", "k1:c2VjcmV0")]).unwrap_err();
+        assert_eq!(e, "AEGIS_EVIDENCE_KEYS is missing or malformed");
+        assert!(cfg(&[("AEGIS_EVIDENCE_KEYS", "")]).is_err());
     }
 
     #[test]

@@ -435,6 +435,10 @@ pub fn config(app_url: &str, issuer: &str, extra: &[(&str, &str)]) -> Config {
         ("AEGIS_ALLOW_UNSIGNED_RULES", "true"),
         ("AEGIS_TRUSTED_PROXIES", "127.0.0.1/32"),
         ("AEGIS_WEB_DIR", "tests/web"),
+        (
+            "AEGIS_EVIDENCE_KEYS",
+            "dev-only:AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+        ),
     ]
     .iter()
     .map(|(a, b)| (a.to_string(), b.to_string()))

@@ -1,17 +1,22 @@
 //! Review, fact confirmation, heatmap, trends, comparison and crosswalks (handoff Part S, T, X).
 
+use std::collections::BTreeMap;
+
 use axum::extract::State;
 use axum::response::Response;
-use chrono::NaiveDate;
+use chrono::{DateTime, Datelike, Days, NaiveDate, Utc};
 use serde::Deserialize;
+use serde_json::{Value, json};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
-use super::{Body, Id, Key, Q};
-use crate::AppState;
+use super::controls::one_of;
+use super::tenant::ok;
+use super::{Body, Check, Id, Key, Q, page, tx};
 use crate::auth::Ctx;
 use crate::error::{ApiError, ApiResult};
 use crate::schema as s;
+use crate::{AppState, pending};
 
 /// `POST /assets/{id}/attributes/confirm`: either `names` or `all: true`.
 #[derive(Debug, Deserialize, ToSchema)]
@@ -83,81 +88,322 @@ pub struct CompareQ {
     pub limit: Option<u32>,
 }
 
+fn fixes_limit(n: Option<u32>) -> ApiResult<u32> {
+    match n {
+        None => Ok(10),
+        Some(n) if (1..=50).contains(&n) => Ok(n),
+        Some(_) => Err(ApiError::field(
+            "fixes_limit",
+            "out_of_range",
+            "fixes_limit must be 1 to 50",
+        )),
+    }
+}
+
 #[utoipa::path(post, path = "/api/v1/assets/{id}/attributes/confirm", tag = "assets",
     params(("id" = Uuid, Path)), request_body = ConfirmReq,
     responses((status = 200, body = s::Confirmed), (status = 404)))]
 pub async fn confirm(
-    State(_st): State<AppState>,
-    _ctx: Ctx,
-    Id(_id): Id,
-    Body(_b): Body<ConfirmReq>,
+    State(st): State<AppState>,
+    ctx: Ctx,
+    Id(id): Id,
+    Body(b): Body<ConfirmReq>,
 ) -> ApiResult<Response> {
-    Err(ApiError::not_implemented())
+    let names = match (&b.names, b.all) {
+        (Some(n), None) => {
+            if n.is_empty() {
+                return Err(ApiError::field("names", "length", "names needs 1 to 100 entries"));
+            }
+            let mut c = Check::default();
+            c.tags("names", n, 100, 64);
+            c.done()?;
+            Some(n.as_slice())
+        }
+        (None, Some(true)) => None,
+        _ => {
+            return Err(ApiError::field(
+                "body",
+                "invalid",
+                "give either names or all: true",
+            ));
+        }
+    };
+    let mut tx = tx(&st, &ctx).await?;
+    let n = pending::confirm_facts(&mut tx, &ctx.actor(), id, names).await?;
+    tx.commit().await?;
+    ok(json!({ "confirmed": n }))
 }
 
 #[utoipa::path(get, path = "/api/v1/assets/{id}/review", tag = "review",
     params(("id" = Uuid, Path), AssetReviewQ),
     responses((status = 200, body = s::AssetReview), (status = 404)))]
 pub async fn asset_review(
-    State(_st): State<AppState>,
-    _ctx: Ctx,
-    Id(_id): Id,
-    Q(_q): Q<AssetReviewQ>,
+    State(st): State<AppState>,
+    ctx: Ctx,
+    Id(id): Id,
+    Q(q): Q<AssetReviewQ>,
 ) -> ApiResult<Response> {
-    Err(ApiError::not_implemented())
+    let n = fixes_limit(q.fixes_limit)?;
+    let mut tx = tx(&st, &ctx).await?;
+    ok(pending::asset_review(&mut tx, id, n).await?)
 }
 
 #[utoipa::path(get, path = "/api/v1/review", tag = "review", params(ReviewQ),
     responses((status = 200, body = s::OrgReview)))]
 pub async fn org_review(
-    State(_st): State<AppState>,
-    _ctx: Ctx,
-    Q(_q): Q<ReviewQ>,
+    State(st): State<AppState>,
+    ctx: Ctx,
+    Q(q): Q<ReviewQ>,
 ) -> ApiResult<Response> {
-    Err(ApiError::not_implemented())
+    if let Some(v) = &q.verdict {
+        one_of("verdict", v, &["go", "conditional", "no_go", "not_assessed"])?;
+    }
+    let n = fixes_limit(q.fixes_limit)?;
+    let p = page(q.cursor.as_deref(), q.limit)?;
+    let mut tx = tx(&st, &ctx).await?;
+    ok(pending::org_review(&mut tx, q.verdict.as_deref(), n, p).await?)
+}
+
+/// The full matrix of the pinned release (T1), with the scope's fields merged in.
+fn heatmap_json(
+    atlas: &aegis_data::Atlas,
+    asset: Option<Value>,
+    mut fields: BTreeMap<String, Value>,
+) -> Value {
+    let org = asset.is_none();
+    let tactics: Vec<Value> = atlas
+        .tactic_order()
+        .iter()
+        .enumerate()
+        .filter_map(|(i, id)| atlas.tactic(id).map(|t| (i, t)))
+        .map(|(i, t)| json!({ "id": t.id.as_str(), "name": t.name, "position": i + 1 }))
+        .collect();
+    let empty = if org {
+        json!({ "applies": 0, "undetermined": 0, "defended": 0, "max_residual": 0 })
+    } else {
+        json!({ "status": null, "residual": null, "f": null, "counted": null })
+    };
+    let cells: Vec<Value> = atlas
+        .techniques()
+        .map(|t| {
+            let mut c = json!({
+                "technique_id": t.id.as_str(), "name": t.name,
+                "parent_id": t.parent.as_ref().map(|p| p.as_str()),
+                "tactic_ids": t.tactics.iter().map(|x| x.as_str()).collect::<Vec<_>>(),
+            });
+            let f = fields.remove(t.id.as_str()).unwrap_or_else(|| empty.clone());
+            if let (Some(o), Value::Object(f)) = (c.as_object_mut(), f) {
+                o.extend(f);
+            }
+            c
+        })
+        .collect();
+    json!({
+        "scope": if org { "organisation" } else { "asset" },
+        "asset": asset, "atlas_release": atlas.release(), "tactics": tactics, "cells": cells,
+    })
 }
 
 #[utoipa::path(get, path = "/api/v1/heatmap", tag = "review", params(HeatmapQ),
     responses((status = 200, body = s::Heatmap), (status = 404)))]
 pub async fn heatmap(
-    State(_st): State<AppState>,
-    _ctx: Ctx,
-    Q(_q): Q<HeatmapQ>,
+    State(st): State<AppState>,
+    ctx: Ctx,
+    Q(q): Q<HeatmapQ>,
 ) -> ApiResult<Response> {
-    Err(ApiError::not_implemented())
+    let atlas = aegis_data::pinned().map_err(|e| ApiError::internal(e))?;
+    let mut tx = tx(&st, &ctx).await?;
+    let (asset, fields) = pending::heatmap_cells(&mut tx, q.asset_id).await?;
+    ok(heatmap_json(atlas, asset, fields))
+}
+
+/// Start of the bucket holding `d` (T2; ISO weeks from Monday).
+fn bucket_start(d: NaiveDate, bucket: &str) -> NaiveDate {
+    match bucket {
+        "day" => d,
+        "month" => d.with_day(1).unwrap_or(d),
+        _ => d
+            .checked_sub_days(Days::new(u64::from(d.weekday().num_days_from_monday())))
+            .unwrap_or(d),
+    }
+}
+
+/// One `TrendPoint` per bucket: the last snapshot in it, with the change flags (T2).
+fn trend_points(snapshots: &[Value], bucket: &str) -> Vec<Value> {
+    let mut last: BTreeMap<NaiveDate, &Value> = BTreeMap::new();
+    for s in snapshots {
+        let Some(at) = s["created_at"]
+            .as_str()
+            .and_then(|t| t.parse::<DateTime<Utc>>().ok())
+        else {
+            continue;
+        };
+        let k = bucket_start(at.date_naive(), bucket);
+        if last
+            .get(&k)
+            .is_none_or(|p| p["created_at"].as_str() <= s["created_at"].as_str())
+        {
+            last.insert(k, s);
+        }
+    }
+    let mut prev: Option<&Value> = None;
+    let mut out = Vec::new();
+    for (k, s) in last {
+        let changed = |f: &dyn Fn(&Value) -> &Value| prev.is_some_and(|p| f(p) != f(s));
+        let mut p = json!({
+            "bucket_start": k, "snapshot_id": s["id"], "scoring_changed": changed(&|v| &v["scoring_version"]),
+            "rules_changed": changed(&|v| &v["rule_set"]["bundle_sha256"]),
+        });
+        if let Some(o) = p.as_object_mut() {
+            for f in [
+                "created_at",
+                "assets_total",
+                "assets_assessed",
+                "score_total",
+                "potential_score_total",
+                "rating_counts",
+                "blockers",
+                "controls_relevant",
+                "controls_implemented",
+                "controls_verified",
+                "controls_not_applicable",
+                "acceptances_active",
+                "scoring_version",
+                "rule_set",
+            ] {
+                o.insert(f.into(), s.get(f).cloned().unwrap_or(Value::Null));
+            }
+        }
+        out.push(p);
+        prev = Some(s);
+    }
+    out
 }
 
 #[utoipa::path(get, path = "/api/v1/trends", tag = "review", params(TrendsQ),
     responses((status = 200, body = s::Items<s::TrendPoint>)))]
-pub async fn trends(State(_st): State<AppState>, _ctx: Ctx, Q(_q): Q<TrendsQ>) -> ApiResult<Response> {
-    Err(ApiError::not_implemented())
+pub async fn trends(State(st): State<AppState>, ctx: Ctx, Q(q): Q<TrendsQ>) -> ApiResult<Response> {
+    let today = Utc::now().date_naive();
+    let to = q.to.unwrap_or(today);
+    let from = q
+        .from
+        .unwrap_or_else(|| to.checked_sub_days(Days::new(90)).unwrap_or(to));
+    let bucket = q.bucket.as_deref().unwrap_or("week");
+    one_of("bucket", bucket, &["day", "week", "month"])?;
+    let max = from.checked_add_days(Days::new(3 * 366)).unwrap_or(from);
+    if from > to || to > max {
+        return Err(ApiError::field(
+            "from",
+            "out_of_range",
+            "from must not be after to, and at most 3 years before it",
+        ));
+    }
+    let mut tx = tx(&st, &ctx).await?;
+    let snaps = pending::snapshots_between(&mut tx, from, to).await?;
+    ok(json!({ "items": trend_points(&snaps, bucket) }))
 }
 
 #[utoipa::path(get, path = "/api/v1/compare", tag = "review", params(CompareQ),
     responses((status = 200, body = s::Comparison), (status = 404)))]
 pub async fn compare(
-    State(_st): State<AppState>,
-    _ctx: Ctx,
-    Q(_q): Q<CompareQ>,
+    State(st): State<AppState>,
+    ctx: Ctx,
+    Q(q): Q<CompareQ>,
 ) -> ApiResult<Response> {
-    Err(ApiError::not_implemented())
+    if q.from >= q.to {
+        return Err(ApiError::field("from", "out_of_range", "from must be before to"));
+    }
+    if q.limit.is_some_and(|l| !(1..=50).contains(&l)) {
+        return Err(ApiError::field("limit", "out_of_range", "limit must be 1 to 50"));
+    }
+    let mut p = page(q.cursor.as_deref(), None)?;
+    p.limit = q.limit.unwrap_or(20);
+    let mut tx = tx(&st, &ctx).await?;
+    let changed_only = q.changed_only.unwrap_or(true);
+    ok(pending::compare(&mut tx, q.from, q.to, q.asset_id, changed_only, p).await?)
+}
+
+/// Crosswalk IDs: `^[a-z0-9-]{3,40}$` (X1); anything else is `404` without a lookup.
+fn crosswalk_id(id: &str) -> ApiResult<&str> {
+    let ok = (3..=40).contains(&id.len())
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-');
+    if ok { Ok(id) } else { Err(ApiError::not_found()) }
 }
 
 #[utoipa::path(get, path = "/api/v1/crosswalks", tag = "crosswalks",
     responses((status = 200, body = s::Items<s::CrosswalkSummary>)))]
-pub async fn crosswalks(State(_st): State<AppState>, _ctx: Ctx) -> ApiResult<Response> {
-    Err(ApiError::not_implemented())
+pub async fn crosswalks(State(st): State<AppState>, ctx: Ctx) -> ApiResult<Response> {
+    let mut tx = tx(&st, &ctx).await?;
+    ok(pending::crosswalks(&mut tx, st.cfg.allow_unsigned_rules).await?)
 }
 
 #[utoipa::path(get, path = "/api/v1/crosswalks/{id}", tag = "crosswalks",
     params(("id" = String, Path)), responses((status = 200, body = s::Crosswalk), (status = 404)))]
-pub async fn crosswalk(State(_st): State<AppState>, _ctx: Ctx, Key(_id): Key) -> ApiResult<Response> {
-    Err(ApiError::not_implemented())
+pub async fn crosswalk(State(st): State<AppState>, _ctx: Ctx, Key(id): Key) -> ApiResult<Response> {
+    ok(pending::crosswalk(
+        crosswalk_id(&id)?,
+        st.cfg.allow_unsigned_rules,
+    )?)
 }
 
 #[utoipa::path(get, path = "/api/v1/crosswalks/{id}/coverage", tag = "crosswalks",
     params(("id" = String, Path)),
     responses((status = 200, body = s::Items<s::CoverageItem>), (status = 404)))]
-pub async fn coverage(State(_st): State<AppState>, _ctx: Ctx, Key(_id): Key) -> ApiResult<Response> {
-    Err(ApiError::not_implemented())
+pub async fn coverage(State(st): State<AppState>, ctx: Ctx, Key(id): Key) -> ApiResult<Response> {
+    let id = crosswalk_id(&id)?;
+    let mut tx = tx(&st, &ctx).await?;
+    ok(pending::coverage(&mut tx, id, st.cfg.allow_unsigned_rules).await?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn heatmap_has_every_technique() {
+        let atlas = aegis_data::pinned().unwrap();
+        let mut f = BTreeMap::new();
+        f.insert(
+            "AML.T0051".to_owned(),
+            json!({ "applies": 2, "undetermined": 0, "defended": 1, "max_residual": 36 }),
+        );
+        let h = heatmap_json(atlas, None, f);
+        let cells = h["cells"].as_array().unwrap();
+        assert_eq!(cells.len(), atlas.techniques().count());
+        let c = cells.iter().find(|c| c["technique_id"] == "AML.T0051").unwrap();
+        assert_eq!(c["defended"], 1);
+        assert!(cells.iter().all(|c| c.get("status").is_none()));
+        assert_eq!(h["scope"], "organisation");
+        assert_eq!(h["tactics"][0]["position"], 1);
+        let a = heatmap_json(atlas, Some(json!({ "id": "x" })), BTreeMap::new());
+        assert!(a["cells"][0]["status"].is_null() && a["cells"][0].get("applies").is_none());
+    }
+
+    #[test]
+    fn trend_buckets() {
+        let d = |s: &str| NaiveDate::parse_from_str(s, "%Y-%m-%d").unwrap();
+        assert_eq!(bucket_start(d("2026-11-19"), "week"), d("2026-11-16"));
+        assert_eq!(bucket_start(d("2026-11-16"), "week"), d("2026-11-16"));
+        assert_eq!(bucket_start(d("2026-11-19"), "month"), d("2026-11-01"));
+        let snap = |id: &str, at: &str, sv: i32, fp: &str| {
+            json!({ "id": id, "created_at": at, "scoring_version": sv,
+                    "rule_set": { "bundle_sha256": fp }, "score_total": 1, "blockers": null })
+        };
+        let s = [
+            snap("a", "2026-11-16T10:00:00Z", 1, "x"),
+            snap("b", "2026-11-18T10:00:00Z", 1, "x"),
+            snap("c", "2026-11-23T10:00:00Z", 2, "x"),
+            snap("d", "2026-12-01T10:00:00Z", 2, "y"),
+        ];
+        let p = trend_points(&s, "week");
+        assert_eq!(p.len(), 3);
+        assert_eq!(p[0]["snapshot_id"], "b");
+        assert_eq!(p[0]["scoring_changed"], false);
+        assert_eq!(p[1]["scoring_changed"], true);
+        assert_eq!(p[2]["rules_changed"], true);
+        assert!(p[0]["blockers"].is_null());
+        assert_eq!(trend_points(&s, "day").len(), 4);
+    }
 }

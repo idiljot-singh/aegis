@@ -132,11 +132,14 @@ fn headers(st: &AppState, path: &str, resp: &mut Response, id: Uuid) {
     let set = |h: &mut HeaderMap, k: &'static str, v: &'static str| {
         h.insert(k, HeaderValue::from_static(v));
     };
-    set(
-        h,
-        "content-security-policy",
-        if html { CSP_HTML } else { CSP_OTHER },
-    );
+    // Evidence downloads set their own stricter `sandbox` policy (handoff E4).
+    if !h.contains_key("content-security-policy") {
+        set(
+            h,
+            "content-security-policy",
+            if html { CSP_HTML } else { CSP_OTHER },
+        );
+    }
     set(h, "x-content-type-options", "nosniff");
     set(h, "referrer-policy", "no-referrer");
     set(h, "x-frame-options", "DENY");
