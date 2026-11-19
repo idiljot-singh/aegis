@@ -144,13 +144,13 @@ entries:
     item: "2.3"
     relation: related
     confidence: medium
-    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 2.3 Dangerous, Violent, or Hateful Content, p. 6" }
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 2.3 Dangerous, Violent, or Hateful Content, p. 7" }
     note: "NIST notes harmful content can be produced through jailbreaking, prompts that get round output controls, which is ATLAS LLM Jailbreak."
   - atlas: AML.T0088
     item: "2.8"
     relation: related
     confidence: medium
-    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 2.8 Information Integrity, p. 9" }
+    source: { kind: curator, ref: nist-ai-600-1, locator: "Section 2.8 Information Integrity, pp. 9-10" }
     note: "NIST names realistic deepfakes as part of the information integrity risk; ATLAS Generate Deepfakes is an adversary producing them."
   - atlas: AML.T0088
     item: "2.11"
