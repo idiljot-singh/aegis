@@ -67,7 +67,7 @@ None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirme
 | WP | Work | Agent | Status | Notes |
 |---|---|---|---|---|
 | 2.1 | UX flows, controls lifecycle, report structure | Architect | done | Include ranked fixes and go/no-go summary (decision 19); discovery ADR (decision 20) |
-| 2.2 | Crosswalks | Curator | todo | |
+| 2.2 | Crosswalks | Curator | doing | |
 | 2.2b | Crosswalk review and user sign-off | Orchestrator + user | todo | |
 | 2.3 | Controls, evidence, heatmap, reports API | Backend builders | todo | |
 | 2.3b | Risk acceptance, trends | Backend builder | todo | |
