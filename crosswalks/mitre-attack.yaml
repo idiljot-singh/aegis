@@ -1,0 +1,457 @@
+schema: 1
+id: mitre-attack
+version: 1.0.0
+title: "ATLAS to MITRE ATT&CK Enterprise"
+atlas_release: "2026.10"
+framework:
+  name: "MITRE ATT&CK Enterprise"
+  version: "v20.1"
+  url: https://attack.mitre.org/
+licence: "MITRE ATT&CK terms of use: non-exclusive, royalty-free licence for research, development and commercial use; keep MITRE's copyright notice. Technique names quoted."
+sources:
+  - id: atlas-2026-10
+    title: "MITRE ATLAS data release 2026.10 (attack-reference fields)"
+    url: https://raw.githubusercontent.com/mitre-atlas/atlas-data/main/dist/v6/ATLAS-2026.10.yaml
+  - id: attack-v20
+    title: "MITRE ATT&CK Enterprise v20.1"
+    url: https://attack.mitre.org/versions/v20/
+items:
+  - id: T1003
+    title: "OS Credential Dumping"
+  - id: T1005
+    title: "Data from Local System"
+  - id: T1027
+    title: "Obfuscated Files or Information"
+  - id: T1036
+    title: "Masquerading"
+  - id: T1059
+    title: "Command and Scripting Interpreter"
+  - id: T1070
+    title: "Indicator Removal"
+  - id: T1074
+    title: "Data Staged"
+  - id: T1078
+    title: "Valid Accounts"
+  - id: T1119
+    title: "Automated Collection"
+  - id: T1136
+    title: "Create Account"
+  - id: T1189
+    title: "Drive-by Compromise"
+  - id: T1190
+    title: "Exploit Public-Facing Application"
+  - id: T1195
+    title: "Supply Chain Compromise"
+  - id: T1195.002
+    title: "Compromise Software Supply Chain"
+  - id: T1195.003
+    title: "Compromise Hardware Supply Chain"
+  - id: T1204
+    title: "User Execution"
+  - id: T1204.001
+    title: "Malicious Link"
+  - id: T1204.005
+    title: "Malicious Library"
+  - id: T1210
+    title: "Exploitation of Remote Services"
+  - id: T1211
+    title: "Exploitation for Stealth"
+  - id: T1212
+    title: "Exploitation for Credential Access"
+  - id: T1213
+    title: "Data from Information Repositories"
+  - id: T1485
+    title: "Data Destruction"
+  - id: T1497
+    title: "Virtualization/Sandbox Evasion"
+  - id: T1499
+    title: "Endpoint Denial of Service"
+  - id: T1539
+    title: "Steal Web Session Cookie"
+  - id: T1546
+    title: "Event Triggered Execution"
+  - id: T1550
+    title: "Use Alternate Authentication Material"
+  - id: T1550.001
+    title: "Application Access Token"
+  - id: T1550.004
+    title: "Web Session Cookie"
+  - id: T1552
+    title: "Unsecured Credentials"
+  - id: T1552.001
+    title: "Credentials In Files"
+  - id: T1565.001
+    title: "Stored Data Manipulation"
+  - id: T1566
+    title: "Phishing"
+  - id: T1583
+    title: "Acquire Infrastructure"
+  - id: T1583.001
+    title: "Domains"
+  - id: T1583.007
+    title: "Serverless"
+  - id: T1584
+    title: "Compromise Infrastructure"
+  - id: T1585
+    title: "Establish Accounts"
+  - id: T1586
+    title: "Compromise Accounts"
+  - id: T1587
+    title: "Develop Capabilities"
+  - id: T1587.001
+    title: "Malware"
+  - id: T1588
+    title: "Obtain Capabilities"
+  - id: T1588.002
+    title: "Tool"
+  - id: T1588.005
+    title: "Exploits"
+  - id: T1589
+    title: "Gather Victim Identity Information"
+  - id: T1593
+    title: "Search Open Websites/Domains"
+  - id: T1593.003
+    title: "Code Repositories"
+  - id: T1594
+    title: "Search Victim-Owned Websites"
+  - id: T1595
+    title: "Active Scanning"
+  - id: T1596
+    title: "Search Open Technical Databases"
+  - id: T1596.005
+    title: "Scan Databases"
+  - id: T1611
+    title: "Escape to Host"
+  - id: T1684.001
+    title: "Impersonation"
+entries:
+  - atlas: AML.T0090
+    item: T1003
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0090, attack-reference" }
+    note: "ATLAS gives ATT&CK T1003 as the source of OS Credential Dumping; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0037
+    item: T1005
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0037, attack-reference" }
+    note: "ATLAS gives ATT&CK T1005 as the source of Data from Local System; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0123
+    item: T1027
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0123, attack-reference" }
+    note: "ATLAS gives ATT&CK T1027 as the source of Obfuscated Files or Information; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0074
+    item: T1036
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0074, attack-reference" }
+    note: "ATLAS gives ATT&CK T1036 as the source of Masquerading; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0050
+    item: T1059
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0050, attack-reference" }
+    note: "ATLAS gives ATT&CK T1059 as the source of Command and Scripting Interpreter; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0138
+    item: T1070
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0138, attack-reference" }
+    note: "ATLAS gives ATT&CK T1070 as the source of Indicator Removal; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0127
+    item: T1074
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0127, attack-reference" }
+    note: "ATLAS gives ATT&CK T1074 as the source of Data Staged; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0012
+    item: T1078
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0012, attack-reference" }
+    note: "ATLAS gives ATT&CK T1078 as the source of Valid Accounts; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0126
+    item: T1119
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0126, attack-reference" }
+    note: "ATLAS gives ATT&CK T1119 as the source of Automated Collection; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0125
+    item: T1136
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0125, attack-reference" }
+    note: "ATLAS gives ATT&CK T1136 as the source of Create Account; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0078
+    item: T1189
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0078, attack-reference" }
+    note: "ATLAS gives ATT&CK T1189 as the source of Drive-by Compromise; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0049
+    item: T1190
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0049, attack-reference" }
+    note: "ATLAS gives ATT&CK T1190 as the source of Exploit Public-Facing Application; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0010
+    item: T1195
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0010, attack-reference" }
+    note: "ATLAS gives ATT&CK T1195 as the source of Supply Chain Compromise; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0010.001
+    item: T1195.002
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0010.001, attack-reference" }
+    note: "ATLAS gives ATT&CK T1195.002 as the source of Software; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0010.000
+    item: T1195.003
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0010.000, attack-reference" }
+    note: "ATLAS gives ATT&CK T1195.003 as the source of Hardware; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0011
+    item: T1204
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: attack-v20, locator: "ATT&CK v20.1 T1204 description; ATLAS 2026.10 AML.T0011 description" }
+    note: "ATLAS User Execution is ATT&CK User Execution applied to AI artifacts such as models loaded by a user; same user-triggered execution step."
+  - atlas: AML.T0011.003
+    item: T1204
+    relation: related
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0011.003, attack-reference" }
+    note: "ATLAS gives the ATT&CK parent T1204 for this sub-technique; the ATLAS entry is a narrower case of the ATT&CK behaviour."
+  - atlas: AML.T0011.003
+    item: T1204.001
+    relation: equivalent
+    confidence: medium
+    source: { kind: curator, ref: attack-v20, locator: "ATT&CK v20.1 T1204.001 description; ATLAS 2026.10 AML.T0011.003 description" }
+    note: "ATLAS Malicious Link uses the ATT&CK Malicious Link wording (user clicks a link to gain execution); ATLAS only points to the parent, so this sub-technique link is the Curator's."
+  - atlas: AML.T0011.001
+    item: T1204.005
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: attack-v20, locator: "ATT&CK v20.1 T1204.005 description; ATLAS 2026.10 AML.T0011.001 description" }
+    note: "A malicious package imported by a user (ATLAS) is the AI-side case of ATT&CK Malicious Library, where a user installs a poisoned library."
+  - atlas: AML.T0122
+    item: T1210
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0122, attack-reference" }
+    note: "ATLAS gives ATT&CK T1210 as the source of Exploitation of Remote Services; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0107
+    item: T1211
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0107, attack-reference" }
+    note: "ATLAS gives ATT&CK T1211 as the source of Exploitation for Defense Evasion; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0106
+    item: T1212
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0106, attack-reference" }
+    note: "ATLAS gives ATT&CK T1212 as the source of Exploitation for Credential Access; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0036
+    item: T1213
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0036, attack-reference" }
+    note: "ATLAS gives ATT&CK T1213 as the source of Data from Information Repositories; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0101
+    item: T1485
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: attack-v20, locator: "ATT&CK v20.1 T1485 description; ATLAS 2026.10 AML.T0101 description" }
+    note: "ATLAS describes this technique as performing Data Destruction through an agent tool; the effect is ATT&CK Data Destruction, reached through an AI agent."
+  - atlas: AML.T0097
+    item: T1497
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0097, attack-reference" }
+    note: "ATLAS gives ATT&CK T1497 as the source of Virtualization/Sandbox Evasion; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0029
+    item: T1499
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: attack-v20, locator: "ATT&CK v20.1 T1499 description; ATLAS 2026.10 AML.T0029 description" }
+    note: "Denial of AI Service floods an AI service to degrade it, which is endpoint denial of service aimed at AI compute; ATT&CK Application Exhaustion Flood is the closest sub-case."
+  - atlas: AML.T0113
+    item: T1539
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0113, attack-reference" }
+    note: "ATLAS gives ATT&CK T1539 as the source of Steal Web Session Cookie; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0142
+    item: T1546
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0142, attack-reference" }
+    note: "ATLAS gives ATT&CK T1546 as the source of Event Triggered Execution; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0091
+    item: T1550
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0091, attack-reference" }
+    note: "ATLAS gives ATT&CK T1550 as the source of Use Alternate Authentication Material; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0091.000
+    item: T1550.001
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0091.000, attack-reference" }
+    note: "ATLAS gives ATT&CK T1550.001 as the source of Application Access Token; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0091.001
+    item: T1550.004
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0091.001, attack-reference" }
+    note: "ATLAS gives ATT&CK T1550.004 as the source of Web Session Cookie; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0055
+    item: T1552
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0055, attack-reference" }
+    note: "ATLAS gives ATT&CK T1552 as the source of Unsecured Credentials; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0083
+    item: T1552.001
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: attack-v20, locator: "ATT&CK v20.1 T1552.001 description; ATLAS 2026.10 AML.T0083 description" }
+    note: "Credentials taken from an AI agent's configuration files are a specific case of ATT&CK Credentials In Files."
+  - atlas: AML.T0059
+    item: T1565.001
+    relation: related
+    confidence: low
+    source: { kind: curator, ref: attack-v20, locator: "ATT&CK v20.1 T1565.001 description; ATLAS 2026.10 AML.T0059 description" }
+    note: "Eroding a dataset by manipulating stored records overlaps ATT&CK Stored Data Manipulation, but the ATLAS aim (wasting trust in data) is broader."
+  - atlas: AML.T0052
+    item: T1566
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0052, attack-reference" }
+    note: "ATLAS gives ATT&CK T1566 as the source of Phishing; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0008
+    item: T1583
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0008, attack-reference" }
+    note: "ATLAS gives ATT&CK T1583 as the source of Acquire Infrastructure; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0008.002
+    item: T1583.001
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0008.002, attack-reference" }
+    note: "ATLAS gives ATT&CK T1583.001 as the source of Domains; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0008.004
+    item: T1583.007
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0008.004, attack-reference" }
+    note: "ATLAS gives ATT&CK T1583.007 as the source of Serverless; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0128
+    item: T1584
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0128, attack-reference" }
+    note: "ATLAS gives ATT&CK T1584 as the source of Compromise Infrastructure; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0021
+    item: T1585
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0021, attack-reference" }
+    note: "ATLAS gives ATT&CK T1585 as the source of Establish Accounts; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0139
+    item: T1586
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0139, attack-reference" }
+    note: "ATLAS gives ATT&CK T1586 as the source of Compromise Accounts; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0017
+    item: T1587
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0017, attack-reference" }
+    note: "ATLAS gives ATT&CK T1587 as the source of Develop Capabilities; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0017.003
+    item: T1587.001
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0017.003, attack-reference" }
+    note: "ATLAS gives ATT&CK T1587.001 as the source of Malware; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0016
+    item: T1588
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0016, attack-reference" }
+    note: "ATLAS gives ATT&CK T1588 as the source of Obtain Capabilities; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0016.001
+    item: T1588.002
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0016.001, attack-reference" }
+    note: "ATLAS gives ATT&CK T1588.002 as the source of Software Tools; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0016.003
+    item: T1588.005
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0016.003, attack-reference" }
+    note: "ATLAS gives ATT&CK T1588.005 as the source of Exploits; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0087
+    item: T1589
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0087, attack-reference" }
+    note: "ATLAS gives ATT&CK T1589 as the source of Gather Victim Identity Information; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0095
+    item: T1593
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0095, attack-reference" }
+    note: "ATLAS gives ATT&CK T1593 as the source of Search Open Websites/Domains; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0095.000
+    item: T1593.003
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0095.000, attack-reference" }
+    note: "ATLAS gives ATT&CK T1593.003 as the source of Code Repositories; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0003
+    item: T1594
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0003, attack-reference" }
+    note: "ATLAS gives ATT&CK T1594 as the source of Search Victim-Owned Websites; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0006
+    item: T1595
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0006, attack-reference" }
+    note: "ATLAS gives ATT&CK T1595 as the source of Active Scanning; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0000
+    item: T1596
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0000, attack-reference" }
+    note: "ATLAS gives ATT&CK T1596 as the source of Search Open Technical Databases; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0000.003
+    item: T1596.005
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0000.003, attack-reference" }
+    note: "ATLAS gives ATT&CK T1596.005 as the source of Scan Databases; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0105
+    item: T1611
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0105, attack-reference" }
+    note: "ATLAS gives ATT&CK T1611 as the source of Escape to Host; both describe the same adversary behaviour, ATLAS in an AI-system setting."
+  - atlas: AML.T0073
+    item: T1684.001
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: atlas-2026-10, locator: "ATLAS 2026.10 data, techniques AML.T0073, attack-reference" }
+    note: "ATLAS gives ATT&CK T1684.001 as the source of Impersonation; both describe the same adversary behaviour, ATLAS in an AI-system setting."

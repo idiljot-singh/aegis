@@ -1,0 +1,440 @@
+---
+source: crates/aegis-engine/tests/review.rs
+expression: rv
+---
+decision:
+  review_version: 1
+  verdict: go
+  reasons: []
+fixes:
+  - mitigation_id: AML.M0035
+    name: AI Red Team
+    blockers_cleared: 0
+    gain: 40
+    covers: 6
+    effects:
+      - technique_id: AML.T0034
+        residual_before: 9
+        residual_after: 5
+      - technique_id: AML.T0034.002
+        residual_before: 9
+        residual_after: 5
+      - technique_id: AML.T0051
+        residual_before: 36
+        residual_after: 18
+      - technique_id: AML.T0051.001
+        residual_before: 36
+        residual_after: 18
+      - technique_id: AML.T0051.002
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0068
+        residual_before: 36
+        residual_after: 18
+  - mitigation_id: AML.M0020
+    name: Generative AI Guardrails
+    blockers_cleared: 0
+    gain: 39
+    covers: 4
+    effects:
+      - technique_id: AML.T0051
+        residual_before: 36
+        residual_after: 18
+      - technique_id: AML.T0061
+        residual_before: 18
+        residual_after: 9
+      - technique_id: AML.T0068
+        residual_before: 36
+        residual_after: 18
+      - technique_id: AML.T0094
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0039
+    name: AI Honeypots
+    blockers_cleared: 0
+    gain: 31
+    covers: 5
+    effects:
+      - technique_id: AML.T0006.003
+        residual_before: 12
+        residual_after: 6
+      - technique_id: AML.T0084
+        residual_before: 12
+        residual_after: 6
+      - technique_id: AML.T0093
+        residual_before: 18
+        residual_after: 9
+      - technique_id: AML.T0126
+        residual_before: 27
+        residual_after: 14
+      - technique_id: AML.T0133
+        residual_before: 6
+        residual_after: 3
+  - mitigation_id: AML.M0024
+    name: AI Telemetry Logging and Monitoring
+    blockers_cleared: 0
+    gain: 27
+    covers: 5
+    effects:
+      - technique_id: AML.T0051
+        residual_before: 36
+        residual_after: 18
+      - technique_id: AML.T0051.001
+        residual_before: 36
+        residual_after: 18
+      - technique_id: AML.T0051.002
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0085
+        residual_before: 18
+        residual_after: 9
+      - technique_id: AML.T0085.001
+        residual_before: 18
+        residual_after: 9
+  - mitigation_id: AML.M0033
+    name: Input and Output Validation for AI Agent Components
+    blockers_cleared: 0
+    gain: 27
+    covers: 4
+    effects:
+      - technique_id: AML.T0051
+        residual_before: 36
+        residual_after: 18
+      - technique_id: AML.T0051.001
+        residual_before: 36
+        residual_after: 18
+      - technique_id: AML.T0051.002
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0143
+        residual_before: 18
+        residual_after: 9
+  - mitigation_id: AML.M0005
+    name: Control Access to AI Models and Data at Rest
+    blockers_cleared: 0
+    gain: 19
+    covers: 2
+    effects:
+      - technique_id: AML.T0007
+        residual_before: 12
+        residual_after: 6
+      - technique_id: AML.T0126
+        residual_before: 27
+        residual_after: 14
+  - mitigation_id: AML.M0022
+    name: Generative AI Model Alignment
+    blockers_cleared: 0
+    gain: 18
+    covers: 4
+    effects:
+      - technique_id: AML.T0051
+        residual_before: 36
+        residual_after: 18
+      - technique_id: AML.T0061
+        residual_before: 18
+        residual_after: 9
+      - technique_id: AML.T0085
+        residual_before: 18
+        residual_after: 9
+      - technique_id: AML.T0085.001
+        residual_before: 18
+        residual_after: 9
+  - mitigation_id: AML.M0026
+    name: Manage AI Agent Service Access
+    blockers_cleared: 0
+    gain: 18
+    covers: 3
+    effects:
+      - technique_id: AML.T0085
+        residual_before: 18
+        residual_after: 9
+      - technique_id: AML.T0085.001
+        residual_before: 18
+        residual_after: 9
+      - technique_id: AML.T0143
+        residual_before: 18
+        residual_after: 9
+  - mitigation_id: AML.M0027
+    name: Manage User-Delegated AI Agent Access
+    blockers_cleared: 0
+    gain: 18
+    covers: 3
+    effects:
+      - technique_id: AML.T0085
+        residual_before: 18
+        residual_after: 9
+      - technique_id: AML.T0085.001
+        residual_before: 18
+        residual_after: 9
+      - technique_id: AML.T0143
+        residual_before: 18
+        residual_after: 9
+  - mitigation_id: AML.M0028
+    name: Enforce Access Controls for AI Agent Tools
+    blockers_cleared: 0
+    gain: 18
+    covers: 3
+    effects:
+      - technique_id: AML.T0085
+        residual_before: 18
+        residual_after: 9
+      - technique_id: AML.T0085.001
+        residual_before: 18
+        residual_after: 9
+      - technique_id: AML.T0143
+        residual_before: 18
+        residual_after: 9
+  - mitigation_id: AML.M0032
+    name: Segmentation of AI Agent Components
+    blockers_cleared: 0
+    gain: 18
+    covers: 3
+    effects:
+      - technique_id: AML.T0085
+        residual_before: 18
+        residual_after: 9
+      - technique_id: AML.T0085.001
+        residual_before: 18
+        residual_after: 9
+      - technique_id: AML.T0143
+        residual_before: 18
+        residual_after: 9
+  - mitigation_id: AML.M0042
+    name: Threat Intelligence Program
+    blockers_cleared: 0
+    gain: 13
+    covers: 1
+    effects:
+      - technique_id: AML.T0073
+        residual_before: 27
+        residual_after: 14
+  - mitigation_id: AML.M0021
+    name: Generative AI Guidelines
+    blockers_cleared: 0
+    gain: 9
+    covers: 2
+    effects:
+      - technique_id: AML.T0051
+        residual_before: 36
+        residual_after: 18
+      - technique_id: AML.T0061
+        residual_before: 18
+        residual_after: 9
+  - mitigation_id: AML.M0030
+    name: Restrict AI Agent Tool Invocation on Untrusted Data
+    blockers_cleared: 0
+    gain: 9
+    covers: 1
+    effects:
+      - technique_id: AML.T0143
+        residual_before: 18
+        residual_after: 9
+  - mitigation_id: AML.M0000
+    name: Limit Public Release of Information
+    blockers_cleared: 0
+    gain: 6
+    covers: 4
+    effects:
+      - technique_id: AML.T0084
+        residual_before: 12
+        residual_after: 6
+      - technique_id: AML.T0084.001
+        residual_before: 12
+        residual_after: 6
+      - technique_id: AML.T0084.002
+        residual_before: 12
+        residual_after: 6
+      - technique_id: AML.T0084.003
+        residual_before: 12
+        residual_after: 6
+  - mitigation_id: AML.M0012
+    name: Encrypt Sensitive Information
+    blockers_cleared: 0
+    gain: 6
+    covers: 1
+    effects:
+      - technique_id: AML.T0007
+        residual_before: 12
+        residual_after: 6
+  - mitigation_id: AML.M0036
+    name: Limit AI Workload Resource Consumption
+    blockers_cleared: 0
+    gain: 4
+    covers: 2
+    effects:
+      - technique_id: AML.T0034
+        residual_before: 9
+        residual_after: 5
+      - technique_id: AML.T0034.002
+        residual_before: 9
+        residual_after: 5
+  - mitigation_id: AML.M0019
+    name: Control Access to AI Models and Data in Production
+    blockers_cleared: 0
+    gain: 0
+    covers: 2
+    effects:
+      - technique_id: AML.T0034
+        residual_before: 9
+        residual_after: 5
+      - technique_id: AML.T0051
+        residual_before: 36
+        residual_after: 18
+  - mitigation_id: AML.M0004
+    name: Limit AI Service Query Volume and Rate
+    blockers_cleared: 0
+    gain: 0
+    covers: 1
+    effects:
+      - technique_id: AML.T0034
+        residual_before: 9
+        residual_after: 5
+  - mitigation_id: AML.M0008
+    name: Validate AI Model
+    blockers_cleared: 0
+    gain: 0
+    covers: 1
+    effects:
+      - technique_id: AML.T0051
+        residual_before: 36
+        residual_after: 18
+clearing_facts:
+  - asset_id: ra4-intake
+    asset_type: agent
+    attribute: capabilities
+    value:
+      code_exec: absent
+      shell_exec: absent
+    provenance: ~
+    rules:
+      - R-0001
+      - R-0002
+      - R-0003
+      - R-0004
+      - R-0005
+      - R-0006
+      - R-0009
+      - R-0010
+      - R-0011
+      - R-0012
+      - R-0016
+      - R-0027
+      - R-0028
+    techniques:
+      - AML.T0036
+      - AML.T0048
+      - AML.T0048.000
+      - AML.T0050
+      - AML.T0052
+      - AML.T0052.000
+      - AML.T0053
+      - AML.T0078
+      - AML.T0086
+      - AML.T0090
+      - AML.T0091
+      - AML.T0091.000
+      - AML.T0098
+      - AML.T0100
+      - AML.T0101
+      - AML.T0102
+      - AML.T0108
+      - AML.T0112
+      - AML.T0112.000
+      - AML.T0113
+      - AML.T0122
+      - AML.T0134
+      - AML.T0138
+  - asset_id: ra4-intake
+    asset_type: agent
+    attribute: input_channels
+    value:
+      - documents_and_files
+      - email
+    provenance:
+      source: import
+      source_ref: ~
+      set_by: ~
+      set_at: ~
+    rules:
+      - R-0021
+      - R-0022
+      - R-0024
+      - R-0027
+      - R-0203
+      - R-0204
+      - R-0205
+    techniques:
+      - AML.T0047
+      - AML.T0048
+      - AML.T0048.001
+      - AML.T0048.002
+      - AML.T0048.003
+      - AML.T0051
+      - AML.T0051.000
+      - AML.T0054
+      - AML.T0063
+      - AML.T0065
+      - AML.T0069
+      - AML.T0069.000
+      - AML.T0069.001
+      - AML.T0069.002
+      - AML.T0078
+      - AML.T0084.000
+      - AML.T0085
+      - AML.T0085.003
+      - AML.T0134
+      - AML.T0136
+  - asset_id: ra4-intake
+    asset_type: agent
+    attribute: output_handling
+    value:
+      - sent_to_other_systems
+    provenance:
+      source: import
+      source_ref: ~
+      set_by: ~
+      set_at: ~
+    rules:
+      - R-0033
+      - R-0034
+      - R-0200
+    techniques:
+      - AML.T0011
+      - AML.T0011.003
+      - AML.T0060
+      - AML.T0062
+      - AML.T0067
+      - AML.T0067.000
+      - AML.T0077
+      - AML.T0130
+  - asset_id: ra4-intake
+    asset_type: agent
+    attribute: autonomy
+    value: autonomous
+    provenance:
+      source: import
+      source_ref: ~
+      set_by: ~
+      set_at: ~
+    rules:
+      - R-0002
+      - R-0018
+    techniques:
+      - AML.T0046
+      - AML.T0050
+      - AML.T0053
+  - asset_id: ra4-intake
+    asset_type: agent
+    attribute: credential_access
+    value: scoped
+    provenance:
+      source: import
+      source_ref: ~
+      set_by: ~
+      set_at: ~
+    rules:
+      - R-0012
+    techniques:
+      - AML.T0091
+      - AML.T0091.000
+      - AML.T0098

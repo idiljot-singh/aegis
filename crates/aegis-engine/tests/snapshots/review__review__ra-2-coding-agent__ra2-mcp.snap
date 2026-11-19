@@ -1,0 +1,175 @@
+---
+source: crates/aegis-engine/tests/review.rs
+expression: rv
+---
+decision:
+  review_version: 1
+  verdict: no_go
+  reasons:
+    - code: blocker
+      technique_id: AML.T0010
+      residual: 48
+    - code: blocker
+      technique_id: AML.T0010.005
+      residual: 48
+    - code: blocker
+      technique_id: AML.T0011.002
+      residual: 48
+    - code: blocker
+      technique_id: AML.T0074
+      residual: 48
+    - code: blocker
+      technique_id: AML.T0109
+      residual: 48
+    - code: blocker
+      technique_id: AML.T0110
+      residual: 48
+    - code: blocker
+      technique_id: AML.T0110.001
+      residual: 48
+    - code: blocker
+      technique_id: AML.T0115
+      residual: 48
+    - code: blocker
+      technique_id: AML.T0115.002
+      residual: 48
+fixes:
+  - mitigation_id: AML.M0042
+    name: Threat Intelligence Program
+    blockers_cleared: 4
+    gain: 48
+    covers: 4
+    effects:
+      - technique_id: AML.T0010
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0010.005
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0115
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0115.002
+        residual_before: 48
+        residual_after: 24
+  - mitigation_id: AML.M0023
+    name: Maintain an AI Bill of Materials
+    blockers_cleared: 3
+    gain: 48
+    covers: 3
+    effects:
+      - technique_id: AML.T0010
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0010.005
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0109
+        residual_before: 48
+        residual_after: 24
+  - mitigation_id: AML.M0014
+    name: Verify AI Artifacts
+    blockers_cleared: 2
+    gain: 24
+    covers: 2
+    effects:
+      - technique_id: AML.T0010
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0109
+        residual_before: 48
+        residual_after: 24
+  - mitigation_id: AML.M0016
+    name: Vulnerability Scanning
+    blockers_cleared: 2
+    gain: 24
+    covers: 2
+    effects:
+      - technique_id: AML.T0115
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0115.002
+        residual_before: 48
+        residual_after: 24
+  - mitigation_id: AML.M0035
+    name: AI Red Team
+    blockers_cleared: 2
+    gain: 24
+    covers: 2
+    effects:
+      - technique_id: AML.T0010
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0010.005
+        residual_before: 48
+        residual_after: 24
+  - mitigation_id: AML.M0011
+    name: Restrict Library Loading
+    blockers_cleared: 1
+    gain: 24
+    covers: 1
+    effects:
+      - technique_id: AML.T0074
+        residual_before: 48
+        residual_after: 24
+  - mitigation_id: AML.M0025
+    name: Maintain AI Dataset Provenance
+    blockers_cleared: 1
+    gain: 24
+    covers: 1
+    effects:
+      - technique_id: AML.T0074
+        residual_before: 48
+        residual_after: 24
+  - mitigation_id: AML.M0007
+    name: Sanitize Training Data
+    blockers_cleared: 1
+    gain: 0
+    covers: 1
+    effects:
+      - technique_id: AML.T0115
+        residual_before: 48
+        residual_after: 24
+  - mitigation_id: AML.M0020
+    name: Generative AI Guardrails
+    blockers_cleared: 0
+    gain: 0
+    covers: 1
+    effects:
+      - technique_id: AML.T0110.000
+        residual_before: 32
+        residual_after: 16
+clearing_facts:
+  - asset_id: ra2-mcp
+    asset_type: mcp_server
+    attribute: transport
+    value: stdio
+    provenance:
+      source: import
+      source_ref: ~
+      set_by: ~
+      set_at: ~
+    rules:
+      - R-0502
+      - R-0503
+    techniques:
+      - AML.T0012
+      - AML.T0053
+      - AML.T0091
+      - AML.T0091.000
+      - AML.T0132
+  - asset_id: ra2-mcp
+    asset_type: mcp_server
+    attribute: authentication
+    value: none
+    provenance:
+      source: import
+      source_ref: ~
+      set_by: ~
+      set_at: ~
+    rules:
+      - R-0503
+    techniques:
+      - AML.T0012
+      - AML.T0091
+      - AML.T0091.000

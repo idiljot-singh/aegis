@@ -5,9 +5,11 @@
 //! bundle is compiled in by `build.rs`; the same input always gives byte-identical output.
 
 mod bundle;
+pub mod crosswalk;
 mod eval;
 mod graph;
 mod output;
+pub mod review;
 mod rules;
 mod vocabulary;
 
