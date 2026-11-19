@@ -6,7 +6,7 @@
         "description": "`POST /risk-acceptances/{id}/approve`.",
         "properties": {
           "note": {
-            "description": "Optional, 10 to 2,000 characters.",
+            "description": "Optional, up to 2,000 characters.",
             "type": [
               "string",
               "null"

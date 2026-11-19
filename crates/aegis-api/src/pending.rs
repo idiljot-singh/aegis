@@ -231,18 +231,31 @@ pub async fn confirm_facts(
     waiting()
 }
 
-/// `AssetReview` (S4) from `review_inputs`, `decide`, `rank_fixes`, `clearing_facts`.
-pub async fn asset_review(_tx: &mut TenantTx<'_>, _asset: Uuid, _fixes: u32) -> ApiResult<Value> {
-    waiting()
+/// One asset's review inputs (S2 `review_inputs`), already in `aegis_engine::review` types.
+#[derive(Debug, Default)]
+pub struct ReviewInputs {
+    /// `AssetRef` JSON.
+    pub asset: Value,
+    /// Latest assessment, when there is one.
+    pub assessment_id: Option<Uuid>,
+    pub assessed_at: Option<chrono::DateTime<chrono::Utc>>,
+    /// `score`, `rating`, `potential`, `potential_rating` of the latest assessment.
+    pub score: Option<(u32, String, u32, String)>,
+    /// The stored `Assessment` output (for `clearing_facts`).
+    pub output: Option<Value>,
+    pub rows: Vec<aegis_engine::review::TechniqueRow>,
+    pub ctx: aegis_engine::review::DecisionContext,
+    pub controls: std::collections::BTreeMap<String, aegis_engine::review::ControlStatus>,
+    /// `FactAge[]` (S2 `fact_ages`).
+    pub facts: Vec<Value>,
 }
 
-/// `{ counts, fixes, items }` (S4).
-pub async fn org_review(
+/// `review_inputs` for one asset (`Some`, `404` unknown or deleted) or every live asset
+/// (`None`), keyed by asset ID.
+pub async fn review_inputs(
     _tx: &mut TenantTx<'_>,
-    _verdict: Option<&str>,
-    _fixes: u32,
-    _p: PageReq,
-) -> ApiResult<Value> {
+    _asset: Option<Uuid>,
+) -> ApiResult<std::collections::BTreeMap<Uuid, ReviewInputs>> {
     waiting()
 }
 
@@ -281,22 +294,18 @@ pub async fn compare(
 
 // ---- Crosswalks (X6, X7) ----
 
-/// `{ items: [...] }` for `GET /crosswalks` (unsigned ones only when allowed).
-pub async fn crosswalks(_tx: &mut TenantTx<'_>, _allow_unsigned: bool) -> ApiResult<Value> {
-    waiting()
+/// What X6 counts over, from live assets' latest assessments and their controls.
+#[derive(Debug, Default)]
+pub struct CoverageInputs {
+    /// `(technique_id, f)` for every (live asset, technique) with status `applies`.
+    pub exposures: Vec<(String, u32)>,
+    /// `(mitigation_id, in_place)` for every relevant control; `in_place` when its K4 engine
+    /// state is `implemented` or `verified`.
+    pub controls: Vec<(String, bool)>,
 }
 
-/// One crosswalk with ATLAS names; `404` unknown, or unsigned when not allowed.
-pub fn crosswalk(_id: &str, _allow_unsigned: bool) -> ApiResult<Value> {
-    waiting()
-}
-
-/// `{ items: CoverageItem[] }` (X6).
-pub async fn coverage(
-    _tx: &mut TenantTx<'_>,
-    _id: &str,
-    _allow_unsigned: bool,
-) -> ApiResult<Value> {
+/// X6 inputs.
+pub async fn coverage_inputs(_tx: &mut TenantTx<'_>) -> ApiResult<CoverageInputs> {
     waiting()
 }
 

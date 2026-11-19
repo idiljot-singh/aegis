@@ -355,8 +355,13 @@ pub fn router(state: AppState) -> Router {
 pub async fn build(cfg: Config, eng: EngineHandle) -> Result<AppState, String> {
     let atlas = aegis_data::pinned().map_err(|e| format!("pinned ATLAS: {e}"))?;
     let keys = evidence::Keys::parse(&cfg.evidence_keys)?;
-    // ponytail: the A6 crosswalk check (`aegis_engine::crosswalk::bundled_crosswalks()`) goes
-    // here when builder A merges.
+    // A6: invalid crosswalk files stop start-up; unsigned ones do not (ADR 0028).
+    let cws = aegis_engine::crosswalk::bundled_crosswalks()
+        .map_err(|e| format!("bundled crosswalks: {e}"))?;
+    for c in cws.iter().filter(|c| c.signoff.is_none()) {
+        tracing::warn!(crosswalk = %c.id, version = %c.version,
+            "crosswalk is unsigned; shown only with AEGIS_ALLOW_UNSIGNED_RULES=true");
+    }
     let rs = eng.engine.rule_set();
     let fp = aegis_db::hex(&rs.bundle_sha256);
     if !rs.signed {
