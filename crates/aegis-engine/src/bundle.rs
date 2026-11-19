@@ -59,7 +59,7 @@ fn is_bundle_file(p: &str) -> bool {
             .is_some_and(|n| n.ends_with(".yaml") && !n.contains('/'))
 }
 
-fn normalise(b: &[u8]) -> Vec<u8> {
+pub(crate) fn normalise(b: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(b.len());
     let mut i = 0;
     while let Some(c) = b.get(i) {
