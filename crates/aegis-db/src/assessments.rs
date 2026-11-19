@@ -149,7 +149,7 @@ pub struct Snapshot {
 }
 
 #[derive(sqlx::FromRow)]
-struct SummaryRow {
+pub(crate) struct SummaryRow {
     id: Uuid,
     asset_id: Uuid,
     asset_type: String,
@@ -169,6 +169,18 @@ struct SummaryRow {
     potential_score: i32,
     rating: String,
     potential_rating: String,
+}
+
+impl SummaryRow {
+    pub(crate) fn id(&self) -> Uuid {
+        self.id
+    }
+    pub(crate) fn asset_id(&self) -> Uuid {
+        self.asset_id
+    }
+    pub(crate) fn bundle(&self) -> &[u8] {
+        &self.rule_bundle_sha256
+    }
 }
 
 impl From<SummaryRow> for AssessmentSummary {
@@ -517,7 +529,7 @@ pub async fn run_assessment(
     get_summary(tx, id).await
 }
 
-async fn get_summary(tx: &mut TenantTx<'_>, id: Uuid) -> Result<AssessmentSummary, DbError> {
+pub(crate) async fn get_summary(tx: &mut TenantTx<'_>, id: Uuid) -> Result<AssessmentSummary, DbError> {
     let r: SummaryRow = sqlx::query_as(
         "SELECT a.id, a.asset_id, s.type AS asset_type, s.name AS asset_name, a.created_at, a.trigger,
                 r.id AS rs_id, r.version AS rs_version, a.rule_bundle_sha256, a.rules_signed,

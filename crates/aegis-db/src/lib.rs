@@ -20,6 +20,7 @@ pub mod evidence;
 mod error;
 pub mod owner;
 pub mod pre_auth;
+pub mod review;
 pub mod risk;
 pub mod sessions;
 pub mod tenancy;
