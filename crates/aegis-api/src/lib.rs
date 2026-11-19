@@ -6,9 +6,11 @@ pub mod auth;
 pub mod config;
 pub mod engine;
 pub mod error;
+pub mod evidence;
 mod middleware;
 pub mod oidc;
 mod ratelimit;
+pub mod report;
 mod routes;
 pub mod schema;
 

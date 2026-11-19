@@ -359,7 +359,7 @@ mod tests {
     fn disposition() {
         assert_eq!(
             content_disposition("rapport \"é\".pdf"),
-            "attachment; filename=\"rapport _____.pdf\"; filename*=UTF-8''rapport%20%22%C3%A9%22.pdf"
+            "attachment; filename=\"rapport ___.pdf\"; filename*=UTF-8''rapport%20%22%C3%A9%22.pdf"
         );
     }
 
