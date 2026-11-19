@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed 2026-11-19 (Architect, WP 2.1). Applies [ADR 0011](0011-untrusted-input.md) rule 4 to exported files and [ADR 0013](0013-errors-logging-audit.md) (report export is an audited read). Contract: [phase 2 handoff, Part P](../architecture/phase-2-handoff.md#part-p-reports-and-exports).
+Accepted 2026-11-19 by the owner (proposed by the Architect, WP 2.1). Applies [ADR 0011](0011-untrusted-input.md) rule 4 to exported files and [ADR 0013](0013-errors-logging-audit.md) (report export is an audited read). Contract: [phase 2 handoff, Part P](../architecture/phase-2-handoff.md#part-p-reports-and-exports).
 
 ## Context
 

@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed 2026-11-19 (Architect, WP 2.1). Follows the pattern of [ADR 0008](0008-rule-format-and-versioning.md) (rule files and sign-off). Replaces the planned global table `crosswalk_entries` (plan section 4, [data model](../architecture/data-model.md)) with compiled-in data. Contract: [phase 2 handoff, Part X](../architecture/phase-2-handoff.md#part-x-crosswalks-wp-22).
+Accepted 2026-11-19 by the owner (proposed by the Architect, WP 2.1). Follows the pattern of [ADR 0008](0008-rule-format-and-versioning.md) (rule files and sign-off). Replaces the planned global table `crosswalk_entries` (plan section 4, [data model](../architecture/data-model.md)) with compiled-in data. Contract: [phase 2 handoff, Part X](../architecture/phase-2-handoff.md#part-x-crosswalks-wp-22).
 
 ## Context
 

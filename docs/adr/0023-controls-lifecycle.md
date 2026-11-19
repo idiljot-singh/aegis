@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed 2026-11-19 (Architect, WP 2.1). Fills the gap left in [ADR 0017](0017-risk-scoring-model.md) ("WP 2.1 designs the controls lifecycle and maps its states onto these three"). Adds two rows to the permission table in [ADR 0005](0005-authentication-and-authorisation.md) (`controls:implement`, `risk:request`; the second is used by ADR 0025). Built in WP 2.3. Contract: [phase 2 handoff, Part K](../architecture/phase-2-handoff.md#part-k-controls-lifecycle).
+Accepted 2026-11-19 by the owner (proposed by the Architect, WP 2.1). Fills the gap left in [ADR 0017](0017-risk-scoring-model.md) ("WP 2.1 designs the controls lifecycle and maps its states onto these three"). Adds two rows to the permission table in [ADR 0005](0005-authentication-and-authorisation.md) (`controls:implement`, `risk:request`; the second is used by ADR 0025). Built in WP 2.3. Contract: [phase 2 handoff, Part K](../architecture/phase-2-handoff.md#part-k-controls-lifecycle).
 
 ## Context
 

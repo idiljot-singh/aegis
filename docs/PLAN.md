@@ -179,6 +179,23 @@ Goal: a security analyst can run the whole core workflow in the browser.
 
 Exit: end-to-end test signs in, adds an agent, sees its profile, closes a control with evidence, sees the heatmap change, exports the audit report.
 
+### Phase 2b: Config import (ADR 0030, approved 2026-11-19)
+
+Goal: facts come from files the customer already has, not only from hand entry. Offline only: no network calls, no stored credentials.
+
+| WP | Work | Agent |
+|---|---|---|
+| 2b.1 | Import model: what each file type can set, review queue (`new`, `confirmed`, `ignored`), limits | Architect |
+| 2b.2 | Mapping catalogue from MCP tool names and schemas and OAuth scopes to `capabilities` values, every row sourced | Curator |
+| 2b.2b | Catalogue review and user sign-off | Orchestrator with user |
+| 2b.3 | `aegis-scan` parsers (pure, fuzzed), `aegis-cli import <file>`, `POST /imports` with review queue, `source: import` with file SHA-256 | Backend builders |
+| 2b.4 | Upload, review queue, provenance badges | Frontend builder |
+| 2b.5 | Gate: fuzz every parser, hostile files, no secret values stored or logged | Security and QA |
+
+Exit: importing an MCP client config and a `tools/list` output yields reviewed facts that change the asset's profile, each showing its source file.
+
+Phase 5 keeps the red-team importers and the live connectors (WP 5.4b); its Architect revisits the connector list with pilot feedback.
+
 ### Phase 3: MCP server
 
 Goal: an AI client can query AEGIS safely.

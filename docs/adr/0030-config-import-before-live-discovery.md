@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed 2026-11-19 (Architect, WP 2.1). Answers owner decision 20 (2026-11-18). Recommends a change to the plan's phase order; only the orchestrator edits `docs/PLAN.md` and `STATUS.md`, so this record is the recommendation, not the change. Related: [ADR 0002](0002-workspace-and-crate-boundaries.md) (`aegis-scan` is pure, `aegis-discover` is an outbound adapter), [ADR 0011](0011-untrusted-input.md), [ADR 0027](0027-fact-age-and-clearing-facts.md).
+Accepted 2026-11-19 by the owner (proposed by the Architect, WP 2.1). Answers owner decision 20 (2026-11-18). Recommends a change to the plan's phase order; only the orchestrator edits `docs/PLAN.md` and `STATUS.md`, so this record is the recommendation, not the change. Related: [ADR 0002](0002-workspace-and-crate-boundaries.md) (`aegis-scan` is pure, `aegis-discover` is an outbound adapter), [ADR 0011](0011-untrusted-input.md), [ADR 0027](0027-fact-age-and-clearing-facts.md).
 
 ## Context
 

@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed 2026-11-19 (Architect, WP 2.1). Amends [ADR 0001](0001-language-and-stack.md) (object storage row) and [ADR 0014](0014-postgres-as-the-only-state-store.md) ("files go to object storage") for evidence in phase 2. Applies [ADR 0011](0011-untrusted-input.md) rules 1, 3 and 4 to uploads. Contract: [phase 2 handoff, Part E](../architecture/phase-2-handoff.md#part-e-evidence-and-upload-safety).
+Accepted 2026-11-19 by the owner (proposed by the Architect, WP 2.1). Amends [ADR 0001](0001-language-and-stack.md) (object storage row) and [ADR 0014](0014-postgres-as-the-only-state-store.md) ("files go to object storage") for evidence in phase 2. Applies [ADR 0011](0011-untrusted-input.md) rules 1, 3 and 4 to uploads. Contract: [phase 2 handoff, Part E](../architecture/phase-2-handoff.md#part-e-evidence-and-upload-safety).
 
 ## Context
 

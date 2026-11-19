@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed 2026-11-19 (Architect, WP 2.1). Answers owner decision 19 (2026-11-18). Builds on [ADR 0017](0017-risk-scoring-model.md) and [ADR 0022](0022-technique-family-counted-once.md) without changing them: the stored score, `SCORING_VERSION` and assessment output stay as they are. Uses acceptances from [ADR 0025](0025-risk-acceptance-per-technique.md) and fact age from [ADR 0027](0027-fact-age-and-clearing-facts.md). Contract: [phase 2 handoff, Part S](../architecture/phase-2-handoff.md#part-s-review-layer-decision-fix-first-list-facts-to-re-check).
+Accepted 2026-11-19 by the owner (proposed by the Architect, WP 2.1). Answers owner decision 19 (2026-11-18). Builds on [ADR 0017](0017-risk-scoring-model.md) and [ADR 0022](0022-technique-family-counted-once.md) without changing them: the stored score, `SCORING_VERSION` and assessment output stay as they are. Uses acceptances from [ADR 0025](0025-risk-acceptance-per-technique.md) and fact age from [ADR 0027](0027-fact-age-and-clearing-facts.md). Contract: [phase 2 handoff, Part S](../architecture/phase-2-handoff.md#part-s-review-layer-decision-fix-first-list-facts-to-re-check).
 
 ## Context
 

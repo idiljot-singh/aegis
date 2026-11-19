@@ -30,7 +30,7 @@ Orchestrator rules: subagents use Sonnet 5.5 and Opus 5.5 only. Verify every age
 
 **Save rule (most important).** Nothing may exist only in a session. Every agent, the orchestrator included, commits work in progress at each finished step, at least every 5 minutes of work, and right away on any warning that the limit or session is closing. Builders commit to their own worktree branch with the message `WIP WP x.y: done <what>; next <what>`. The orchestrator updates this file before launching agents and when it learns anything new.
 
-**Resume next session:** WP 2.1 done 2026-11-19 (723445a): `docs/architecture/phase-2-handoff.md`, ADRs 0023-0030 (Proposed). Not done: migration SQL 0009-0011 not yet run on PostgreSQL (Docker was down), builder B applies it first. Waiting on the owner: accept ADRs 0023-0030, decide phase 2b (ADR 0030, offline config import before phase 3), answer the 6 open questions in the handoff. Then WP 2.2 (Curator) and 2.3 builders. Orchestrator jobs before builders: drop SeaweedFS from compose, dev `AEGIS_EVIDENCE_KEYS`, CI check for generated web client, data-model.md update.
+**Resume next session:** WP 2.1 done 2026-11-19 (723445a). Owner 2026-11-19: all ADRs 0023-0030 accepted, phase 2b approved (in PLAN and below), handoff open questions settled with the orchestrator defaults: (1) one-person tenants cannot self-verify or self-approve, kept, revisit after pilots; (2) no-go line stays at critical (score 40 or more); (3) evidence is PDF, images and text only, no Office files; (4) risk acceptance reminders in-app until email in phase 4; (5) crosswalks for OWASP and ISO/IEC 42001 carry IDs and our own short titles only, no copied text (avoids share-alike and ISO copyright); (6) PDF font embedding deferred to phase 8. Done before builders: SeaweedFS removed from compose, dev `AEGIS_EVIDENCE_KEYS` in `deploy/.env.example`. Still to do: migration SQL 0009-0011 not yet run on PostgreSQL (builder B applies first); CI freshness step for `web/src/lib/api/schema.d.ts` once the frontend builder adds `npm run gen:api`; `docs/architecture/data-model.md` update (ADRs 0024, 0025, 0028). Next: WP 2.2 (Curator) and 2.3/2.3b builders.
 
 Council decisions carried into WP 2.1 (owner, 2026-11-18): 18. Core is sound; weak spots are stale or convenient hand-entered facts, and long unordered technique lists (27 to 92 per reference agent). 19. Design a ranked "top controls to fix first" view and a go/no-go summary on top of the threat profile. 20. ADR on moving read-only discovery and config import (MCP manifests, tool schemas, OAuth scopes, cloud AI platforms) from phase 5 ahead of phases 6 and 7.
 
@@ -73,6 +73,17 @@ None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirme
 | 2.3b | Risk acceptance, trends | Backend builder | todo | |
 | 2.4 | Screens | Frontend builders | todo | |
 | 2.5 | Gate | Security and QA | todo | |
+
+## Phase 2b: Config import (ADR 0030, approved 2026-11-19)
+
+| WP | Work | Agent | Status | Notes |
+|---|---|---|---|---|
+| 2b.1 | Import model, review queue, limits | Architect | todo | |
+| 2b.2 | Tool/scope to capability catalogue | Curator | todo | |
+| 2b.2b | Catalogue review and user sign-off | Orchestrator + user | todo | |
+| 2b.3 | Parsers, `aegis-cli import`, `POST /imports` | Backend builders | todo | |
+| 2b.4 | Upload, review queue, provenance screens | Frontend builder | todo | |
+| 2b.5 | Gate | Security and QA | todo | |
 
 ## Phase 3: MCP server
 

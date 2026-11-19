@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed 2026-11-19 (Architect, WP 2.1). Deviates from the plan's `risk_acceptances(control, reason, approver, expires)`. Uses `risk:approve` from [ADR 0005](0005-authentication-and-authorisation.md) and adds `risk:request` (row listed in [ADR 0023](0023-controls-lifecycle.md)). Contract: [phase 2 handoff, Part R](../architecture/phase-2-handoff.md#part-r-risk-acceptance-wp-23b).
+Accepted 2026-11-19 by the owner (proposed by the Architect, WP 2.1). Deviates from the plan's `risk_acceptances(control, reason, approver, expires)`. Uses `risk:approve` from [ADR 0005](0005-authentication-and-authorisation.md) and adds `risk:request` (row listed in [ADR 0023](0023-controls-lifecycle.md)). Contract: [phase 2 handoff, Part R](../architecture/phase-2-handoff.md#part-r-risk-acceptance-wp-23b).
 
 ## Context
 

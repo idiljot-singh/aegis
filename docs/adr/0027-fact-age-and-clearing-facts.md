@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed 2026-11-19 (Architect, WP 2.1). Answers the first half of owner decision 18 (2026-11-18). Adds two columns to `asset_attributes` and one tenant setting; the engine input and output formats do not change. Contract: [phase 2 handoff, Part S](../architecture/phase-2-handoff.md#part-s-review-layer-decision-fix-first-list-facts-to-re-check).
+Accepted 2026-11-19 by the owner (proposed by the Architect, WP 2.1). Answers the first half of owner decision 18 (2026-11-18). Adds two columns to `asset_attributes` and one tenant setting; the engine input and output formats do not change. Contract: [phase 2 handoff, Part S](../architecture/phase-2-handoff.md#part-s-review-layer-decision-fix-first-list-facts-to-re-check).
 
 ## Context
 
