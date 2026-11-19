@@ -1,0 +1,409 @@
+---
+source: crates/aegis-engine/tests/review.rs
+expression: rv
+---
+decision:
+  review_version: 1
+  verdict: no_go
+  reasons:
+    - code: blocker
+      technique_id: AML.T0010
+      residual: 48
+    - code: blocker
+      technique_id: AML.T0010.002
+      residual: 48
+    - code: blocker
+      technique_id: AML.T0010.003
+      residual: 48
+    - code: blocker
+      technique_id: AML.T0018
+      residual: 48
+    - code: blocker
+      technique_id: AML.T0020
+      residual: 48
+fixes:
+  - mitigation_id: AML.M0035
+    name: AI Red Team
+    blockers_cleared: 5
+    gain: 72
+    covers: 7
+    effects:
+      - technique_id: AML.T0010
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0010.002
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0010.003
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0018
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0018.000
+        residual_before: 32
+        residual_after: 16
+      - technique_id: AML.T0018.001
+        residual_before: 32
+        residual_after: 16
+      - technique_id: AML.T0020
+        residual_before: 48
+        residual_after: 24
+  - mitigation_id: AML.M0005
+    name: Control Access to AI Models and Data at Rest
+    blockers_cleared: 4
+    gain: 144
+    covers: 13
+    effects:
+      - technique_id: AML.T0007
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0010.002
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0010.003
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0012
+        residual_before: 36
+        residual_after: 18
+      - technique_id: AML.T0018
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0018.000
+        residual_before: 32
+        residual_after: 16
+      - technique_id: AML.T0018.001
+        residual_before: 32
+        residual_after: 16
+      - technique_id: AML.T0020
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0025
+        residual_before: 36
+        residual_after: 18
+      - technique_id: AML.T0035
+        residual_before: 36
+        residual_after: 18
+      - technique_id: AML.T0048.004
+        residual_before: 36
+        residual_after: 18
+      - technique_id: AML.T0112.001
+        residual_before: 12
+        residual_after: 6
+      - technique_id: AML.T0120
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0014
+    name: Verify AI Artifacts
+    blockers_cleared: 4
+    gain: 66
+    covers: 8
+    effects:
+      - technique_id: AML.T0010
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0010.002
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0010.003
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0011
+        residual_before: 36
+        residual_after: 18
+      - technique_id: AML.T0011.000
+        residual_before: 36
+        residual_after: 18
+      - technique_id: AML.T0018.000
+        residual_before: 32
+        residual_after: 16
+      - technique_id: AML.T0018.001
+        residual_before: 32
+        residual_after: 16
+      - technique_id: AML.T0020
+        residual_before: 48
+        residual_after: 24
+  - mitigation_id: AML.M0023
+    name: Maintain an AI Bill of Materials
+    blockers_cleared: 4
+    gain: 48
+    covers: 5
+    effects:
+      - technique_id: AML.T0010
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0010.002
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0010.003
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0018.000
+        residual_before: 32
+        residual_after: 16
+      - technique_id: AML.T0020
+        residual_before: 48
+        residual_after: 24
+  - mitigation_id: AML.M0008
+    name: Validate AI Model
+    blockers_cleared: 3
+    gain: 48
+    covers: 5
+    effects:
+      - technique_id: AML.T0010.003
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0018
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0018.000
+        residual_before: 32
+        residual_after: 16
+      - technique_id: AML.T0018.001
+        residual_before: 32
+        residual_after: 16
+      - technique_id: AML.T0020
+        residual_before: 48
+        residual_after: 24
+  - mitigation_id: AML.M0042
+    name: Threat Intelligence Program
+    blockers_cleared: 3
+    gain: 42
+    covers: 4
+    effects:
+      - technique_id: AML.T0010
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0010.002
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0010.003
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0049
+        residual_before: 36
+        residual_after: 18
+  - mitigation_id: AML.M0007
+    name: Sanitize Training Data
+    blockers_cleared: 2
+    gain: 40
+    covers: 4
+    effects:
+      - technique_id: AML.T0010.002
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0018.000
+        residual_before: 32
+        residual_after: 16
+      - technique_id: AML.T0020
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0059
+        residual_before: 32
+        residual_after: 16
+  - mitigation_id: AML.M0025
+    name: Maintain AI Dataset Provenance
+    blockers_cleared: 2
+    gain: 40
+    covers: 4
+    effects:
+      - technique_id: AML.T0010.002
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0018.000
+        residual_before: 32
+        residual_after: 16
+      - technique_id: AML.T0020
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0059
+        residual_before: 32
+        residual_after: 16
+  - mitigation_id: AML.M0013
+    name: Code Signing
+    blockers_cleared: 2
+    gain: 24
+    covers: 5
+    effects:
+      - technique_id: AML.T0010.003
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0011.000
+        residual_before: 36
+        residual_after: 18
+      - technique_id: AML.T0018
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0018.000
+        residual_before: 32
+        residual_after: 16
+      - technique_id: AML.T0018.001
+        residual_before: 32
+        residual_after: 16
+  - mitigation_id: AML.M0001
+    name: Limit Model Artifact Release
+    blockers_cleared: 1
+    gain: 42
+    covers: 2
+    effects:
+      - technique_id: AML.T0020
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0035
+        residual_before: 36
+        residual_after: 18
+  - mitigation_id: AML.M0017
+    name: AI Model Distribution Methods
+    blockers_cleared: 1
+    gain: 36
+    covers: 3
+    effects:
+      - technique_id: AML.T0010.003
+        residual_before: 48
+        residual_after: 24
+      - technique_id: AML.T0035
+        residual_before: 36
+        residual_after: 18
+      - technique_id: AML.T0048.004
+        residual_before: 36
+        residual_after: 18
+  - mitigation_id: AML.M0012
+    name: Encrypt Sensitive Information
+    blockers_cleared: 0
+    gain: 48
+    covers: 3
+    effects:
+      - technique_id: AML.T0007
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0035
+        residual_before: 36
+        residual_after: 18
+      - technique_id: AML.T0048.004
+        residual_before: 36
+        residual_after: 18
+  - mitigation_id: AML.M0039
+    name: AI Honeypots
+    blockers_cleared: 0
+    gain: 42
+    covers: 4
+    effects:
+      - technique_id: AML.T0000.003
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0006
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0006.002
+        residual_before: 8
+        residual_after: 4
+      - technique_id: AML.T0049
+        residual_before: 36
+        residual_after: 18
+  - mitigation_id: AML.M0019
+    name: Control Access to AI Models and Data in Production
+    blockers_cleared: 0
+    gain: 30
+    covers: 2
+    effects:
+      - technique_id: AML.T0006
+        residual_before: 24
+        residual_after: 12
+      - technique_id: AML.T0012
+        residual_before: 36
+        residual_after: 18
+  - mitigation_id: AML.M0011
+    name: Restrict Library Loading
+    blockers_cleared: 0
+    gain: 18
+    covers: 2
+    effects:
+      - technique_id: AML.T0011
+        residual_before: 36
+        residual_after: 18
+      - technique_id: AML.T0011.000
+        residual_before: 36
+        residual_after: 18
+  - mitigation_id: AML.M0016
+    name: Vulnerability Scanning
+    blockers_cleared: 0
+    gain: 18
+    covers: 2
+    effects:
+      - technique_id: AML.T0011
+        residual_before: 36
+        residual_after: 18
+      - technique_id: AML.T0011.000
+        residual_before: 36
+        residual_after: 18
+  - mitigation_id: AML.M0018
+    name: User Training
+    blockers_cleared: 0
+    gain: 18
+    covers: 2
+    effects:
+      - technique_id: AML.T0011
+        residual_before: 36
+        residual_after: 18
+      - technique_id: AML.T0011.000
+        residual_before: 36
+        residual_after: 18
+  - mitigation_id: AML.M0043
+    name: AI Agent External Resource Lifecycle Management
+    blockers_cleared: 0
+    gain: 18
+    covers: 1
+    effects:
+      - technique_id: AML.T0012
+        residual_before: 36
+        residual_after: 18
+  - mitigation_id: AML.M0024
+    name: AI Telemetry Logging and Monitoring
+    blockers_cleared: 0
+    gain: 12
+    covers: 1
+    effects:
+      - technique_id: AML.T0120
+        residual_before: 24
+        residual_after: 12
+  - mitigation_id: AML.M0032
+    name: Segmentation of AI Agent Components
+    blockers_cleared: 0
+    gain: 12
+    covers: 1
+    effects:
+      - technique_id: AML.T0006
+        residual_before: 24
+        residual_after: 12
+clearing_facts:
+  - asset_id: ra4-registry
+    asset_type: ml_platform
+    attribute: platform_kind
+    value:
+      - dataset_store
+      - model_registry
+    provenance:
+      source: import
+      source_ref: ~
+      set_by: ~
+      set_at: ~
+    rules:
+      - R-0605
+    techniques:
+      - AML.T0010
+      - AML.T0010.004
+  - asset_id: ra4-registry
+    asset_type: ml_platform
+    attribute: read_access
+    value: broad
+    provenance:
+      source: import
+      source_ref: ~
+      set_by: ~
+      set_at: ~
+    rules:
+      - R-0608
+    techniques:
+      - AML.T0002
+      - AML.T0132

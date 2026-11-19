@@ -2,6 +2,7 @@
 #![allow(clippy::print_stdout, clippy::print_stderr)]
 //! `aegis-cli`: operator and Curator commands (handoff A14).
 
+mod crosswalks;
 mod diff;
 mod engine;
 mod sheet;
@@ -9,6 +10,7 @@ mod sheet;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+use aegis_engine::review::{Reason, Review, Verdict, review_offline};
 use aegis_engine::{Assessment, Bundle, ControlStates, canonical_json};
 use clap::{Parser, Subcommand, ValueEnum};
 
@@ -41,6 +43,11 @@ enum Command {
     Rules {
         #[command(subcommand)]
         command: RulesCommand,
+    },
+    /// Crosswalk tools; read `crosswalks/` under `--dir` (default: current directory).
+    Crosswalks {
+        #[command(subcommand)]
+        command: CrosswalksCommand,
     },
     /// ATLAS release tools.
     Atlas {
@@ -76,6 +83,29 @@ enum RulesCommand {
         dir: PathBuf,
         #[arg(long)]
         since: Option<PathBuf>,
+        #[arg(long)]
+        out: PathBuf,
+    },
+}
+
+#[derive(Subcommand)]
+enum CrosswalksCommand {
+    /// Validate every crosswalk and print every error.
+    Check {
+        #[arg(long, default_value = ".")]
+        dir: PathBuf,
+    },
+    /// Print each crosswalk's fingerprint and whether `crosswalks/signoff.yaml` matches.
+    Fingerprint {
+        #[arg(long, default_value = ".")]
+        dir: PathBuf,
+    },
+    /// Write the review sheet skeleton of one crosswalk (Part X5).
+    Sheet {
+        #[arg(long)]
+        id: String,
+        #[arg(long, default_value = ".")]
+        dir: PathBuf,
         #[arg(long)]
         out: PathBuf,
     },
@@ -133,12 +163,20 @@ fn main() -> ExitCode {
             RulesCommand::Fingerprint { dir } => rules_fingerprint(&dir),
             RulesCommand::Sheet { dir, since, out } => sheet::write(&dir, since.as_deref(), &out),
         },
+        Command::Crosswalks { command } => match command {
+            CrosswalksCommand::Check { dir } => crosswalks::check(&dir),
+            CrosswalksCommand::Fingerprint { dir } => crosswalks::fingerprint(&dir),
+            CrosswalksCommand::Sheet { id, dir, out } => crosswalks::sheet(&id, &dir, &out),
+        },
         Command::Atlas {
             command: AtlasCommand::Diff { old, new },
         } => diff::run(&old, &new),
         Command::Migrate => owner(|db| async move {
             let atlas = aegis_data::pinned().map_err(Fail::runtime)?;
             let bundle = compiled()?;
+            // An invalid compiled-in crosswalk stops the program, as an invalid rule set does.
+            let cw = aegis_engine::crosswalk::bundled_crosswalks()
+                .map_err(|e| Fail(BUNDLE, format!("compiled crosswalks are invalid:\n{e}")))?;
             let info = engine::rule_set_info(bundle);
             let r = db
                 .migrate(atlas, Some(&info))
@@ -167,6 +205,13 @@ fn main() -> ExitCode {
                 } else {
                     "none (unsigned)"
                 },
+            );
+            // ponytail: recording each signed crosswalk in `signoffs` (X7) needs an `OwnerDb`
+            // function that aegis-db does not have yet (builder B); until then only report them.
+            println!(
+                "crosswalks: {} compiled, {} signed",
+                cw.len(),
+                cw.iter().filter(|c| c.signoff.is_some()).count()
             );
             Ok(())
         }),
@@ -244,7 +289,7 @@ fn assess(
         }
         ids = vec![one];
     }
-    let mut out: Vec<Assessment> = Vec::new();
+    let mut out: Vec<(Assessment, Review)> = Vec::new();
     for id in ids {
         let mut g = aegis_engine::offline_graph(&offline, id).map_err(Fail::invalid)?;
         for a in &mut g.assets {
@@ -254,24 +299,36 @@ fn assess(
         }
         let v = aegis_engine::validate_graph(g, &bundle.vocabulary)
             .map_err(|e| Fail::invalid(format!("asset {id}:\n{e}")))?;
-        out.push(aegis_engine::assess(
-            &v,
-            bundle,
-            atlas,
-            &ControlStates::new(),
-        ));
+        let a = aegis_engine::assess(&v, bundle, atlas, &ControlStates::new());
+        let r = review_offline(&a, bundle, atlas).map_err(Fail::runtime)?;
+        out.push((a, r));
+    }
+    /// The assessment unchanged, with its review next to it.
+    #[derive(serde::Serialize)]
+    struct Item<'a> {
+        #[serde(flatten)]
+        assessment: &'a Assessment,
+        review: &'a Review,
     }
     #[derive(serde::Serialize)]
     struct Out<'a> {
-        assessments: &'a [Assessment],
+        assessments: Vec<Item<'a>>,
     }
-    let doc = Out { assessments: &out };
+    let doc = Out {
+        assessments: out
+            .iter()
+            .map(|(a, r)| Item {
+                assessment: a,
+                review: r,
+            })
+            .collect(),
+    };
     match format {
         Format::Json => println!("{}", String::from_utf8_lossy(&canonical_json(&doc))),
         Format::Yaml => print!("{}", serde_saphyr::to_string(&doc).map_err(Fail::runtime)?),
         Format::Text => {
-            for a in &out {
-                print!("{}", text(a));
+            for (a, r) in &out {
+                print!("{}{}", text(a), review_text(r));
             }
         }
     }
@@ -324,6 +381,93 @@ fn text(a: &Assessment) -> String {
             s,
             "  ? {}.{}: {}",
             q.subject.asset_id, q.attribute, q.question
+        );
+    }
+    s
+}
+
+/// Verdict, top 10 fixes and clearing facts (ADR 0026, 0027), for `assess --format text`.
+fn review_text(r: &Review) -> String {
+    use std::fmt::Write as _;
+    let mut s = String::new();
+    let label = match r.decision.verdict {
+        Verdict::Go => "Go",
+        Verdict::Conditional => "Go with conditions",
+        Verdict::NoGo => "No-go",
+        Verdict::NotAssessed => "Not assessed",
+    };
+    let _ = writeln!(
+        s,
+        "  decision: {label} (review version {})",
+        r.decision.review_version
+    );
+    for x in &r.decision.reasons {
+        let _ = match x {
+            Reason::Blocker {
+                technique_id,
+                residual,
+            } => {
+                writeln!(s, "    blocker {technique_id} (residual {residual})")
+            }
+            Reason::AcceptedBlocker {
+                technique_id,
+                residual,
+                acceptance_id,
+                expires_on,
+            } => writeln!(
+                s,
+                "    accepted blocker {technique_id} (residual {residual}, acceptance {acceptance_id} until {expires_on})"
+            ),
+            Reason::PossibleBlocker {
+                technique_id,
+                residual,
+            } => {
+                writeln!(
+                    s,
+                    "    possible blocker {technique_id} (residual {residual})"
+                )
+            }
+            Reason::AssumedSensitivity => writeln!(s, "    data sensitivity was assumed"),
+            Reason::StaleProfile { reasons } => {
+                writeln!(s, "    profile is out of date: {}", reasons.join(", "))
+            }
+            Reason::RulesUnsigned => writeln!(s, "    rule set is unsigned"),
+            Reason::StaleFacts { count, oldest_days } => {
+                writeln!(
+                    s,
+                    "    {count} facts older than the review period (oldest {oldest_days} days)"
+                )
+            }
+        };
+    }
+    if !r.fixes.is_empty() {
+        let _ = writeln!(
+            s,
+            "  fix first (score drop if only that control is implemented):"
+        );
+    }
+    for f in r.fixes.iter().take(10) {
+        let _ = writeln!(
+            s,
+            "    {:<10} blockers cleared {:>2}  gain {:>3}  covers {:>2}  {}",
+            f.mitigation_id, f.blockers_cleared, f.gain, f.covers, f.name
+        );
+    }
+    if !r.clearing_facts.is_empty() {
+        let _ = writeln!(s, "  answers that keep techniques off this profile:");
+    }
+    for c in &r.clearing_facts {
+        let src = c
+            .provenance
+            .as_ref()
+            .map_or("derived", |p| p.source.as_str());
+        let _ = writeln!(
+            s,
+            "    {}.{} = {} ({src}) keeps {} techniques off",
+            c.asset_id,
+            c.attribute,
+            c.value,
+            c.techniques.len()
         );
     }
     s

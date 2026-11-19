@@ -1,0 +1,52 @@
+schema: 1
+id: fixture-llm
+version: 1.0.0
+title: "Fixture crosswalk for engine tests"
+atlas_release: "2026.10"
+framework:
+  name: "Fixture framework"
+  version: "2025"
+  url: https://example.org/fixture
+licence: "Test data written for the engine tests; no framework text"
+sources:
+  - id: fixture-src
+    title: "Fixture source"
+    url: https://example.org/source
+items:
+  - id: F02
+    title: "Second item"
+    group: "Group B"
+  - id: F01
+    title: "First item"
+  - id: F03
+    title: "Mitigation item"
+  - id: F04
+    title: "Item nobody mapped"
+entries:
+  - atlas: AML.T0051
+    item: F02
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: fixture-src, locator: "F02, linked techniques" }
+    note: "The fixture says this item describes the same attack as the ATLAS technique."
+  - atlas: AML.T0054
+    item: F01
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: fixture-src, locator: "F01, description" }
+    note: "Curator judgement: both describe getting a model past its own rules."
+  - atlas: AML.T0051
+    item: F01
+    relation: equivalent
+    confidence: high
+    source: { kind: published, ref: fixture-src, locator: "F01, linked techniques" }
+    note: "The fixture says this item describes the same attack as the ATLAS technique."
+  - atlas: AML.M0024
+    item: F03
+    relation: supports
+    confidence: low
+    source: { kind: curator, ref: fixture-src, locator: "F03, requirement text" }
+    note: "Logging and monitoring of AI activity helps meet the fixture requirement."
+unmapped:
+  - item: F04
+    reason: "The fixture item is about something ATLAS does not cover, on purpose."
