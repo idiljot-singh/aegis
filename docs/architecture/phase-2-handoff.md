@@ -349,3 +349,317 @@ Audit: `risk.request`, `risk.approve`, `risk.reject`, `risk.revoke` with `{ asse
 ### R3. What an acceptance changes
 
 Only the verdict (ADR 0026): an active acceptance turns a blocker into an `accepted_blocker` reason (no-go becomes go with conditions). Scores, heatmap and fix-first list do not change. On expiry the blocker counts again immediately, on every screen and report: that is the "automatic reopening". Reminders in phase 2: the dashboard and `/risk` show expiring-soon and recently expired (last 30 days) acceptances.
+
+---
+
+## Part S: Review layer: decision, fix-first list, facts to re-check
+
+In plain words: three small calculations sit on top of the stored threat profile and never change it: the go/no-go verdict, the ranked list of controls to fix first, and the list of answers that keep techniques off the profile. They are pure functions in the engine crate so the API, the CLI and later the MCP server give the same answer. Formulas and reasons are in ADR 0026 and ADR 0027; this part gives the interfaces.
+
+### S1. `aegis-engine` module `review` (builder A)
+
+```rust
+// Interface specification, not code to paste.
+pub const REVIEW_VERSION: u32 = 1;
+pub const BLOCKER_MIN_RESIDUAL: u32 = 40;          // lower edge of the critical band (ADR 0017)
+
+/// One technique of a stored profile; built from `assessment_techniques` rows or from an `Assessment`.
+pub struct TechniqueRow {
+    pub technique_id: String, pub family: String, pub status: FindingStatus,
+    pub inherent: u32, pub f: u32, pub residual: u32,
+}
+impl TechniqueRow { pub fn from_assessment(a: &Assessment) -> Vec<TechniqueRow>; }
+
+pub enum ControlStatus { Open, InProgress, Implemented, Verified, NotApplicable }   // snake_case in JSON
+
+pub struct AcceptanceRef { pub id: String, pub expires_on: NaiveDate }
+pub struct DecisionContext {
+    pub assessed: bool,
+    pub rules_signed: bool,
+    pub sensitivity_assumed: bool,                 // any technique with d_assumed
+    pub stale_reasons: Vec<String>,                // rules_changed | inputs_changed | controls_changed
+    pub accepted: BTreeMap<String, AcceptanceRef>, // technique ID -> active acceptance
+    pub stale_facts: u32,
+    pub oldest_fact_days: u32,
+}
+pub fn decide(rows: &[TechniqueRow], ctx: &DecisionContext) -> Decision;
+
+pub struct Decision { pub review_version: u32, pub verdict: Verdict, pub reasons: Vec<Reason> }
+pub enum Verdict { Go, Conditional, NoGo, NotAssessed }   // "go" | "conditional" | "no_go" | "not_assessed"
+pub enum Reason {                                           // serialised as { "code": "<snake_case>", ...fields }
+    Blocker { technique_id: String, residual: u32 },
+    AcceptedBlocker { technique_id: String, residual: u32, acceptance_id: String, expires_on: NaiveDate },
+    PossibleBlocker { technique_id: String, residual: u32 },
+    AssumedSensitivity,
+    StaleProfile { reasons: Vec<String> },
+    RulesUnsigned,
+    StaleFacts { count: u32, oldest_days: u32 },
+}
+
+pub fn rank_fixes(rows: &[TechniqueRow], atlas: &Atlas, controls: &BTreeMap<String, ControlStatus>) -> Vec<Fix>;
+pub struct Fix {
+    pub mitigation_id: String, pub name: String,
+    pub blockers_cleared: u32, pub gain: u32, pub covers: u32,
+    pub effects: Vec<FixEffect>,                   // by technique ID
+}
+pub struct FixEffect { pub technique_id: String, pub residual_before: u32, pub residual_after: u32 }
+pub fn sum_fixes(per_asset: &[Vec<Fix>]) -> Vec<OrgFix>;
+pub struct OrgFix { pub mitigation_id: String, pub name: String, pub blockers_cleared: u32, pub gain: u32, pub covers: u32, pub assets: u32 }
+
+pub fn technique_order(a: &TechniqueRow, b: &TechniqueRow) -> Ordering;   // ADR 0026 "Technique order"
+
+pub fn clearing_facts(output: &serde_json::Value, bundle: &Bundle) -> Result<Vec<ClearingFact>, ReviewError>;
+pub struct ClearingFact {
+    pub asset_id: String, pub asset_type: String,  // "self" in evidence resolved to the focus asset ID
+    pub attribute: String, pub value: serde_json::Value,
+    pub provenance: Option<Provenance>,
+    pub rules: Vec<String>, pub techniques: Vec<String>,   // sorted
+}
+```
+
+Rules for the builder:
+- Every list is sorted as ADR 0026 and ADR 0027 state; ties always end on an ID so output is stable. No `HashMap`, floats, clock or I/O (the purity rules of phase 1 A10 apply to the module).
+- `rank_fixes`: a missing entry in `controls` means `open`. Candidates are mitigations from `atlas.mitigations_for(technique)` (pinned release). `name` from the pinned release.
+- `clearing_facts` reads `evaluations[].evidence[]` and `asset` from the stored output; rule techniques from `bundle.rules`. An evaluation whose `rule_id` is not in the bundle (rules changed) is skipped; the profile is stale in that case anyway.
+- Tests (`tests/review.rs`): the ADR 0026 rules one by one on hand-built rows (including ties, the `B = 40` edge at 39, 40 and 41, a family where the best technique changes, a mitigation that covers an already defended technique for `gain = 0`); `clearing_facts` on fixture evaluations with `not`, `any`, `linked` and `effective_capabilities`; golden snapshots of `decide`, `rank_fixes` and `clearing_facts` for the five reference agents with no controls and no acceptances (owner reviews these like rule snapshots).
+- `aegis-cli assess --format text` adds the verdict (with no acceptances and no fact ages, so `stale_facts` is never a reason offline), the top 10 fixes and the clearing facts. JSON output gains `review: { decision, fixes, clearing_facts }` next to each assessment; the `Assessment` itself is unchanged.
+
+### S2. Loaders in `aegis-db` (builder B)
+
+- `review_inputs(tx, asset_ids, now) -> BTreeMap<AssetId, ReviewInputs>` with, per asset: the latest assessment's summary (or none), its `TechniqueRow`s (from `assessment_techniques`), `rules_signed`, `sensitivity_assumed`, `stale_reasons` (exactly as `get_profile`), active acceptances by technique, control statuses by mitigation, and fact ages (S3). It runs a fixed number of queries whatever the number of assets (batched with `= ANY($1)`), including a batched form of the B11 step 2 neighbourhood load, so `inputs_changed` is exact.
+- `get_profile` uses the same staleness code.
+- `fact_ages(tx, asset_id, now) -> Vec<FactAge>`: every attribute of every asset in the latest assessment's `input_graph`, from the current rows: `{ asset_id, asset_name, attribute, source, set_at, confirmed_at, confirmed_by_user_id, age_days, stale }`.
+- `confirm_facts(tx, asset_id, names | all, &Actor)`: sets `confirmed_at = now()`, `confirmed_by_user_id`; audit `asset.confirm` with `{ names }`. Unknown names: `422`. Tokens may confirm (`assets:write`), recorded with `confirmed_by_user_id = NULL` and the token in the audit row.
+- `set_attributes` (phase 1) clears `confirmed_at` and `confirmed_by_user_id` for every attribute whose value changes.
+
+`ponytail:` the organisation review (`GET /review`) computes every live asset's verdict in one request. That is fine up to about 2,000 assets with the batched loader; past that, WP 8.1 adds a cached status table.
+
+### S3. Fact age
+
+`age_days = (now::date − coalesce(confirmed_at, set_at)::date)` in UTC; `stale = age_days > tenants.fact_review_days`. A fact is counted once per (asset, attribute) even when several focus assets read it.
+
+### S4. API (builder C)
+
+- `GET /api/v1/assets/{id}/review?fixes_limit` (default 10, 1 to 50) → `AssetReview { asset: AssetRef, assessment_id|null, decision: Decision, fixes: Fix[], clearing_facts: (ClearingFact + { asset_name, age_days|null, stale })[], facts: FactAge[] }`. With no assessment: `decision.verdict = not_assessed` and empty lists (not `404`), so the inventory can show it.
+- `GET /api/v1/review?verdict&fixes_limit&cursor&limit` → `{ counts: { go, conditional, no_go, not_assessed }, fixes: OrgFix[], items: Page<ReviewItem> }`, `ReviewItem { asset: AssetRef, verdict, reasons_count, blockers, score, rating, potential, potential_rating, stale_facts, assessed_at|null }`. Order: `no_go`, `conditional`, `go`, `not_assessed`, then score descending, then asset ID. `counts` and `fixes` cover all live assets regardless of filter and page.
+- `POST /api/v1/assets/{id}/attributes/confirm` `{ names: [..] }` or `{ all: true }` → `200 { confirmed: n }`.
+
+---
+
+## Part T: Heatmap, trends and comparison
+
+In plain words: the heatmap is the ATLAS matrix coloured by how exposed the organisation (or one asset) is. Trends draw the tenant snapshots over time. The comparison says what changed between two dates and why: which techniques came and went, which facts and links changed, which controls moved.
+
+All three read only stored data: `assessment_techniques` from each live asset's latest assessment (for "now"), assessments as of a date (for comparisons), and `assessment_snapshots`.
+
+### T1. `GET /api/v1/heatmap[?asset_id]` (`assessments:read`)
+
+```
+Heatmap {
+  scope: "organisation" | "asset", asset: AssetRef | null, atlas_release,
+  tactics: [{ id, name, position }],                         // matrix order
+  cells: [{ technique_id, name, parent_id|null, tactic_ids[],
+            // organisation: over live assets' latest assessments
+            applies, undetermined, defended, max_residual,   // integers, 0 when none
+            // asset: from its latest assessment
+            status|null, residual|null, f|null, counted|null }]   // fields of the other scope are omitted
+}
+```
+
+Every technique of the pinned release is in `cells` (221 for 2026.10), so the client draws the full matrix without a second call. `defended` = assets where the technique applies with `f <= 2`. Colour by the rating band of `max_residual` (organisation) or `residual` (asset); defended cells carry a visible mark and the count in text. A cell opens the list of affected assets (organisation, through `GET /findings?technique_id`) or the technique row of the profile (asset).
+
+### T2. `GET /api/v1/trends?from&to&bucket` (`assessments:read`)
+
+`from`, `to` dates (default: 90 days ago to today; at most 3 years apart); `bucket` `day`, `week` (default; ISO weeks from Monday, UTC) or `month`. One item per bucket that has a snapshot: the last snapshot in that bucket.
+
+```
+TrendPoint { bucket_start, snapshot_id, created_at, assets_total, assets_assessed, score_total, potential_score_total,
+             rating_counts, blockers|null, controls_relevant|null, controls_implemented|null, controls_verified|null,
+             controls_not_applicable|null, acceptances_active|null, scoring_version, rule_set: RuleSetRef,
+             scoring_changed: bool, rules_changed: bool }      // changed compared with the previous point
+```
+
+`null` marks snapshots taken before phase 2 (not recorded). The chart breaks the line where `scoring_changed` is true and says so (ADR 0017 "Versioning"). Coverage in the UI is `(implemented + verified) / relevant`, shown as a whole percentage.
+
+### T3. `GET /api/v1/compare?from&to[&asset_id][&changed_only][&cursor&limit]` (`assessments:read`)
+
+"As of date D" means the latest row created before the end of D (UTC). `from < to`; `changed_only` default true; `limit` 1 to 50 (each item reads two stored input graphs).
+
+```
+Comparison {
+  from: { date, snapshot: Snapshot|null }, to: { date, snapshot: Snapshot|null },
+  scoring_changed: bool, rules_changed: bool,
+  assets: Page<AssetChange>                                   // by asset ID
+}
+AssetChange {
+  asset: AssetRef, deleted: bool,
+  from: AssessmentSummary|null, to: AssessmentSummary|null,
+  techniques: [{ technique_id, name, change: "added"|"removed"|"changed", from: { status, residual }|null, to: {...}|null }],
+  facts: [{ asset_id, attribute, from: value|null, to: value|null }],   // from the two input_graphs
+  links: [{ from_asset_id, rel, to_asset_id, change: "added"|"removed" }],
+  controls: [{ mitigation_id, from: state|null, to: state|null }]       // from the two stored control_states
+}
+```
+
+Lists sorted by technique ID, then asset ID and attribute, then link triple, then mitigation ID. This is where a risk-lowering answer shows up next to the techniques it removed.
+
+---
+
+## Part P: Reports and exports
+
+In plain words: one report structure, written out as PDF or CSV, built fresh on every download and recorded in the audit log. ADR 0029 has the reasons.
+
+### P1. `ReportModel` (builder C, `crates/aegis-api/src/report/`)
+
+Built in one `TenantTx` from the Part S, T and X calculations, so a report always agrees with the screens.
+
+| Section | Content |
+|---|---|
+| 1. Cover and versions | Tenant name, report kind, generated at (UTC) and by (display name), AEGIS version, engine version, `SCORING_VERSION`, `REVIEW_VERSION`, rule set ID, version, fingerprint and signed flag, ATLAS release, every shown crosswalk with version and signed flag. Statement: "Mapped by signed rules, not by AI. Not a guarantee of security." |
+| 2. Summary | Verdict counts; assets total and assessed; score total and rating counts; blockers; controls relevant, implemented, verified, not applicable, open, in progress, overdue; acceptances active, expiring within 14 days, expired in the last 30 days |
+| 3. Fix first | Top 10 `OrgFix` (organisation) or `Fix` (asset) with the four numbers |
+| 4. Assets | Every live asset: name, type, verdict, score, rating, potential, potential rating, assessed at, stale |
+| 5. Open controls | Relevant controls not `implemented`, `verified` or `not_applicable`: asset, mitigation, status, owner, due date, overdue; ordered by the asset's fix-first order |
+| 6. Exceptions register | Every acceptance requested, active, or ended within the report period (default 365 days): asset, technique, effective status, reason, requester, approver, dates |
+| 7. Framework coverage | Per signed crosswalk: items with status and counts (X6) |
+| 8. Facts | Stale facts per asset; count of facts by source (manual, import, scan, discovery, mcp, api) |
+| 9. Method | Fixed text: the score formula (ADR 0017, 0022), the verdict rules and fix ranking formula (ADR 0026), what a clearing fact is (ADR 0027), limits |
+| Appendix | Per asset (organisation: the 100 highest scores, with a line saying how many were left out; asset kind: the one asset): decision and reasons; techniques in ADR 0026 order with ID, name, status, severity, residual and its calculation, rule IDs, titles and rationales, and for applying rules the facts tested (`attribute = value → result`); questions; controls with status, evidence titles (never file contents), verifier and date; acceptances; clearing facts |
+
+### P2. Routes (builder C)
+
+| Method and path | Perm | Response |
+|---|---|---|
+| `GET /api/v1/reports/organisation.pdf` | `reports:export` | PDF |
+| `GET /api/v1/reports/assets/{id}.pdf` | `reports:export` | PDF; `404` unknown or deleted asset |
+| `GET /api/v1/exports/{kind}.csv` with `kind` in `assets`, `findings`, `controls`, `risk_acceptances`, `framework_coverage` | `reports:export` | CSV; unknown kind `404` |
+| `GET /api/v1/exports/navigator-layer.json[?asset_id]` | `reports:export` | Navigator layer JSON |
+| `GET /api/v1/audit-log/export.csv` with the `GET /audit-log` filters | `audit:read` | CSV of audit entries, at most 100,000 rows (`422 too_many_rows` with the count above that) |
+
+All: headers from ADR 0029; audit `report.export` (`{ kind, format, bytes, sha256 }`), and `audit.export` (new) for the audit log CSV; rate limit 10 per minute per tenant over all five routes; request timeout 30 s as in phase 1.
+
+CSV columns (first row is the header, in this order):
+- `assets`: `asset_id, name, type, verdict, score, rating, potential, potential_rating, blockers, stale_facts, assessed_at`
+- `findings`: `asset_id, asset_name, technique_id, technique_name, status, severity, residual, rule_id, rule_title, rationale` (latest assessments, one row per technique and rule)
+- `controls`: `control_id, asset_id, asset_name, mitigation_id, mitigation_name, status, engine_state, relevant, owner_email, due_on, implemented_at, verified_at, verified_by_email, evidence_count`
+- `risk_acceptances`: `id, asset_id, asset_name, technique_id, status, reason, expires_on, requested_by_email, requested_at, decided_by_email, decided_at`
+- `framework_coverage`: `crosswalk_id, crosswalk_version, item_id, item_title, status, exposures, defended, controls_relevant, controls_in_place`
+- audit log: the `AuditEntry` fields in order, `details` as compact JSON
+
+### P3. PDF rules
+
+A4 portrait, 20 mm margins, Helvetica 9 pt body, Helvetica-Bold headings, tables with wrapped cells and a repeated header row after a page break, footer with report kind, generation time and "page n of m". Every text value passes through one function that maps to Windows-1252 and replaces anything else with `?` (and sets the footer note). No images, links, JavaScript, forms or attachments.
+
+### P4. Navigator layer
+
+Techniques entries: `techniqueID`, `score` (asset: residual of the latest assessment; organisation: number of assets where it applies), `comment` (asset: `"R-0019, R-0206; residual 36"`), `enabled: true`. Metadata: AEGIS ATLAS release, rule set version and fingerprint, generated time. The builder confirms the layer format version and ATLAS domain string from MITRE's published ATLAS Navigator data and records both in the report.
+
+### P5. Tests
+
+PDF starts with `%PDF-`, contains each section heading (search the extracted text with the same PDF library or a test-only parser with a permitted licence); a tenant with an asset named `=cmd|' /C calc'!A0` and `@SUM(1)` exports CSV cells starting with `'`; a name in Greek prints `?` in the PDF and exactly in the CSV; organisation PDF with 101 assets lists 100 in the appendix and says "1 more"; every export writes one audit row; tenant B's export contains nothing of A's; an auditor can export, a developer gets `403`.
+
+---
+
+## Part X: Crosswalks (WP 2.2)
+
+In plain words: one file per framework, every row with a source and a confidence, reviewed and signed off by the owner like the rules. ADR 0028 has the reasons.
+
+### X1. File format: `crosswalks/<id>.yaml`
+
+```yaml
+schema: 1
+id: owasp-llm-top10                 # ^[a-z0-9-]{3,40}$, equals the file name
+version: 1.0.0                      # semantic, as for rule sets
+title: "ATLAS to OWASP Top 10 for LLM Applications"
+atlas_release: "2026.10"            # must equal the pinned release
+framework:
+  name: "OWASP Top 10 for LLM Applications"
+  version: "2025"                   # the Curator confirms the current version
+  url: https://genai.owasp.org/llm-top-10/
+licence: "CC BY-SA 4.0; item titles quoted with attribution"   # 1..300, what the Curator found
+sources:
+  - id: owasp-llm-2025             # ^[a-z0-9-]{1,40}$, unique in the file
+    title: "OWASP Top 10 for LLM Applications 2025"
+    url: https://genai.owasp.org/llm-top-10/
+items:
+  - id: LLM01                       # ^[A-Za-z0-9._():-]{1,40}$, unique
+    title: "Prompt Injection"       # 1..200; for copyrighted frameworks the Curator's own short title
+    group: null                     # optional, 1..80, for grouping on screen (for example a NIST function)
+entries:
+  - atlas: AML.T0051                # technique or mitigation ID, current in the pinned release
+    item: LLM01
+    relation: equivalent            # technique rows: equivalent | related; mitigation rows: supports
+    confidence: high                # high | medium | low (definitions in ADR 0028)
+    source: { kind: published, ref: owasp-llm-2025, locator: "LLM01:2025, reference links" }
+    note: "OWASP's prompt injection entry describes the same attack as ATLAS LLM Prompt Injection."
+```
+
+### X2. Validation (`aegis_engine::crosswalk::validate`, all errors collected, each with file, entry index and path)
+
+| # | Check | Code |
+|---|---|---|
+| 1 | Valid YAML, at most 1 MiB, no unknown fields, no anchors or aliases | `yaml`, `too_large`, `unknown_field` |
+| 2 | `schema` 1; `id` pattern and equals file stem; `version` semantic; `atlas_release` equals the pinned release; `title` 1 to 120; `framework.name` 1 to 200, `framework.version` 1 to 40, `framework.url` `https://` at most 2,048; `licence` 1 to 300 | `header` |
+| 3 | `sources`: at least one; IDs unique and well formed; `title` 1 to 200; `url` `https://` | `source` |
+| 4 | `items`: at least one; IDs unique and well formed; `title` 1 to 200; `group` 1 to 80 when present | `item` |
+| 5 | Entry `atlas` is a technique or mitigation ID current in the pinned release (message from `IdChanges::resolve` as for rules) | `atlas_id` |
+| 6 | Entry `item` exists in `items` | `unknown_item` |
+| 7 | `relation` allowed for the ID kind (technique: `equivalent`, `related`; mitigation: `supports`) | `relation` |
+| 8 | `confidence` is `high`, `medium` or `low`; `high` only with `source.kind: published` | `confidence` |
+| 9 | `source.kind` is `published` or `curator`; `ref` names a source; `locator` 1 to 200 | `source_ref` |
+| 10 | `note` 20 to 600 characters after trimming, no line breaks | `note` |
+| 11 | No two entries with the same (`atlas`, `item`) | `duplicate_entry` |
+| 12 | Every item has at least one entry, or is listed in `unmapped` (optional top-level list of `{ item, reason }`, reason 20 to 600) | `coverage` |
+
+Entries are held sorted by (`item`, `atlas`) after validation, so file order never changes output.
+
+### X3. Fingerprint and sign-off
+
+Fingerprint of one crosswalk: SHA-256 over the file bytes followed by the hex SHA-256 of the pinned ATLAS file (same construction as ADR 0008's bundle hash, with one file). `crosswalks/signoff.yaml`, append-only, orchestrator only:
+
+```yaml
+- crosswalk: owasp-llm-top10
+  version: 1.0.0
+  sha256: "<printed by aegis-cli crosswalks fingerprint>"
+  atlas_release: "2026.10"
+  approved_by: "<product owner's name>"
+  approved_on: 2026-12-01
+  review_sheet: docs/methodology/review-sheets/crosswalk-owasp-llm-top10-1.0.0.md
+```
+
+Any edit to a file, even wording, needs a new version and a new entry (owner decision 2 applies to crosswalks). CI (orchestrator) fails when a signed crosswalk's fingerprint no longer matches and its version was not raised.
+
+### X4. Frameworks for 2.2
+
+| ID | Framework (the Curator confirms the current edition and its terms) | Expected row kind |
+|---|---|---|
+| `mitre-attack` | MITRE ATT&CK Enterprise | technique rows; the 48 ATLAS techniques with an `attack-reference` in the pinned file are `published`, `high`; others are `curator` |
+| `owasp-llm-top10` | OWASP Top 10 for LLM Applications | technique rows |
+| `owasp-agentic` | OWASP's agentic AI threats list (the Curator picks the current OWASP agentic publication and records which) | technique rows |
+| `nist-ai-600-1` | NIST AI 600-1, Generative AI Profile | technique rows for its risks; mitigation rows for its actions where clear |
+| `nist-ai-rmf` | NIST AI RMF 1.0 (subcategories) | mitigation rows |
+| `iso-42001` | ISO/IEC 42001 Annex A controls (identifiers and own short titles only) | mitigation rows |
+| `eu-ai-act` | Regulation (EU) 2024/1689, articles and paragraphs | mitigation rows |
+
+Order of delivery: `mitre-attack` first (it doubles as the format sample for builder A), then the rest in any order.
+
+### X5. Review sheet: `docs/methodology/review-sheets/crosswalk-<id>-<version>.md`
+
+Skeleton from `aegis-cli crosswalks sheet`, completed by the Curator: header (ID, version, fingerprint, framework and edition, ATLAS release, licence finding); numbers (items, entries by confidence and by source kind, unmapped items); one block per item with its entries (ATLAS ID and name, relation, confidence, source with locator, note); unmapped items with reasons; sign-off sentence "I approve crosswalk `<id>` `<version>` with fingerprint `<64 hex>`." The owner may approve or reject per crosswalk.
+
+### X6. Coverage (builder C)
+
+For crosswalk `c` and item `x`: `T_x` = technique entries of `x`, `M_x` = mitigation entries of `x`.
+- `exposures` = number of (live asset, technique) pairs with `technique in T_x` and status `applies` in the asset's latest assessment; `defended` = those with `f <= 2`.
+- `controls_relevant` = relevant controls whose mitigation is in `M_x`; `controls_in_place` = those whose K4 engine state is `implemented` or `verified`.
+- `status`: `not_relevant` when `exposures = 0` and `controls_relevant = 0`; otherwise `covered` when `defended = exposures` and `controls_in_place = controls_relevant`; `gap` when `defended = 0` and `controls_in_place = 0`; otherwise `partial`.
+
+### X7. Engine and CLI (builder A)
+
+`aegis-engine` module `crosswalk`: `pub fn bundled_crosswalks() -> &'static [Crosswalk]` (validated at first use; an invalid file makes it return the errors, and programs refuse to start, as for rules), `pub fn validate_crosswalk(path, bytes, atlas, id_changes) -> Result<Crosswalk, CrosswalkErrors>`, `pub fn fingerprint(bytes, atlas_sha256_hex) -> String`, `Crosswalk { id, version, title, framework, licence, sources, items, entries, unmapped, fingerprint_hex, signoff: Option<CrosswalkSignoff> }`. `build.rs` adds `crosswalks/*.yaml` (sorted) and `crosswalks/signoff.yaml` and `rerun-if-changed=../../crosswalks`. Fuzz target `crosswalk_file` (arbitrary bytes through `validate_crosswalk`). CLI: `aegis-cli crosswalks check [--dir]`, `crosswalks fingerprint [--dir]`, `crosswalks sheet --id <id> [--dir] --out <file.md>`, exit codes as `rules`. `aegis-cli migrate` inserts a `signoffs` row (`content_kind = 'crosswalk'`, `content_id`, `version`, `bundle_sha256` = the crosswalk fingerprint) for each signed crosswalk.
+
+### X8. Curator done when
+
+- `aegis-cli crosswalks check` passes for all seven files; every item mapped or listed as unmapped with a reason.
+- Every row has a source with a locator a reader can find; `high` only for published links.
+- A review sheet per crosswalk; a short report with counts per file, the edition and licence found for each framework, and anything the format could not express.
