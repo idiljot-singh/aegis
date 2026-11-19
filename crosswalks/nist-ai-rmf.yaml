@@ -1,0 +1,471 @@
+schema: 1
+id: nist-ai-rmf
+version: 1.0.0
+title: "ATLAS mitigations to NIST AI RMF 1.0 subcategories"
+atlas_release: "2026.10"
+framework:
+  name: "NIST AI Risk Management Framework (NIST AI 100-1)"
+  version: "1.0 (January 2023)"
+  url: https://www.nist.gov/itl/ai-risk-management-framework
+licence: "US Government work by NIST, not subject to copyright in the United States (17 U.S.C. 105); cite NIST AI 100-1. Item IDs use the GV, MP, MS, MG abbreviations NIST uses in AI 600-1; titles are AEGIS's own short wording."
+sources:
+  - id: nist-ai-100-1
+    title: "NIST AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), January 2023 (printed page numbers)"
+    url: https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf
+items:
+  - id: "GV-1.1"
+    title: "Legal and regulatory duties for AI understood and documented"
+    group: "GOVERN"
+  - id: "GV-1.2"
+    title: "Trustworthy AI traits built into policies"
+    group: "GOVERN"
+  - id: "GV-1.3"
+    title: "Risk management effort scaled to risk tolerance"
+    group: "GOVERN"
+  - id: "GV-1.4"
+    title: "Risk process set by transparent policies and controls"
+    group: "GOVERN"
+  - id: "GV-1.5"
+    title: "Risk process monitored and reviewed periodically"
+    group: "GOVERN"
+  - id: "GV-1.6"
+    title: "Inventory of AI systems kept"
+    group: "GOVERN"
+  - id: "GV-1.7"
+    title: "Safe decommissioning of AI systems"
+    group: "GOVERN"
+  - id: "GV-2.1"
+    title: "Roles and lines of communication for AI risk documented"
+    group: "GOVERN"
+  - id: "GV-2.2"
+    title: "Staff and partners trained in AI risk management"
+    group: "GOVERN"
+  - id: "GV-2.3"
+    title: "Leadership accountable for AI risk decisions"
+    group: "GOVERN"
+  - id: "GV-3.1"
+    title: "Diverse team informs AI risk decisions"
+    group: "GOVERN"
+  - id: "GV-3.2"
+    title: "Roles defined for human-AI configurations and oversight"
+    group: "GOVERN"
+  - id: "GV-4.1"
+    title: "Safety-first culture in AI design and use"
+    group: "GOVERN"
+  - id: "GV-4.2"
+    title: "Teams document and communicate AI risks and impacts"
+    group: "GOVERN"
+  - id: "GV-4.3"
+    title: "Practices for AI testing, incident finding and information sharing"
+    group: "GOVERN"
+  - id: "GV-5.1"
+    title: "Feedback from outside the team collected and used"
+    group: "GOVERN"
+  - id: "GV-5.2"
+    title: "Adjudicated feedback fed back into system design"
+    group: "GOVERN"
+  - id: "GV-6.1"
+    title: "Policies for third-party AI risks, including IP"
+    group: "GOVERN"
+  - id: "GV-6.2"
+    title: "Contingency plans for failures in high-risk third-party data or AI"
+    group: "GOVERN"
+  - id: "MP-1.1"
+    title: "Intended purpose, setting and applicable norms documented"
+    group: "MAP"
+  - id: "MP-1.2"
+    title: "Interdisciplinary, diverse context-setting team"
+    group: "MAP"
+  - id: "MP-1.3"
+    title: "Mission and AI goals documented"
+    group: "MAP"
+  - id: "MP-1.4"
+    title: "Business value or context of use defined"
+    group: "MAP"
+  - id: "MP-1.5"
+    title: "Risk tolerances set and documented"
+    group: "MAP"
+  - id: "MP-1.6"
+    title: "System requirements gathered with socio-technical view"
+    group: "MAP"
+  - id: "MP-2.1"
+    title: "Tasks and methods of the AI system defined"
+    group: "MAP"
+  - id: "MP-2.2"
+    title: "Knowledge limits and human use of output documented"
+    group: "MAP"
+  - id: "MP-2.3"
+    title: "Scientific integrity and test considerations documented"
+    group: "MAP"
+  - id: "MP-3.1"
+    title: "Expected benefits examined"
+    group: "MAP"
+  - id: "MP-3.2"
+    title: "Costs of AI errors examined against risk tolerance"
+    group: "MAP"
+  - id: "MP-3.3"
+    title: "Application scope specified"
+    group: "MAP"
+  - id: "MP-3.4"
+    title: "Operator proficiency processes defined"
+    group: "MAP"
+  - id: "MP-3.5"
+    title: "Human oversight processes defined"
+    group: "MAP"
+  - id: "MP-4.1"
+    title: "Legal and technical risks of components, incl. third-party, mapped"
+    group: "MAP"
+  - id: "MP-4.2"
+    title: "Internal risk controls for components identified"
+    group: "MAP"
+  - id: "MP-5.1"
+    title: "Likelihood and size of impacts identified"
+    group: "MAP"
+  - id: "MP-5.2"
+    title: "Ongoing engagement on impacts with relevant actors"
+    group: "MAP"
+  - id: "MS-1.1"
+    title: "Metrics chosen for the most significant risks"
+    group: "MEASURE"
+  - id: "MS-1.2"
+    title: "Metrics and control effectiveness reassessed"
+    group: "MEASURE"
+  - id: "MS-1.3"
+    title: "Independent assessors involved in assessments"
+    group: "MEASURE"
+  - id: "MS-2.1"
+    title: "Test sets, metrics and tools documented"
+    group: "MEASURE"
+  - id: "MS-2.2"
+    title: "Human-subject evaluations meet requirements"
+    group: "MEASURE"
+  - id: "MS-2.3"
+    title: "Performance measured in deployment-like conditions"
+    group: "MEASURE"
+  - id: "MS-2.4"
+    title: "System behaviour monitored in production"
+    group: "MEASURE"
+  - id: "MS-2.5"
+    title: "System shown valid and reliable"
+    group: "MEASURE"
+  - id: "MS-2.6"
+    title: "System evaluated regularly for safety"
+    group: "MEASURE"
+  - id: "MS-2.7"
+    title: "Security and resilience evaluated"
+    group: "MEASURE"
+  - id: "MS-2.8"
+    title: "Transparency and accountability risks examined"
+    group: "MEASURE"
+  - id: "MS-2.9"
+    title: "Model explained and output interpreted in context"
+    group: "MEASURE"
+  - id: "MS-2.10"
+    title: "Privacy risk examined"
+    group: "MEASURE"
+  - id: "MS-2.11"
+    title: "Fairness and bias evaluated"
+    group: "MEASURE"
+  - id: "MS-2.12"
+    title: "Environmental impact assessed"
+    group: "MEASURE"
+  - id: "MS-2.13"
+    title: "Effectiveness of test processes evaluated"
+    group: "MEASURE"
+  - id: "MS-3.1"
+    title: "Emerging AI risks identified and tracked"
+    group: "MEASURE"
+  - id: "MS-3.2"
+    title: "Risk tracking where metrics are lacking"
+    group: "MEASURE"
+  - id: "MS-3.3"
+    title: "User feedback and appeal processes in place"
+    group: "MEASURE"
+  - id: "MS-4.1"
+    title: "Measurement tied to deployment context"
+    group: "MEASURE"
+  - id: "MS-4.2"
+    title: "Trustworthiness results validated with domain experts"
+    group: "MEASURE"
+  - id: "MS-4.3"
+    title: "Performance changes identified and documented"
+    group: "MEASURE"
+  - id: "MG-1.1"
+    title: "Decision whether to proceed with the system"
+    group: "MANAGE"
+  - id: "MG-1.2"
+    title: "Risk treatment prioritised"
+    group: "MANAGE"
+  - id: "MG-1.3"
+    title: "Responses to high-priority risks planned"
+    group: "MANAGE"
+  - id: "MG-1.4"
+    title: "Residual risks documented"
+    group: "MANAGE"
+  - id: "MG-2.1"
+    title: "Resources and non-AI alternatives considered"
+    group: "MANAGE"
+  - id: "MG-2.2"
+    title: "Mechanisms to sustain value of deployed systems"
+    group: "MANAGE"
+  - id: "MG-2.3"
+    title: "Response to newly found risks"
+    group: "MANAGE"
+  - id: "MG-2.4"
+    title: "Ability to disengage or deactivate a system"
+    group: "MANAGE"
+  - id: "MG-3.1"
+    title: "Third-party AI risks monitored and controlled"
+    group: "MANAGE"
+  - id: "MG-3.2"
+    title: "Pre-trained models monitored"
+    group: "MANAGE"
+  - id: "MG-4.1"
+    title: "Post-deployment monitoring plans in place"
+    group: "MANAGE"
+  - id: "MG-4.2"
+    title: "Continual improvement built into updates"
+    group: "MANAGE"
+  - id: "MG-4.3"
+    title: "Incidents and errors communicated and handled"
+    group: "MANAGE"
+entries:
+  - atlas: AML.M0023
+    item: "GV-1.6"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-100-1, locator: "AI RMF 1.0, Section 5, Table 1, GOVERN 1.6, p. 23" }
+    note: "An AI bill of materials lists the models, data and components in each AI system, which gives the inventory GOVERN 1.6 asks for."
+  - atlas: AML.M0018
+    item: "GV-2.2"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-100-1, locator: "AI RMF 1.0, Section 5, Table 1, GOVERN 2.2, p. 23" }
+    note: "ATLAS User Training educates developers and users on AI supply chain risks and deepfakes, part of the AI risk training GOVERN 2.2 calls for."
+  - atlas: AML.M0029
+    item: "GV-3.2"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-100-1, locator: "AI RMF 1.0, Section 5, Table 1, GOVERN 3.2, p. 23" }
+    note: "Requiring a person to approve agent actions defines a human-AI configuration and oversight role, as GOVERN 3.2 asks."
+  - atlas: AML.M0035
+    item: "GV-4.3"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-100-1, locator: "AI RMF 1.0, Section 5, Table 1, GOVERN 4.3, p. 24" }
+    note: "A standing AI red team is an organisational practice for testing AI systems, the testing part of GOVERN 4.3."
+  - atlas: AML.M0042
+    item: "GV-4.3"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-100-1, locator: "AI RMF 1.0, Section 5, Table 1, GOVERN 4.3, p. 24" }
+    note: "A threat intelligence program collects and shares information on AI threats, the information-sharing part of GOVERN 4.3."
+  - atlas: AML.M0029
+    item: "MP-3.5"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-100-1, locator: "AI RMF 1.0, Section 5, Table 2, MAP 3.5, p. 27" }
+    note: "Human approval of agent actions is a concrete human oversight process of the kind MAP 3.5 asks to be defined and documented."
+  - atlas: AML.M0023
+    item: "MP-4.1"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-100-1, locator: "AI RMF 1.0, Section 5, Table 2, MAP 4.1, p. 27" }
+    note: "The AI bill of materials records third-party models, data and software, the starting point for mapping component risks in MAP 4.1."
+  - atlas: AML.M0025
+    item: "MP-4.1"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-100-1, locator: "AI RMF 1.0, Section 5, Table 2, MAP 4.1, p. 27" }
+    note: "Dataset provenance records the source and changes of training data, supporting the mapping of third-party data risks in MAP 4.1."
+  - atlas: AML.M0014
+    item: "MP-4.2"
+    relation: supports
+    confidence: low
+    source: { kind: curator, ref: nist-ai-100-1, locator: "AI RMF 1.0, Section 5, Table 2, MAP 4.2, p. 27" }
+    note: "Verifying AI artifacts before loading is one internal control for third-party components; MAP 4.2 asks that such controls be identified, not built."
+  - atlas: AML.M0024
+    item: "MS-2.4"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-100-1, locator: "AI RMF 1.0, Section 5, Table 3, MEASURE 2.4, p. 29" }
+    note: "AI telemetry logging and monitoring watches the AI system and its components in production, which MEASURE 2.4 requires."
+  - atlas: AML.M0038
+    item: "MS-2.4"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-100-1, locator: "AI RMF 1.0, Section 5, Table 3, MEASURE 2.4, p. 29" }
+    note: "Scope drift detection continuously checks that an agent's actions stay within its objective, a form of production behaviour monitoring under MEASURE 2.4."
+  - atlas: AML.M0035
+    item: "MS-2.7"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-100-1, locator: "AI RMF 1.0, Section 5, Table 3, MEASURE 2.7, p. 30" }
+    note: "AI red teaming evaluates the security and resilience of AI systems against realistic attacks, as MEASURE 2.7 requires."
+  - atlas: AML.M0016
+    item: "MS-2.7"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-100-1, locator: "AI RMF 1.0, Section 5, Table 3, MEASURE 2.7, p. 30" }
+    note: "Vulnerability scanning of AI software and model files is part of evaluating system security under MEASURE 2.7."
+  - atlas: AML.M0008
+    item: "MS-2.7"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-100-1, locator: "AI RMF 1.0, Section 5, Table 3, MEASURE 2.7, p. 30" }
+    note: "Validating models against requirements, including for backdoors and adversarial robustness, contributes to the security evaluation in MEASURE 2.7."
+  - atlas: AML.M0041
+    item: "MS-2.10"
+    relation: supports
+    confidence: low
+    source: { kind: curator, ref: nist-ai-100-1, locator: "AI RMF 1.0, Section 5, Table 3, MEASURE 2.10, p. 30" }
+    note: "Privacy-preserving training and inference reduce privacy risk; MEASURE 2.10 asks for privacy risk to be examined, so the link is partial."
+  - atlas: AML.M0042
+    item: "MS-3.1"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-100-1, locator: "AI RMF 1.0, Section 5, Table 3, MEASURE 3.1, p. 30" }
+    note: "A threat intelligence program tracks new and emerging threats to AI systems, supporting the identification of emergent risks in MEASURE 3.1."
+  - atlas: AML.M0040
+    item: "MG-2.4"
+    relation: supports
+    confidence: low
+    source: { kind: curator, ref: nist-ai-100-1, locator: "AI RMF 1.0, Section 5, Table 4, MANAGE 2.4, p. 32" }
+    note: "Adaptive response degradation lowers output utility when misuse is detected; MANAGE 2.4 is about disengaging systems, so this is a partial, thematic link."
+  - atlas: AML.M0014
+    item: "MG-3.1"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-100-1, locator: "AI RMF 1.0, Section 5, Table 4, MANAGE 3.1, p. 32" }
+    note: "Verifying the integrity and source of third-party models and data before use applies a risk control to third-party resources, as MANAGE 3.1 asks."
+  - atlas: AML.M0008
+    item: "MG-3.2"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-100-1, locator: "AI RMF 1.0, Section 5, Table 4, MANAGE 3.2, p. 32" }
+    note: "Validating acquired models before deployment and after updates is monitoring of pre-trained models, which MANAGE 3.2 requires."
+  - atlas: AML.M0024
+    item: "MG-4.1"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: nist-ai-100-1, locator: "AI RMF 1.0, Section 5, Table 4, MANAGE 4.1, p. 33" }
+    note: "Telemetry logging and monitoring across the AI lifecycle is the technical basis of the post-deployment monitoring plan in MANAGE 4.1."
+  - atlas: AML.M0024
+    item: "MG-4.3"
+    relation: supports
+    confidence: low
+    source: { kind: curator, ref: nist-ai-100-1, locator: "AI RMF 1.0, Section 5, Table 4, MANAGE 4.3, p. 33" }
+    note: "Preserved AI logs support tracking and investigating incidents; MANAGE 4.3 is mainly about communicating and handling them."
+unmapped:
+  - item: "GV-1.1"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "GV-1.2"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "GV-1.3"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "GV-1.4"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "GV-1.5"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "GV-1.7"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "GV-2.1"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "GV-2.3"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "GV-3.1"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "GV-4.1"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "GV-4.2"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "GV-5.1"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "GV-5.2"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "GV-6.1"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "GV-6.2"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "MP-1.1"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "MP-1.2"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "MP-1.3"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "MP-1.4"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "MP-1.5"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "MP-1.6"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "MP-2.1"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "MP-2.2"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "MP-2.3"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "MP-3.1"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "MP-3.2"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "MP-3.3"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "MP-3.4"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "MP-5.1"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "MP-5.2"
+    reason: "An organisational policy, governance or context-setting outcome; no ATLAS mitigation, which are security controls, directly meets it."
+  - item: "MS-1.1"
+    reason: "A measurement or evaluation outcome about performance, fairness, validity or method, not about security; no ATLAS mitigation directly meets it."
+  - item: "MS-1.2"
+    reason: "A measurement or evaluation outcome about performance, fairness, validity or method, not about security; no ATLAS mitigation directly meets it."
+  - item: "MS-1.3"
+    reason: "A measurement or evaluation outcome about performance, fairness, validity or method, not about security; no ATLAS mitigation directly meets it."
+  - item: "MS-2.1"
+    reason: "A measurement or evaluation outcome about performance, fairness, validity or method, not about security; no ATLAS mitigation directly meets it."
+  - item: "MS-2.2"
+    reason: "A measurement or evaluation outcome about performance, fairness, validity or method, not about security; no ATLAS mitigation directly meets it."
+  - item: "MS-2.3"
+    reason: "A measurement or evaluation outcome about performance, fairness, validity or method, not about security; no ATLAS mitigation directly meets it."
+  - item: "MS-2.5"
+    reason: "A measurement or evaluation outcome about performance, fairness, validity or method, not about security; no ATLAS mitigation directly meets it."
+  - item: "MS-2.6"
+    reason: "A measurement or evaluation outcome about performance, fairness, validity or method, not about security; no ATLAS mitigation directly meets it."
+  - item: "MS-2.8"
+    reason: "A measurement or evaluation outcome about performance, fairness, validity or method, not about security; no ATLAS mitigation directly meets it."
+  - item: "MS-2.9"
+    reason: "A measurement or evaluation outcome about performance, fairness, validity or method, not about security; no ATLAS mitigation directly meets it."
+  - item: "MS-2.11"
+    reason: "A measurement or evaluation outcome about performance, fairness, validity or method, not about security; no ATLAS mitigation directly meets it."
+  - item: "MS-2.12"
+    reason: "A measurement or evaluation outcome about performance, fairness, validity or method, not about security; no ATLAS mitigation directly meets it."
+  - item: "MS-2.13"
+    reason: "A measurement or evaluation outcome about performance, fairness, validity or method, not about security; no ATLAS mitigation directly meets it."
+  - item: "MS-3.2"
+    reason: "A measurement or evaluation outcome about performance, fairness, validity or method, not about security; no ATLAS mitigation directly meets it."
+  - item: "MS-3.3"
+    reason: "A measurement or evaluation outcome about performance, fairness, validity or method, not about security; no ATLAS mitigation directly meets it."
+  - item: "MS-4.1"
+    reason: "A measurement or evaluation outcome about performance, fairness, validity or method, not about security; no ATLAS mitigation directly meets it."
+  - item: "MS-4.2"
+    reason: "A measurement or evaluation outcome about performance, fairness, validity or method, not about security; no ATLAS mitigation directly meets it."
+  - item: "MS-4.3"
+    reason: "A measurement or evaluation outcome about performance, fairness, validity or method, not about security; no ATLAS mitigation directly meets it."
+  - item: "MG-1.1"
+    reason: "A risk-treatment decision or management process outcome; no ATLAS mitigation directly meets it."
+  - item: "MG-1.2"
+    reason: "A risk-treatment decision or management process outcome; no ATLAS mitigation directly meets it."
+  - item: "MG-1.3"
+    reason: "A risk-treatment decision or management process outcome; no ATLAS mitigation directly meets it."
+  - item: "MG-1.4"
+    reason: "A risk-treatment decision or management process outcome; no ATLAS mitigation directly meets it."
+  - item: "MG-2.1"
+    reason: "A risk-treatment decision or management process outcome; no ATLAS mitigation directly meets it."
+  - item: "MG-2.2"
+    reason: "A risk-treatment decision or management process outcome; no ATLAS mitigation directly meets it."
+  - item: "MG-2.3"
+    reason: "A risk-treatment decision or management process outcome; no ATLAS mitigation directly meets it."
+  - item: "MG-4.2"
+    reason: "A risk-treatment decision or management process outcome; no ATLAS mitigation directly meets it."
