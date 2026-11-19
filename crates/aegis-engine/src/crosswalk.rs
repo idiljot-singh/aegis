@@ -292,8 +292,10 @@ struct RawSource {
     locator: String,
 }
 
-/// Fingerprint of one crosswalk: SHA-256 over the file bytes (line ends normalised, as for rules)
-/// followed by the hex SHA-256 of the pinned ATLAS file (X3).
+/// Fingerprint of one crosswalk (X3, orchestrator decision): SHA-256 over the file bytes with
+/// every `\r\n` replaced by `\n`, immediately followed by the 64-character lowercase hex SHA-256
+/// of the pinned ATLAS file (as `Atlas::sha256_hex`, which the rule bundle also uses). No header
+/// line, no separator. Returned as lowercase hex.
 pub fn fingerprint(bytes: &[u8], atlas_sha256_hex: &str) -> String {
     let mut h = Sha256::new();
     h.update(normalise(bytes));

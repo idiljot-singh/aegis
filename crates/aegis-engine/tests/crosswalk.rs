@@ -82,6 +82,15 @@ fn fingerprint_depends_on_file_and_atlas_and_ignores_crlf() {
 }
 
 #[test]
+fn fingerprint_fixed_value() {
+    // sha256("a\n" + 64 zeros), computed with sha256sum
+    assert_eq!(
+        fingerprint(b"a\r\n", &"0".repeat(64)),
+        "7e6c2e68af2714de03e56a3e7d1ae9e165f6cb7679a3676136e0c4e84db542f9"
+    );
+}
+
+#[test]
 fn signoff_matches_only_on_id_version_and_fingerprint() {
     let c = check(PATH, FIXTURE).unwrap();
     let entry = |sha: &str, version: &str| {
