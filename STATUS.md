@@ -30,7 +30,7 @@ Orchestrator rules: subagents use Sonnet 5.5 and Opus 5.5 only. Verify every age
 
 **Save rule (most important).** Nothing may exist only in a session. Every agent, the orchestrator included, commits work in progress at each finished step, at least every 5 minutes of work, and right away on any warning that the limit or session is closing. Builders commit to their own worktree branch with the message `WIP WP x.y: done <what>; next <what>`. The orchestrator updates this file before launching agents and when it learns anything new.
 
-**Resume next session:** WP 2.1 Architect launched 2026-11-19 (Opus 5.5, on main, docs only). Check `git log` for its WIP commits; if it died, relaunch with the same brief (decisions 18-20 below) and tell it to continue from the last WIP commit.
+**Resume next session:** WP 2.1 done 2026-11-19 (723445a): `docs/architecture/phase-2-handoff.md`, ADRs 0023-0030 (Proposed). Not done: migration SQL 0009-0011 not yet run on PostgreSQL (Docker was down), builder B applies it first. Waiting on the owner: accept ADRs 0023-0030, decide phase 2b (ADR 0030, offline config import before phase 3), answer the 6 open questions in the handoff. Then WP 2.2 (Curator) and 2.3 builders. Orchestrator jobs before builders: drop SeaweedFS from compose, dev `AEGIS_EVIDENCE_KEYS`, CI check for generated web client, data-model.md update.
 
 Council decisions carried into WP 2.1 (owner, 2026-11-18): 18. Core is sound; weak spots are stale or convenient hand-entered facts, and long unordered technique lists (27 to 92 per reference agent). 19. Design a ranked "top controls to fix first" view and a go/no-go summary on top of the threat profile. 20. ADR on moving read-only discovery and config import (MCP manifests, tool schemas, OAuth scopes, cloud AI platforms) from phase 5 ahead of phases 6 and 7.
 
@@ -66,7 +66,7 @@ None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirme
 
 | WP | Work | Agent | Status | Notes |
 |---|---|---|---|---|
-| 2.1 | UX flows, controls lifecycle, report structure | Architect | doing | Include ranked fixes and go/no-go summary (decision 19); discovery ADR (decision 20) |
+| 2.1 | UX flows, controls lifecycle, report structure | Architect | done | Include ranked fixes and go/no-go summary (decision 19); discovery ADR (decision 20) |
 | 2.2 | Crosswalks | Curator | todo | |
 | 2.2b | Crosswalk review and user sign-off | Orchestrator + user | todo | |
 | 2.3 | Controls, evidence, heatmap, reports API | Backend builders | todo | |

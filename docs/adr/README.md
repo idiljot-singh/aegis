@@ -28,6 +28,14 @@ Every record has the same five parts: Status, Context, Decision, Consequences (g
 | [0020](0020-same-origin-and-security-headers.md) | Same origin for web app and API, and the exact security headers (amends 0011) | Accepted |
 | [0021](0021-identity-provider-calls-through-aegis-net.md) | Calls to the identity provider go through `aegis-net` (amends 0011) | Accepted |
 | [0022](0022-technique-family-counted-once.md) | A technique family counts once in an asset score (amends 0017) | Accepted |
+| [0023](0023-controls-lifecycle.md) | Controls lifecycle: states, evidence to implement, second person to verify | Proposed |
+| [0024](0024-evidence-in-postgres-encrypted.md) | Evidence files encrypted in PostgreSQL, not S3 | Proposed |
+| [0025](0025-risk-acceptance-per-technique.md) | Risk acceptance per asset and technique, separate approver, expiry on read | Proposed |
+| [0026](0026-decision-summary-and-fix-first-ranking.md) | Go/no-go summary and fix-first ranking (decision 19) | Proposed |
+| [0027](0027-fact-age-and-clearing-facts.md) | Fact age, re-confirmation and clearing facts (decision 18) | Proposed |
+| [0028](0028-crosswalk-format-and-signoff.md) | Crosswalk file format and per-framework sign-off | Proposed |
+| [0029](0029-reports-and-exports.md) | One report model: PDF, CSV, Navigator layer | Proposed |
+| [0030](0030-config-import-before-live-discovery.md) | Offline config import as phase 2b; live discovery stays in phase 5 (decision 20) | Proposed |
 
 Status meanings: Proposed (builders follow it, the orchestrator may still reject it), Accepted, Superseded by NNNN.
 
