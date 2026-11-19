@@ -14,6 +14,7 @@ pub mod assets;
 pub mod atlas;
 pub mod audit;
 pub mod authz;
+pub mod controls;
 pub mod engine;
 mod error;
 pub mod owner;

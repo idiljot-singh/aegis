@@ -8,7 +8,8 @@ use uuid::Uuid;
 
 use crate::assets::AssetRef;
 use crate::audit::{self, AuditAction, Outcome, Target};
-use crate::engine::Engine;
+use crate::controls;
+use crate::engine::{ControlStates, Engine};
 use crate::{Actor, DbError, Page, PageReq, TenantTx, hex};
 
 /// What started an assessment.
@@ -18,6 +19,8 @@ pub enum Trigger {
     Manual,
     /// An API token.
     Api,
+    /// A control changed state (K5).
+    ControlChange,
 }
 
 impl Trigger {
@@ -25,6 +28,7 @@ impl Trigger {
         match self {
             Self::Manual => "manual",
             Self::Api => "api",
+            Self::ControlChange => "control_change",
         }
     }
 }
@@ -65,6 +69,8 @@ pub struct AssessmentSummary {
 pub struct AssessmentDetail {
     pub summary: AssessmentSummary,
     pub input_graph: Value,
+    /// The control states the engine was given (K4), mitigation ID to `implemented` or `verified`.
+    pub control_states: Value,
     pub output: Value,
     pub input_sha256: String,
     pub output_sha256: String,
@@ -79,7 +85,7 @@ pub struct Profile {
     pub output: Value,
     /// True when neither the rules nor the inputs changed since.
     pub is_current: bool,
-    /// Any of `rules_changed`, `inputs_changed`.
+    /// Any of `rules_changed`, `inputs_changed`, `controls_changed`.
     pub stale_reasons: Vec<&'static str>,
 }
 
@@ -133,6 +139,13 @@ pub struct Snapshot {
     pub potential_score_total: i32,
     pub rating_counts: Value,
     pub technique_counts: Value,
+    /// `None` on snapshots taken before phase 2 ("not recorded").
+    pub blockers: Option<i32>,
+    pub controls_relevant: Option<i32>,
+    pub controls_implemented: Option<i32>,
+    pub controls_verified: Option<i32>,
+    pub controls_not_applicable: Option<i32>,
+    pub acceptances_active: Option<i32>,
 }
 
 #[derive(sqlx::FromRow)]
@@ -189,19 +202,32 @@ impl From<SummaryRow> for AssessmentSummary {
 }
 
 /// Load the live focus asset and its two-step outgoing neighbourhood as an `AssetGraphInput` (A5).
-/// Three queries plus the focus lookup; no recursion.
 async fn build_input_graph(tx: &mut TenantTx<'_>, focus: Uuid) -> Result<Value, DbError> {
-    let focus_ref: AssetRef =
-        sqlx::query_as("SELECT id, type, name FROM assets WHERE id = $1 AND deleted_at IS NULL")
-            .bind(focus)
-            .fetch_one(tx.conn())
-            .await?;
+    build_input_graphs(tx, &[focus])
+        .await?
+        .remove(&focus)
+        .ok_or(DbError::NotFound)
+}
+
+/// [`build_input_graph`] for several focus assets in four queries, whatever their number. Assets
+/// that are missing or soft-deleted are left out of the result.
+pub(crate) async fn build_input_graphs(
+    tx: &mut TenantTx<'_>,
+    focus: &[Uuid],
+) -> Result<BTreeMap<Uuid, Value>, DbError> {
+    let focus_refs: Vec<AssetRef> = sqlx::query_as(
+        "SELECT id, type, name FROM assets WHERE id = ANY ($1) AND deleted_at IS NULL",
+    )
+    .bind(focus)
+    .fetch_all(tx.conn())
+    .await?;
     let links_sql = "SELECT l.from_asset_id, l.rel, l.to_asset_id, a.type, a.name
          FROM asset_links l
          JOIN assets a ON a.tenant_id = l.tenant_id AND a.id = l.to_asset_id AND a.deleted_at IS NULL
          WHERE l.from_asset_id = ANY ($1)";
-    let level1: Vec<(Uuid, String, Uuid, String, String)> = sqlx::query_as(links_sql)
-        .bind(vec![focus])
+    type Link = (Uuid, String, Uuid, String, String);
+    let level1: Vec<Link> = sqlx::query_as(links_sql)
+        .bind(focus)
         .fetch_all(tx.conn())
         .await?;
     let step1: Vec<Uuid> = level1
@@ -210,20 +236,48 @@ async fn build_input_graph(tx: &mut TenantTx<'_>, focus: Uuid) -> Result<Value, 
         .collect::<BTreeSet<_>>()
         .into_iter()
         .collect();
-    let level2: Vec<(Uuid, String, Uuid, String, String)> = sqlx::query_as(links_sql)
+    let level2: Vec<Link> = sqlx::query_as(links_sql)
         .bind(&step1)
         .fetch_all(tx.conn())
         .await?;
-
-    let mut assets: BTreeMap<Uuid, (String, String)> = BTreeMap::new();
-    assets.insert(focus, (focus_ref.asset_type, focus_ref.name));
-    let mut links = BTreeSet::new();
+    // Outgoing live links by source asset.
+    let mut out: BTreeMap<Uuid, BTreeSet<(String, Uuid, String, String)>> = BTreeMap::new();
     for (from, rel, to, ty, name) in level1.into_iter().chain(level2) {
-        assets.entry(to).or_insert((ty, name));
-        links.insert((from.to_string(), rel, to.to_string()));
+        out.entry(from).or_default().insert((rel, to, ty, name));
     }
 
-    let ids: Vec<Uuid> = assets.keys().copied().collect();
+    // Per focus asset: the assets and links of its neighbourhood.
+    let mut per_focus: BTreeMap<Uuid, (BTreeMap<Uuid, (String, String)>, BTreeSet<(Uuid, String, Uuid)>)> =
+        BTreeMap::new();
+    for r in focus_refs {
+        let mut assets: BTreeMap<Uuid, (String, String)> = BTreeMap::new();
+        assets.insert(r.id, (r.asset_type, r.name));
+        let mut links = BTreeSet::new();
+        let mut hop = |from: Uuid, assets: &mut BTreeMap<Uuid, (String, String)>| {
+            for (rel, to, ty, name) in out.get(&from).into_iter().flatten() {
+                assets.entry(*to).or_insert((ty.clone(), name.clone()));
+                links.insert((from, rel.clone(), *to));
+            }
+        };
+        hop(r.id, &mut assets);
+        let step: BTreeSet<Uuid> = out
+            .get(&r.id)
+            .into_iter()
+            .flatten()
+            .map(|l| l.1)
+            .collect();
+        for s in step {
+            hop(s, &mut assets);
+        }
+        per_focus.insert(r.id, (assets, links));
+    }
+
+    let ids: Vec<Uuid> = per_focus
+        .values()
+        .flat_map(|(a, _)| a.keys().copied())
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect();
     let attrs: Vec<(
         Uuid,
         String,
@@ -253,22 +307,29 @@ async fn build_input_graph(tx: &mut TenantTx<'_>, focus: Uuid) -> Result<Value, 
             }),
         );
     }
-    let assets: Vec<Value> = assets
-        .into_iter()
-        .map(|(id, (ty, name))| {
-            json!({
-                "id": id.to_string(),
-                "type": ty,
-                "name": name,
-                "attributes": by_asset.remove(&id).unwrap_or_default(),
+    let mut graphs = BTreeMap::new();
+    for (focus_id, (assets, links)) in per_focus {
+        let assets: Vec<Value> = assets
+            .into_iter()
+            .map(|(id, (ty, name))| {
+                json!({
+                    "id": id.to_string(),
+                    "type": ty,
+                    "name": name,
+                    "attributes": by_asset.get(&id).cloned().unwrap_or_default(),
+                })
             })
-        })
-        .collect();
-    let links: Vec<Value> = links
-        .into_iter()
-        .map(|(from, rel, to)| json!({ "from": from, "rel": rel, "to": to }))
-        .collect();
-    Ok(json!({ "format": 1, "focus": focus.to_string(), "assets": assets, "links": links }))
+            .collect();
+        let links: Vec<Value> = links
+            .into_iter()
+            .map(|(from, rel, to)| json!({ "from": from.to_string(), "rel": rel, "to": to.to_string() }))
+            .collect();
+        graphs.insert(
+            focus_id,
+            json!({ "format": 1, "focus": focus_id.to_string(), "assets": assets, "links": links }),
+        );
+    }
+    Ok(graphs)
 }
 
 /// Assess a live asset and store input, output, findings, a tenant snapshot and the audit entry,
@@ -282,7 +343,8 @@ pub async fn run_assessment(
 ) -> Result<AssessmentSummary, DbError> {
     let graph = build_input_graph(tx, asset_id).await?;
     let rules = engine.rule_set();
-    let run = engine.assess(&graph).map_err(|e| {
+    let states = controls::control_states_for(tx, asset_id, Utc::now()).await?;
+    let run = engine.assess(&graph, &states).map_err(|e| {
         tracing::error!(asset_id = %asset_id, error = %crate::trunc(&e, 200), "stored asset data no longer fits the vocabulary");
         DbError::Internal("stored asset data failed engine validation".into())
     })?;
@@ -293,8 +355,8 @@ pub async fn run_assessment(
         "INSERT INTO assessments (id, asset_id, trigger, requested_by_user_id, requested_by_token_id,
            engine_version, scoring_version, rule_bundle_sha256, rules_signed, atlas_release,
            vocabulary_version, input_graph, input_sha256, output, output_sha256, applies_count,
-           undetermined_count, score, potential_score, rating, potential_rating)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)",
+           undetermined_count, score, potential_score, rating, potential_rating, control_states)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)",
     )
     .bind(id)
     .bind(asset_id)
@@ -317,6 +379,7 @@ pub async fn run_assessment(
     .bind(to_i32(run.potential_score)?)
     .bind(&run.rating)
     .bind(&run.potential_rating)
+    .bind(serde_json::to_value(&states).map_err(|e| DbError::Internal(e.to_string()))?)
     .execute(tx.conn())
     .await?;
 
@@ -342,6 +405,52 @@ pub async fn run_assessment(
     .execute(tx.conn())
     .await?;
 
+    // 5a: one queryable row per technique of the profile.
+    let techniques = run.output.get("techniques").cloned().unwrap_or_else(|| json!([]));
+    sqlx::query(
+        "INSERT INTO assessment_techniques (assessment_id, asset_id, technique_id, family, status,
+           severity, inherent, f, residual, counted, d_assumed, atlas_release)
+         SELECT $1, $2, t->>'technique_id', t->'score'->>'family', t->>'status', t->>'severity',
+                (t->'score'->>'inherent')::int, (t->'score'->>'f')::int, (t->'score'->>'residual')::int,
+                (t->'score'->>'counted')::boolean, (t->'score'->>'d_assumed')::boolean, $3
+         FROM jsonb_array_elements($4::jsonb) AS t",
+    )
+    .bind(id)
+    .bind(asset_id)
+    .bind(&rules.atlas_release)
+    .bind(&techniques)
+    .execute(tx.conn())
+    .await?;
+    // 5b, 5c: a control per mitigation linked to the profile; `relevant` follows the profile.
+    let mitigations: Vec<String> = techniques
+        .as_array()
+        .into_iter()
+        .flatten()
+        .flat_map(|t| t["mitigations"].as_array().into_iter().flatten())
+        .filter_map(|m| m["id"].as_str().map(str::to_owned))
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect();
+    let new_ids: Vec<Uuid> = mitigations.iter().map(|_| Uuid::now_v7()).collect();
+    sqlx::query(
+        "INSERT INTO controls (id, asset_id, mitigation_id)
+         SELECT i, $1, m FROM unnest($2::uuid[], $3::text[]) AS x(i, m)
+         ON CONFLICT (tenant_id, asset_id, mitigation_id) DO NOTHING",
+    )
+    .bind(asset_id)
+    .bind(&new_ids)
+    .bind(&mitigations)
+    .execute(tx.conn())
+    .await?;
+    sqlx::query(
+        "UPDATE controls SET relevant = NOT relevant, updated_at = now()
+         WHERE asset_id = $1 AND relevant IS DISTINCT FROM (mitigation_id = ANY ($2))",
+    )
+    .bind(asset_id)
+    .bind(&mitigations)
+    .execute(tx.conn())
+    .await?;
+
     // Snapshot over live assets, each with its latest assessment (B11 step 6). Technique counts
     // count assets: a technique applies to an asset if any of its findings applies.
     sqlx::query(
@@ -353,10 +462,15 @@ pub async fn run_assessment(
          per_technique AS (
            SELECT f.technique_id, bool_or(f.status = 'applies') AS applies
            FROM assessment_findings f JOIN latest l ON l.id = f.assessment_id
-           GROUP BY f.assessment_id, f.technique_id)
+           GROUP BY f.assessment_id, f.technique_id),
+         ctl AS (
+           SELECT c.status FROM controls c
+           JOIN assets s ON s.tenant_id = c.tenant_id AND s.id = c.asset_id AND s.deleted_at IS NULL
+           WHERE c.relevant)
          INSERT INTO assessment_snapshots (id, assessment_id, reason, rule_bundle_sha256, atlas_release,
            scoring_version, assets_total, assets_assessed, assets_on_old_rules, score_total,
-           potential_score_total, rating_counts, technique_counts)
+           potential_score_total, rating_counts, technique_counts, blockers, controls_relevant,
+           controls_implemented, controls_verified, controls_not_applicable, acceptances_active)
          SELECT $1, $2, 'assessment', $3, $4, $5,
            (SELECT count(*) FROM assets WHERE deleted_at IS NULL)::int,
            (SELECT count(*) FROM latest)::int,
@@ -372,7 +486,16 @@ pub async fn run_assessment(
            (SELECT coalesce(jsonb_object_agg(technique_id, jsonb_build_object('applies', ap, 'undetermined', un)), '{}')
             FROM (SELECT technique_id, count(*) FILTER (WHERE applies) AS ap,
                          count(*) FILTER (WHERE NOT applies) AS un
-                  FROM per_technique GROUP BY technique_id) t)",
+                  FROM per_technique GROUP BY technique_id) t),
+           (SELECT count(*) FROM assessment_techniques t JOIN latest l ON l.id = t.assessment_id
+            WHERE t.status = 'applies' AND t.residual >= 40)::int,
+           (SELECT count(*) FROM ctl)::int,
+           (SELECT count(*) FROM ctl WHERE status = 'implemented')::int,
+           (SELECT count(*) FROM ctl WHERE status = 'verified')::int,
+           (SELECT count(*) FROM ctl WHERE status = 'not_applicable')::int,
+           (SELECT count(*) FROM risk_acceptances r
+            JOIN assets s ON s.tenant_id = r.tenant_id AND s.id = r.asset_id AND s.deleted_at IS NULL
+            WHERE r.status = 'approved' AND r.expires_on >= (now() AT TIME ZONE 'UTC')::date)::int",
     )
     .bind(Uuid::now_v7())
     .bind(id)
@@ -418,34 +541,52 @@ pub async fn get_profile(
     asset_id: Uuid,
 ) -> Result<Profile, DbError> {
     let graph = build_input_graph(tx, asset_id).await?;
-    let latest: Option<(Uuid, Vec<u8>, Vec<u8>, Value)> = sqlx::query_as(
-        "SELECT id, rule_bundle_sha256, input_sha256, output FROM assessments
+    let latest: Option<(Uuid, Vec<u8>, Vec<u8>, Value, Value)> = sqlx::query_as(
+        "SELECT id, rule_bundle_sha256, input_sha256, output, control_states FROM assessments
          WHERE asset_id = $1 ORDER BY created_at DESC, id DESC LIMIT 1",
     )
     .bind(asset_id)
     .fetch_optional(tx.conn())
     .await?;
-    let Some((id, bundle, input, output)) = latest else {
+    let Some((id, bundle, input, output, stored_states)) = latest else {
         return Err(DbError::NotAssessed);
     };
-    let mut stale_reasons = Vec::new();
-    if bundle[..] != engine.rule_set().bundle_sha256[..] {
-        stale_reasons.push("rules_changed");
-    }
-    // A graph that no longer validates also counts as changed input.
-    if engine
-        .input_sha256(&graph)
-        .map(|h| h[..] != input[..])
-        .unwrap_or(true)
-    {
-        stale_reasons.push("inputs_changed");
-    }
+    let fresh = controls::control_states_for(tx, asset_id, Utc::now()).await?;
+    let stale_reasons = stale_reasons(engine, &bundle, &input, &graph, &stored_states, &fresh);
     Ok(Profile {
         summary: get_summary(tx, id).await?,
         output,
         is_current: stale_reasons.is_empty(),
         stale_reasons,
     })
+}
+
+/// The stale reasons of a stored assessment, one code for `get_profile` and the review loaders.
+pub(crate) fn stale_reasons(
+    engine: &dyn Engine,
+    stored_bundle: &[u8],
+    stored_input: &[u8],
+    graph: &Value,
+    stored_states: &Value,
+    fresh: &ControlStates,
+) -> Vec<&'static str> {
+    let mut r = Vec::new();
+    if stored_bundle != &engine.rule_set().bundle_sha256[..] {
+        r.push("rules_changed");
+    }
+    // A graph that no longer validates also counts as changed input.
+    if engine
+        .input_sha256(graph)
+        .map(|h| h[..] != *stored_input)
+        .unwrap_or(true)
+    {
+        r.push("inputs_changed");
+    }
+    let stored: ControlStates = serde_json::from_value(stored_states.clone()).unwrap_or_default();
+    if &stored != fresh {
+        r.push("controls_changed");
+    }
+    r
 }
 
 /// Assessments of a live asset, newest first.
@@ -485,8 +626,8 @@ pub async fn list_assessments(
 
 /// One assessment in full, also for soft-deleted assets.
 pub async fn get_assessment(tx: &mut TenantTx<'_>, id: Uuid) -> Result<AssessmentDetail, DbError> {
-    let (input_graph, output, input_sha, output_sha): (Value, Value, Vec<u8>, Vec<u8>) = sqlx::query_as(
-        "SELECT input_graph, output, input_sha256, output_sha256 FROM assessments WHERE id = $1",
+    let (input_graph, control_states, output, input_sha, output_sha): (Value, Value, Value, Vec<u8>, Vec<u8>) = sqlx::query_as(
+        "SELECT input_graph, control_states, output, input_sha256, output_sha256 FROM assessments WHERE id = $1",
     )
     .bind(id)
     .fetch_one(tx.conn())
@@ -494,6 +635,7 @@ pub async fn get_assessment(tx: &mut TenantTx<'_>, id: Uuid) -> Result<Assessmen
     Ok(AssessmentDetail {
         summary: get_summary(tx, id).await?,
         input_graph,
+        control_states,
         output,
         input_sha256: hex(&input_sha),
         output_sha256: hex(&output_sha),
@@ -588,7 +730,9 @@ pub async fn list_snapshots(
         "SELECT n.id, n.created_at, n.assessment_id, n.reason, r.id AS rs_id, r.version AS rs_version,
                 n.rule_bundle_sha256, (s.bundle_sha256 IS NOT NULL) AS signed, n.atlas_release,
                 n.scoring_version, n.assets_total, n.assets_assessed, n.assets_on_old_rules,
-                n.score_total, n.potential_score_total, n.rating_counts, n.technique_counts
+                n.score_total, n.potential_score_total, n.rating_counts, n.technique_counts,
+                n.blockers, n.controls_relevant, n.controls_implemented, n.controls_verified,
+                n.controls_not_applicable, n.acceptances_active
          FROM assessment_snapshots n
          JOIN rule_sets r ON r.bundle_sha256 = n.rule_bundle_sha256
          LEFT JOIN signoffs s ON s.bundle_sha256 = n.rule_bundle_sha256
@@ -608,7 +752,7 @@ pub async fn list_snapshots(
 }
 
 #[derive(sqlx::FromRow)]
-struct SnapshotRow {
+pub(crate) struct SnapshotRow {
     id: Uuid,
     created_at: DateTime<Utc>,
     assessment_id: Uuid,
@@ -626,6 +770,12 @@ struct SnapshotRow {
     potential_score_total: i32,
     rating_counts: Value,
     technique_counts: Value,
+    blockers: Option<i32>,
+    controls_relevant: Option<i32>,
+    controls_implemented: Option<i32>,
+    controls_verified: Option<i32>,
+    controls_not_applicable: Option<i32>,
+    acceptances_active: Option<i32>,
 }
 
 impl From<SnapshotRow> for Snapshot {
@@ -650,6 +800,12 @@ impl From<SnapshotRow> for Snapshot {
             potential_score_total: r.potential_score_total,
             rating_counts: r.rating_counts,
             technique_counts: r.technique_counts,
+            blockers: r.blockers,
+            controls_relevant: r.controls_relevant,
+            controls_implemented: r.controls_implemented,
+            controls_verified: r.controls_verified,
+            controls_not_applicable: r.controls_not_applicable,
+            acceptances_active: r.acceptances_active,
         }
     }
 }

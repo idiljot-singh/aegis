@@ -10,7 +10,7 @@ use std::time::Duration;
 use aegis_db::assessments::{self, Trigger};
 use aegis_db::assets::{self, NewAsset, Source};
 use aegis_db::authz::{Role, Scope};
-use aegis_db::engine::{Engine, EngineRun, FindingRow, RuleSetInfo};
+use aegis_db::engine::{ControlStates, Engine, EngineRun, EngineState, FindingRow, RuleSetInfo};
 use aegis_db::pre_auth::{Identity, RequestInfo};
 use aegis_db::sessions::{self, NewSession};
 use aegis_db::tokens::{self, NewToken};
@@ -38,6 +38,11 @@ pub const PER_TENANT: &[&str] = &[
     "assessment_findings",
     "assessment_snapshots",
     "audit_log",
+    "controls",
+    "evidence",
+    "evidence_blobs",
+    "risk_acceptances",
+    "assessment_techniques",
 ];
 
 /// A stand-in for `aegis-engine` (builder A): deterministic, tiny vocabulary, one rule.
@@ -93,7 +98,7 @@ impl Engine for FakeEngine {
     fn input_sha256(&self, g: &Value) -> Result<[u8; 32], String> {
         Ok(sha(g))
     }
-    fn assess(&self, g: &Value) -> Result<EngineRun, String> {
+    fn assess(&self, g: &Value, controls: &ControlStates) -> Result<EngineRun, String> {
         let focus = g["focus"].as_str().ok_or("no focus")?;
         let asset = g["assets"]
             .as_array()
@@ -116,10 +121,30 @@ impl Engine for FakeEngine {
             .into_iter()
             .collect();
         let applies = u32::from(status == Some("applies"));
+        // Best state among the two linked mitigations, as the real engine does (ADR 0017).
+        let f = ["AML.M0019", "AML.M0020"]
+            .iter()
+            .filter_map(|m| controls.get(*m))
+            .map(|s| if *s == EngineState::Verified { 1 } else { 2 })
+            .min()
+            .unwrap_or(4u32);
+        let techniques: Vec<Value> = status
+            .map(|s| {
+                json!({
+                    "technique_id": "AML.T0051", "status": s, "severity": "high",
+                    "score": { "family": "AML.T0051", "inherent": 40, "f": f, "residual": (40 * f + 3) / 4,
+                               "counted": true, "d_assumed": false },
+                    "mitigations": [{ "id": "AML.M0019" }, { "id": "AML.M0020" }],
+                })
+            })
+            .into_iter()
+            .collect();
         let output = json!({
             "asset": focus,
             "input": aegis_db::hex(&sha(g)),
             "findings": findings.iter().map(|f| json!([f.technique_id, f.rule_id, f.status])).collect::<Vec<_>>(),
+            "techniques": techniques,
+            "controls": controls,
         });
         Ok(EngineRun {
             input_sha256: sha(g),

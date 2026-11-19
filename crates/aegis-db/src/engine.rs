@@ -5,6 +5,8 @@
 //! this trait over `aegis_engine::bundled()` with a few lines; nothing here depends on the engine's
 //! Rust types. Once the engine exists the trait can stay, or be replaced by direct calls.
 
+use std::collections::BTreeMap;
+
 use chrono::NaiveDate;
 use serde_json::Value;
 
@@ -80,6 +82,31 @@ pub struct EngineRun {
     pub findings: Vec<FindingRow>,
 }
 
+/// The engine's control state of a mitigation (ADR 0017). Absent from [`ControlStates`] means
+/// `not_recorded`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EngineState {
+    /// In place, evidence attached (F = 2).
+    Implemented,
+    /// Checked by a second person within the validity period (F = 1).
+    Verified,
+}
+
+impl EngineState {
+    /// The stored and wire spelling.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Implemented => "implemented",
+            Self::Verified => "verified",
+        }
+    }
+}
+
+/// Mitigation ID to state (K4). Mirrors `aegis_engine::ControlStates` without the
+/// `not_recorded` entries; the adapter in `aegis-api` converts.
+pub type ControlStates = BTreeMap<String, EngineState>;
+
 /// What `aegis-db` needs from the engine. Errors are plain messages (no untrusted values).
 pub trait Engine: Send + Sync {
     /// `Vocabulary::validate_attribute`: the normalised value, or why it is refused.
@@ -95,6 +122,6 @@ pub trait Engine: Send + Sync {
     fn rule_set(&self) -> RuleSetInfo;
     /// Parse `input_graph` as `AssetGraphInput`, `validate_graph`, and hash its canonical JSON.
     fn input_sha256(&self, input_graph: &Value) -> Result<[u8; 32], String>;
-    /// Validate and `assess` with the pinned ATLAS release and empty `ControlStates`.
-    fn assess(&self, input_graph: &Value) -> Result<EngineRun, String>;
+    /// Validate and `assess` with the pinned ATLAS release and the asset's control states (K4).
+    fn assess(&self, input_graph: &Value, controls: &ControlStates) -> Result<EngineRun, String>;
 }
