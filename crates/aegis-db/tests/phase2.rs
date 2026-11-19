@@ -49,6 +49,14 @@ where
     sqlx::query_scalar(sql).fetch_one(tx.raw()).await.unwrap()
 }
 
+async fn runs(tx: &mut TenantTx<'_>, asset: Uuid) -> i64 {
+    sqlx::query_scalar("SELECT count(*) FROM assessments WHERE asset_id = $1")
+        .bind(asset)
+        .fetch_one(tx.raw())
+        .await
+        .unwrap()
+}
+
 async fn mitigation(tx: &mut TenantTx<'_>, id: &str) -> Uuid {
     sqlx::query_scalar("SELECT id FROM controls WHERE mitigation_id = $1")
         .bind(id)
@@ -200,32 +208,22 @@ async fn controls_lifecycle_and_reassessment() {
     assert_eq!(scalar::<i64>(&mut tx, "SELECT count(*) FROM controls").await, 2);
     let c19 = mitigation(&mut tx, "AML.M0019").await;
     let c20 = fx.a.control;
-    let runs = |tx: &mut TenantTx<'_>| {
-        let id = agent;
-        async move {
-            sqlx::query_scalar::<_, i64>("SELECT count(*) FROM assessments WHERE asset_id = $1")
-                .bind(id)
-                .fetch_one(tx.raw())
-                .await
-                .unwrap()
-        }
-    };
     let residual = |p: &assessments::Profile| p.output["techniques"][0]["score"]["residual"].as_i64().unwrap();
 
     // K3 rule 2: no evidence, no `implemented`.
     let r = set(&fx, &mut tx, &admin, c19, Route::Progress, &patch(ControlStatus::Implemented)).await;
     assert!(matches!(r, Err(DbError::Conflict("evidence_required"))));
     evidence::add_link(&mut tx, &admin, c19, "ticket", "https://t.example/1").await.unwrap();
-    let before = runs(&mut tx).await;
+    let before = runs(&mut tx, agent).await;
     // open -> in_progress changes no engine state: no new assessment.
     let c = set(&fx, &mut tx, &dev, c19, Route::Progress, &patch(ControlStatus::InProgress)).await.unwrap();
     assert_eq!((c.status, c.engine_state), (ControlStatus::InProgress, "not_recorded"));
-    assert_eq!(runs(&mut tx).await, before);
+    assert_eq!(runs(&mut tx, agent).await, before);
     // -> implemented by the admin: one control_change assessment, F = 2.
     let c = set(&fx, &mut tx, &admin, c19, Route::Progress, &patch(ControlStatus::Implemented)).await.unwrap();
     assert_eq!((c.engine_state, c.evidence_count), ("implemented", 1));
     assert_eq!(c.implemented_by_user_id, Some(fx.a.admin.0));
-    assert_eq!(runs(&mut tx).await, before + 1);
+    assert_eq!(runs(&mut tx, agent).await, before + 1);
     let trig: String = scalar(&mut tx, "SELECT trigger FROM assessments ORDER BY created_at DESC, id DESC LIMIT 1").await;
     assert_eq!(trig, "control_change");
     let p = assessments::get_profile(&mut tx, &fx.engine, agent).await.unwrap();
@@ -245,15 +243,15 @@ async fn controls_lifecycle_and_reassessment() {
     assert!(matches!(r, Err(DbError::Conflict("invalid_transition"))));
     let r = set(&fx, &mut tx, &dev, c20, Route::Write, &patch(ControlStatus::Verified)).await;
     assert!(matches!(r, Err(DbError::Conflict("invalid_transition"))), "open to verified");
-    let n = runs(&mut tx).await;
+    let n = runs(&mut tx, agent).await;
     let c = set(&fx, &mut tx, &dev, c19, Route::Write, &patch(ControlStatus::Verified)).await.unwrap();
     assert_eq!((c.engine_state, c.reverify_due), ("verified", false));
-    assert_eq!(runs(&mut tx).await, n + 1);
+    assert_eq!(runs(&mut tx, agent).await, n + 1);
     let p = assessments::get_profile(&mut tx, &fx.engine, agent).await.unwrap();
     assert_eq!(residual(&p), 10);
     // Re-verify inside the window: same engine state, no new assessment.
     set(&fx, &mut tx, &dev, c19, Route::Write, &patch(ControlStatus::Verified)).await.unwrap();
-    assert_eq!(runs(&mut tx).await, n + 1);
+    assert_eq!(runs(&mut tx, agent).await, n + 1);
     // Snapshot columns of the latest run.
     let s = &assessments::list_snapshots(&mut tx, None, None, PageReq::default()).await.unwrap().items[0];
     assert_eq!(
@@ -275,21 +273,21 @@ async fn controls_lifecycle_and_reassessment() {
     // K3 rule 5: reopen and not applicable need a note of 20 to 2,000 characters.
     let r = set(&fx, &mut tx, &admin, c19, Route::Write, &patch(ControlStatus::Open)).await;
     assert!(matches!(r, Err(DbError::Invalid { code: "validation_failed", .. })));
-    let n = runs(&mut tx).await;
+    let n = runs(&mut tx, agent).await;
     let c = set(&fx, &mut tx, &admin, c19, Route::Write, &patch_note(ControlStatus::Open, "reopened: the scan failed")).await.unwrap();
     assert_eq!((c.status, c.implemented_at, c.verified_at), (ControlStatus::Open, None, None));
-    assert_eq!(runs(&mut tx).await, n + 1);
+    assert_eq!(runs(&mut tx, agent).await, n + 1);
     let r = set(&fx, &mut tx, &admin, c19, Route::Write, &patch_note(ControlStatus::NotApplicable, "too short")).await;
     assert!(matches!(r, Err(DbError::Invalid { .. })));
     let na = set(&fx, &mut tx, &admin, c19, Route::Write, &patch_note(ControlStatus::NotApplicable, "this agent has no file access at all")).await.unwrap();
     assert_eq!(na.status, ControlStatus::NotApplicable);
-    assert_eq!(runs(&mut tx).await, n + 1, "not_recorded to not_recorded");
+    assert_eq!(runs(&mut tx, agent).await, n + 1, "not_recorded to not_recorded");
     let r = set(&fx, &mut tx, &admin, c19, Route::Write, &patch(ControlStatus::Open)).await;
     assert!(matches!(r, Err(DbError::Invalid { .. })));
 
     // Owner, due date, overdue filter.
     let mut p = ControlPatch {
-        owner_user_id: Some(Some(Uuid::new_v4())),
+        owner_user_id: Some(Some(Uuid::now_v7())),
         ..Default::default()
     };
     assert!(matches!(set(&fx, &mut tx, &admin, c20, Route::Write, &p).await, Err(DbError::NotFound)));
@@ -332,15 +330,15 @@ async fn controls_lifecycle_and_reassessment() {
         .await
         .unwrap();
     let mut tx = fx.db.begin_tenant(fx.a.tenant).await.unwrap();
-    let n = runs(&mut tx).await;
+    let n = runs(&mut tx, agent).await;
     let p = assessments::get_profile(&mut tx, &fx.engine, agent).await.unwrap();
     assert_eq!(p.stale_reasons, vec!["controls_changed"]);
-    assert_eq!(runs(&mut tx).await, n, "reading writes nothing");
+    assert_eq!(runs(&mut tx, agent).await, n, "reading writes nothing");
     let c = controls::get_control(&mut tx, c19).await.unwrap();
     assert_eq!((c.engine_state, c.reverify_due), ("implemented", true));
     // Re-verifying makes it current again with one more assessment.
     set(&fx, &mut tx, &dev, c19, Route::Write, &patch(ControlStatus::Verified)).await.unwrap();
-    assert_eq!(runs(&mut tx).await, n + 1);
+    assert_eq!(runs(&mut tx, agent).await, n + 1);
     assert!(assessments::get_profile(&mut tx, &fx.engine, agent).await.unwrap().is_current);
 
     // The profile loses the technique: controls turn irrelevant, none are created again.
@@ -532,7 +530,7 @@ async fn review_loaders_facts_and_tenant_settings() {
     let fx = setup().await;
     let (admin, tok) = (fx.a.admin_actor(), token_actor(&fx.a));
     let mut tx = fx.db.begin_tenant(fx.a.tenant).await.unwrap();
-    let ghost = Uuid::new_v4();
+    let ghost = Uuid::now_v7();
     let i = review::review_inputs(&mut tx, &fx.engine, &[fx.a.agent, fx.a.tool, ghost], Utc::now()).await.unwrap();
     assert_eq!(i.keys().copied().collect::<Vec<_>>().len(), 2);
     let a = &i[&fx.a.agent];
@@ -640,7 +638,7 @@ async fn heatmap_trends_and_compare() {
     }
     let other = h.cells.iter().find(|c| c.technique_id != "AML.T0051").unwrap();
     assert!(matches!(other.detail, CellDetail::Asset { status: None, .. }));
-    assert!(matches!(views::heatmap(&mut tx, Some(Uuid::new_v4())).await, Err(DbError::NotFound)));
+    assert!(matches!(views::heatmap(&mut tx, Some(Uuid::now_v7())).await, Err(DbError::NotFound)));
     // A defended technique is marked.
     evidence::add_link(&mut tx, &admin, fx.a.control, "t", "https://x.example/").await.unwrap();
     set(&fx, &mut tx, &admin, fx.a.control, Route::Progress, &patch(ControlStatus::Implemented)).await.unwrap();
@@ -716,7 +714,7 @@ async fn heatmap_trends_and_compare() {
     let all = views::compare(&mut tx, today - Duration::days(1), today, None, false, None, 10).await.unwrap();
     assert_eq!(all.assets.items.len(), 1);
     assert!(matches!(
-        views::compare(&mut tx, today - Duration::days(1), today, Some(Uuid::new_v4()), true, None, 10).await,
+        views::compare(&mut tx, today - Duration::days(1), today, Some(Uuid::now_v7()), true, None, 10).await,
         Err(DbError::NotFound)
     ));
     assert!(matches!(
@@ -725,4 +723,32 @@ async fn heatmap_trends_and_compare() {
     ));
     let one = views::compare(&mut tx, today - Duration::days(2), today, Some(fx.a.agent), false, None, 1).await.unwrap();
     assert_eq!(one.assets.items.len(), 1);
+}
+
+#[tokio::test]
+#[ignore = "needs docker"]
+async fn crosswalk_signoffs_load_idempotently() {
+    use aegis_db::owner::CrosswalkSignoffRow;
+    let fx = setup().await;
+    let row = CrosswalkSignoffRow {
+        content_id: "mitre-attack".into(),
+        version: "1.0.0".into(),
+        bundle_sha256: [5; 32],
+        atlas_release: "2026.10".into(),
+        approved_by: "Owner".into(),
+        approved_on: Utc::now().date_naive(),
+        review_sheet: "docs/methodology/review-sheets/crosswalk-mitre-attack-1.0.0.md".into(),
+    };
+    assert_eq!(fx.owner.load_crosswalk_signoffs(std::slice::from_ref(&row)).await.unwrap(), 1);
+    assert_eq!(fx.owner.load_crosswalk_signoffs(std::slice::from_ref(&row)).await.unwrap(), 0);
+    let kind: String = sqlx::query_scalar("SELECT content_kind FROM signoffs WHERE content_id = 'mitre-attack'")
+        .fetch_one(&fx.owner_pool)
+        .await
+        .unwrap();
+    assert_eq!(kind, "crosswalk");
+    let changed = CrosswalkSignoffRow { bundle_sha256: [6; 32], ..row };
+    assert!(matches!(
+        fx.owner.load_crosswalk_signoffs(&[changed]).await,
+        Err(DbError::Migration(_))
+    ));
 }

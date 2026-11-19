@@ -59,6 +59,20 @@ pub struct CreatedTenant {
     pub invitation_id: Uuid,
 }
 
+/// One `crosswalks/signoff.yaml` entry as stored in `signoffs`.
+#[derive(Debug, Clone)]
+#[allow(missing_docs)]
+pub struct CrosswalkSignoffRow {
+    pub content_id: String,
+    pub version: String,
+    /// The crosswalk fingerprint.
+    pub bundle_sha256: [u8; 32],
+    pub atlas_release: String,
+    pub approved_by: String,
+    pub approved_on: chrono::NaiveDate,
+    pub review_sheet: String,
+}
+
 impl OwnerDb {
     /// Connect as `aegis_owner` (small pool).
     pub async fn connect(url: &SecretString) -> Result<OwnerDb, DbError> {
@@ -180,6 +194,55 @@ impl OwnerDb {
         }
         tx.commit().await?;
         Ok((rs, so))
+    }
+
+    /// Record crosswalk sign-offs (`content_kind = 'crosswalk'`). Idempotent: a row already stored
+    /// with the same fingerprint is left alone, one with a different fingerprint is refused.
+    /// Returns how many rows were inserted.
+    pub async fn load_crosswalk_signoffs(
+        &self,
+        rows: &[CrosswalkSignoffRow],
+    ) -> Result<u64, DbError> {
+        let mut tx = self.pool.begin().await?;
+        let mut inserted = 0;
+        for r in rows {
+            let existing: Option<Vec<u8>> = sqlx::query_scalar(
+                "SELECT bundle_sha256 FROM signoffs
+                 WHERE content_kind = 'crosswalk' AND content_id = $1 AND version = $2",
+            )
+            .bind(&r.content_id)
+            .bind(&r.version)
+            .fetch_optional(&mut *tx)
+            .await?;
+            match existing {
+                Some(b) if b[..] != r.bundle_sha256[..] => {
+                    return Err(DbError::Migration(format!(
+                        "sign-off for crosswalk {} {} already recorded with a different fingerprint",
+                        r.content_id, r.version
+                    )));
+                }
+                Some(_) => {}
+                None => {
+                    sqlx::query(
+                        "INSERT INTO signoffs (content_kind, content_id, version, bundle_sha256, atlas_release,
+                           approved_by, approved_on, review_sheet)
+                         VALUES ('crosswalk', $1, $2, $3, $4, $5, $6, $7)",
+                    )
+                    .bind(&r.content_id)
+                    .bind(&r.version)
+                    .bind(&r.bundle_sha256[..])
+                    .bind(&r.atlas_release)
+                    .bind(&r.approved_by)
+                    .bind(r.approved_on)
+                    .bind(&r.review_sheet)
+                    .execute(&mut *tx)
+                    .await?;
+                    inserted += 1;
+                }
+            }
+        }
+        tx.commit().await?;
+        Ok(inserted)
     }
 
     /// Tables that hold tenant data without RLS, `FORCE` and a policy, plus tables without
