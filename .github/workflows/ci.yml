@@ -82,17 +82,18 @@ jobs:
       - name: Seed corpora (real rules, golden inputs)
         run: |
           set -euo pipefail
-          mkdir -p fuzz/corpus/rule_bundle fuzz/corpus/offline_file
+          mkdir -p fuzz/corpus/rule_bundle fuzz/corpus/offline_file fuzz/corpus/crosswalk_file
           r=../../rules
           { cat $r/ruleset.yaml; printf '\0'; cat $r/vocabulary.yaml; printf '\0'; cat $r/coverage.yaml
             for f in $r/mapping/*.yaml; do printf '\0'; cat "$f"; done; } > fuzz/corpus/rule_bundle/real
           for d in tests/golden/*/; do cp "$d/input.yaml" "fuzz/corpus/offline_file/$(basename "$d")"; done
+          for f in ../../crosswalks/*.yaml; do cp "$f" fuzz/corpus/crosswalk_file/; done
       - name: Fuzz, 60 s per target (or the dispatch input)
         env:
           FUZZ_SECONDS: ${{ inputs.fuzz_seconds || '60' }}
         run: |
           set -euo pipefail
-          for t in rule_bundle offline_file; do
+          for t in rule_bundle offline_file crosswalk_file; do
             cargo +nightly fuzz run "$t" -- -max_total_time="$FUZZ_SECONDS" -timeout=1
           done
 
