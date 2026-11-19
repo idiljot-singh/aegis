@@ -95,15 +95,16 @@ pub(crate) fn sheet(id: &str, dir: &Path, out: &Path) -> Result<(), Fail> {
 }
 
 fn atlas_name(atlas: &Atlas, id: &str) -> String {
-    if let Ok(t) = id.parse() {
-        if let Some(x) = atlas.technique(&t) {
-            return x.name.clone();
-        }
-    }
-    id.parse()
+    let tech = id
+        .parse()
         .ok()
-        .and_then(|m| atlas.mitigation(&m).map(|x| x.name.clone()))
-        .unwrap_or_default()
+        .and_then(|t| atlas.technique(&t).map(|x| x.name.clone()));
+    tech.or_else(|| {
+        id.parse()
+            .ok()
+            .and_then(|m| atlas.mitigation(&m).map(|x| x.name.clone()))
+    })
+    .unwrap_or_default()
 }
 
 fn render(c: &Crosswalk, atlas: &Atlas) -> String {

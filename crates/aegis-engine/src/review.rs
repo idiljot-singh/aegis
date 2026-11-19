@@ -307,7 +307,7 @@ pub fn rank_fixes(
             let after_of = |i: usize| {
                 applying.get(i).map_or(0, |r| {
                     if idx.contains(&i) {
-                        (r.inherent * r.f.min(2) + 3) / 4
+                        (r.inherent * r.f.min(2)).div_ceil(4)
                     } else {
                         r.residual
                     }
