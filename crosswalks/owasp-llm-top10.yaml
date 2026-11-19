@@ -1,0 +1,225 @@
+schema: 1
+id: owasp-llm-top10
+version: 1.0.0
+title: "ATLAS to OWASP Top 10 for LLM Applications"
+atlas_release: "2026.10"
+framework:
+  name: "OWASP Top 10 for LLM Applications"
+  version: "2026"
+  url: https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/
+licence: "CC BY-SA 4.0 (OWASP GenAI Security Project). Only item IDs are used; titles are AEGIS's own short wording and no OWASP text is copied (owner decision 5)."
+sources:
+  - id: owasp-llm-2026
+    title: "OWASP Top 10 for LLM Applications 2026 (published 2026-08-04)"
+    url: https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/
+  - id: owasp-llm-2026-src
+    title: "OWASP Top 10 for LLM Applications 2026, Markdown source (2026/final)"
+    url: https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/tree/main/2026/final
+items:
+  - id: "LLM01"
+    title: "Instructions smuggled into model input"
+  - id: "LLM02"
+    title: "Model or app leaks confidential data"
+  - id: "LLM03"
+    title: "Model given too much power to act"
+  - id: "LLM04"
+    title: "Compromised third-party models, data or code"
+  - id: "LLM05"
+    title: "Tampered training data or model weights"
+  - id: "LLM06"
+    title: "Runaway resource use and cost"
+  - id: "LLM07"
+    title: "False model output trusted by people or systems"
+  - id: "LLM08"
+    title: "Leak of hidden prompts, tool lists and rules"
+  - id: "LLM09"
+    title: "Weak spots in retrieval and vector stores"
+  - id: "LLM10"
+    title: "Model output passed on without checks"
+entries:
+  - atlas: AML.T0051
+    item: "LLM01"
+    relation: equivalent
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM01:2026, Description" }
+    note: "Both entries describe crafted input that overrides the instructions an LLM was given; same attack, OWASP names the risk and ATLAS the technique."
+  - atlas: AML.T0051.000
+    item: "LLM01"
+    relation: equivalent
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM01:2026, Types of Prompt Injection, Direct Prompt Injection" }
+    note: "OWASP's direct injection, typed by the user into the prompt, is the ATLAS Direct sub-technique."
+  - atlas: AML.T0051.001
+    item: "LLM01"
+    relation: equivalent
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM01:2026, Types of Prompt Injection, Indirect Prompt Injection" }
+    note: "OWASP's indirect injection, hidden in content the model later reads, is the ATLAS Indirect sub-technique."
+  - atlas: AML.T0054
+    item: "LLM01"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM01:2026, Types of Prompt Injection, Direct Prompt Injection" }
+    note: "OWASP treats jailbreaking as a subset of prompt injection aimed at the model's safety limits; ATLAS keeps LLM Jailbreak as its own technique."
+  - atlas: AML.T0068
+    item: "LLM01"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM01:2026, Description and Common Examples of Risk" }
+    note: "OWASP lists encodings, invisible Unicode and other obfuscation used to hide injected instructions, which is ATLAS LLM Prompt Obfuscation."
+  - atlas: AML.T0024
+    item: "LLM02"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM02:2026, Description" }
+    note: "Sensitive data returned in model responses and taken out through the inference API is the ATLAS exfiltration path for this OWASP risk."
+  - atlas: AML.T0137
+    item: "LLM02"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM02:2026, Common Examples of Risk, item 1" }
+    note: "OWASP describes training data memorised by a model and pulled back out; ATLAS covers recovering training data information from models."
+  - atlas: AML.T0137.000
+    item: "LLM02"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM02:2026, Description and Common Examples of Risk, item 5" }
+    note: "OWASP names membership inference as a disclosure route; ATLAS Infer Membership is that attack."
+  - atlas: AML.T0137.003
+    item: "LLM02"
+    relation: equivalent
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM02:2026, Common Examples of Risk, item 1" }
+    note: "OWASP's training-data memorisation and extraction example is the same attack as ATLAS Extract Memorized Data."
+  - atlas: AML.T0053
+    item: "LLM03"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM03:2026, Description and Common Examples of Risk" }
+    note: "Excessive agency is the weakness; ATLAS AI Agent Tool Invocation is how an attacker uses the over-broad tools it leaves open."
+  - atlas: AML.T0101
+    item: "LLM03"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM03:2026, Example Attack Scenarios" }
+    note: "OWASP's scenarios include agents deleting mail and production data through over-permissioned tools, which is ATLAS data destruction via agent tools."
+  - atlas: AML.T0086
+    item: "LLM03"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM03:2026, Example Attack Scenarios" }
+    note: "OWASP's mail-extension example has an over-permissioned tool forward data to an attacker, the ATLAS exfiltration via agent tool invocation path."
+  - atlas: AML.T0010
+    item: "LLM04"
+    relation: related
+    confidence: high
+    source: { kind: published, ref: owasp-llm-2026, locator: "LLM04:2026, Description, second paragraph" }
+    note: "OWASP's own text says MITRE ATLAS catalogues the matching adversary techniques for this risk under AML.T0010."
+  - atlas: AML.T0010.003
+    item: "LLM04"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM04:2026, Example Attack Scenarios, Scenario #2" }
+    note: "A tampered model published to a hub and pulled by the victim is the ATLAS Model Repository supply chain case."
+  - atlas: AML.T0010.001
+    item: "LLM04"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM04:2026, Example Attack Scenarios, Scenario #1" }
+    note: "Compromised packages and serving frameworks in OWASP's first scenario are the ATLAS software supply chain case."
+  - atlas: AML.T0011.000
+    item: "LLM04"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM04:2026, Common Examples of Risk, item 3; Scenario #6" }
+    note: "OWASP warns that unsafe model formats such as pickle run code on load, which is what ATLAS Unsafe AI Artifacts describes."
+  - atlas: AML.T0060
+    item: "LLM04"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM04:2026, Common Examples of Risk, item 1" }
+    note: "OWASP covers attackers registering package names that coding assistants hallucinate; ATLAS Publish Hallucinated Entities is that step."
+  - atlas: AML.T0020
+    item: "LLM05"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM05:2026, Description" }
+    note: "Poisoning of pre-training, fine-tuning or embedding data is the core of this OWASP entry and of ATLAS Training Data Poisoning."
+  - atlas: AML.T0018.000
+    item: "LLM05"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM05:2026, Description and Common Examples of Risk" }
+    note: "OWASP includes backdoors planted directly in model weights; ATLAS Poison AI Model covers that change to the model."
+  - atlas: AML.T0115.000
+    item: "LLM05"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM05:2026, Common Examples of Risk" }
+    note: "OWASP describes poisoned datasets published for others to train on, which is ATLAS Publish Poisoned AI Artifacts for datasets."
+  - atlas: AML.T0029
+    item: "LLM06"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM06:2026, Common Examples of Risk, item 1" }
+    note: "Input floods and output explosions that deny the service to real users are ATLAS Denial of AI Service."
+  - atlas: AML.T0034
+    item: "LLM06"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM06:2026, Common Examples of Risk, item 2 (Denial of Wallet)" }
+    note: "OWASP's denial-of-wallet example drives up the victim's AI bill, which is ATLAS Cost Harvesting."
+  - atlas: AML.T0005.001
+    item: "LLM06"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM06:2026, Common Examples of Risk, item 7" }
+    note: "OWASP's model extraction and distillation theft trains a copy from the target's outputs, as in ATLAS Replicate Behavior from Model Outputs."
+  - atlas: AML.T0062
+    item: "LLM07"
+    relation: related
+    confidence: low
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM07:2026, Description" }
+    note: "OWASP's misinformation risk starts with hallucination; ATLAS Discover LLM Hallucinations is an attacker hunting those hallucinations. Thematic link only."
+  - atlas: AML.T0069.002
+    item: "LLM08"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM08:2026, Description; Scenario #1" }
+    note: "Extracting the hidden system prompt is the core of this OWASP entry and of ATLAS Discover LLM System Information, System Prompt."
+  - atlas: AML.T0085.003
+    item: "LLM08"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM08:2026, Common Examples of Risk, item 2" }
+    note: "OWASP's leak of behaviour-control logic matches ATLAS collecting system instructions from an AI service."
+  - atlas: AML.T0084.001
+    item: "LLM08"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM08:2026, Common Examples of Risk, item 1; Scenario #2" }
+    note: "OWASP lists exposure of tool and function schemas; ATLAS Discover AI Agent Configuration, Tool Definitions is that discovery."
+  - atlas: AML.T0070
+    item: "LLM09"
+    relation: related
+    confidence: high
+    source: { kind: published, ref: owasp-llm-2026, locator: "LLM09:2026, Common Examples of Risk, item 3" }
+    note: "OWASP's own text says MITRE ATLAS catalogues retrieval-time poisoning as AML.T0070 RAG Poisoning."
+  - atlas: AML.T0066
+    item: "LLM09"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM09:2026, Common Examples of Risk, item 3" }
+    note: "Writing content whose embedding lands near a target query so it is retrieved is what ATLAS Retrieval Content Crafting describes."
+  - atlas: AML.T0085.000
+    item: "LLM09"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM09:2026, Common Examples of Risk, item 1" }
+    note: "Cross-tenant leakage through a shared vector index is data taken from RAG databases, as in the ATLAS sub-technique."
+  - atlas: AML.T0077
+    item: "LLM10"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-llm-2026, locator: "LLM10:2026, Common Examples of Risk, item 7" }
+    note: "A chat client auto-rendering Markdown images from model output to leak data is ATLAS LLM Response Rendering."
