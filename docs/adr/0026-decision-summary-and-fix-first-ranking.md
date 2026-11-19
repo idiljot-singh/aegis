@@ -24,10 +24,10 @@ Notation for one asset: `T` = techniques in the profile with status `applies`; f
 
 1. No assessment: `not_assessed`.
 2. Blockers `K = { t in T : R(t) >= B }`. Unaccepted blockers `K_u` = those without an active acceptance.
-3. `no_go` if `K_u` is not empty. Reasons: one `blocker` per technique in `K_u` (technique, residual, rule IDs).
+3. `no_go` if `K_u` is not empty. Reasons: one `blocker` per technique in `K_u` (technique, residual; screens link it to the technique's rules).
 4. Otherwise `conditional` if any of these holds, each giving a reason in this order:
    - `accepted_blocker`: a technique in `K` (acceptance ID, expiry date);
-   - `possible_blocker`: an `undetermined` technique with `R >= B` (technique, residual, the questions that would settle it);
+   - `possible_blocker`: an `undetermined` technique with `R >= B` (technique, residual; screens link it to the profile questions that would settle it);
    - `assumed_sensitivity`: the score assumed `data_sensitivity`;
    - `stale_profile`: `stale_reasons` is not empty (the reasons);
    - `rules_unsigned`: the assessment used an unsigned rule set;

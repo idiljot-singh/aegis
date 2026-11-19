@@ -24,7 +24,7 @@ Technical detail:
 - Each file carries the framework's name, version and URL, its `atlas_release` (must equal the pinned release), its own semantic `version`, and a `licence` note. Framework text under copyright (ISO/IEC 42001 in particular) is not copied: items carry the official identifier and a short title written by the Curator.
 - **Fingerprint** per file: SHA-256 over the canonical file bytes followed by the pinned ATLAS file's SHA-256 (as for rules). **Sign-off** in `crosswalks/signoff.yaml`, append-only, written only by the orchestrator, one entry per approved (crosswalk, version, fingerprint). A crosswalk is *signed* when an entry matches.
 - `aegis-engine` gains a `crosswalk` module (parse, validate, fingerprint) and compiles the files in through its `build.rs`, like the rules. `aegis-cli crosswalks check|fingerprint|sheet` mirrors `rules`.
-- Production shows only signed crosswalks. With `AEGIS_ALLOW_UNSIGNED_RULES=true` (development; the variable now covers crosswalks too) unsigned ones are shown marked `signed: false`. The API never refuses to start over a crosswalk.
+- Production shows only signed crosswalks. With `AEGIS_ALLOW_UNSIGNED_RULES=true` (development; the variable now covers crosswalks too) unsigned ones are shown marked `signed: false`. The API never refuses to start over an unsigned crosswalk; a file that fails validation stops start-up, as an invalid rule set does (CI catches it first).
 - `aegis-cli migrate` records each signed crosswalk in `signoffs` (new `content_kind` `crosswalk`). There is no `crosswalk_entries` table: the API reads the compiled data, as it does for rules and ATLAS.
 - ATLAS release upgrades re-validate every row (ADR 0007 step 2 lists crosswalk rows that reference changed IDs).
 
