@@ -388,7 +388,7 @@ async fn migrate_is_idempotent_and_refuses_conflicts() {
     let mut rs = fx.engine.rule_set();
     let r = fx.owner.migrate(atlas, Some(&rs)).await.unwrap();
     assert!(!r.atlas_loaded && !r.rule_set_loaded && !r.signoff_loaded);
-    assert_eq!(r.migrations_applied, 8);
+    assert_eq!(r.migrations_applied, 11);
     let counts: (i64, i64, i64, i64, i64) = sqlx::query_as(
         "SELECT (SELECT count(*) FROM atlas_tactics), (SELECT count(*) FROM atlas_techniques),
                 (SELECT count(*) FROM atlas_mitigations), (SELECT count(*) FROM atlas_mitigation_links),
