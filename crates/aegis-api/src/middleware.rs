@@ -280,16 +280,45 @@ async fn guard_inner(st: &AppState, req: &mut Request) -> Result<(), Response> {
         .await;
         return Err(ApiError::forbidden().into_response());
     }
-    if method == Method::POST && template == "/api/v1/assets/{id}/assessments" {
+    if let Perm::Pending(perm) = route.perm
+        && !pending_allows(&caller)
+    {
+        deny(
+            st,
+            &caller,
+            &info,
+            json!({ "permission": perm, "method": method.as_str(), "route": template }),
+        )
+        .await;
+        return Err(ApiError::forbidden().into_response());
+    }
+    let tenant_limit = match template.as_str() {
+        "/api/v1/assets/{id}/assessments" if method == Method::POST => {
+            Some(("assess", ratelimit::ASSESS_TENANT))
+        }
+        "/api/v1/controls/{id}/evidence/file" => Some(("upload", ratelimit::UPLOAD_TENANT)),
+        t if t.starts_with("/api/v1/reports/")
+            || t.starts_with("/api/v1/exports/")
+            || t == "/api/v1/audit-log/export.csv" =>
+        {
+            Some(("export", ratelimit::EXPORT_TENANT))
+        }
+        _ => None,
+    };
+    if let Some((kind, rate)) = tenant_limit {
         st.limiter
-            .take(
-                &format!("tenant:{}", caller.tenant),
-                ratelimit::ASSESS_TENANT,
-            )
+            .take(&format!("tenant:{kind}:{}", caller.tenant), rate)
             .map_err(|s| ApiError::rate_limited(s).into_response())?;
     }
     req.extensions_mut().insert(caller);
     Ok(())
+}
+
+/// `controls:implement` and `risk:request` until `aegis-db` has them (handoff M5): admin,
+/// security analyst, developer; tokens never (no scope exists yet).
+fn pending_allows(c: &Caller) -> bool {
+    use aegis_db::authz::Role;
+    !c.is_token() && matches!(c.role, Role::Admin | Role::SecurityAnalyst | Role::Developer)
 }
 
 /// Unmatched paths: the web app for `GET`, problem JSON otherwise.

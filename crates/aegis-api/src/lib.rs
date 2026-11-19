@@ -73,6 +73,10 @@ pub enum Perm {
     SessionOnly,
     /// One permission.
     P(Permission),
+    /// `controls:implement` or `risk:request`, which `aegis-db` gains with builder B (handoff M5).
+    /// Until then: admin, security analyst or developer, sessions only.
+    /// ponytail: replace with `P(Permission::ControlsImplement | RiskRequest)` when B merges.
+    Pending(&'static str),
 }
 
 impl Perm {
@@ -82,9 +86,14 @@ impl Perm {
             Perm::Public => "public",
             Perm::Authenticated | Perm::SessionOnly => "authenticated",
             Perm::P(p) => p.as_str(),
+            Perm::Pending(p) => p,
         }
     }
 }
+
+/// `controls:implement` and `risk:request` until `aegis-db` has them (M5).
+pub(crate) const CONTROLS_IMPLEMENT: Perm = Perm::Pending("controls:implement");
+pub(crate) const RISK_REQUEST: Perm = Perm::Pending("risk:request");
 
 /// One route of the table.
 #[derive(Debug, Clone)]
@@ -172,6 +181,36 @@ pub fn routes() -> Vec<Route> {
         r!(GET "/api/v1/findings" P(X::AssessmentsRead)),
         r!(GET "/api/v1/snapshots" P(X::AssessmentsRead)),
         r!(GET "/api/v1/audit-log" P(X::AuditRead)),
+        // Phase 2 (handoff A2).
+        r!(GET "/api/v1/controls" P(X::ControlsRead)),
+        r!(GET "/api/v1/controls/{id}" P(X::ControlsRead)),
+        r!(POST "/api/v1/controls/{id}/progress" CONTROLS_IMPLEMENT, body),
+        r!(PATCH "/api/v1/controls/{id}" P(X::ControlsWrite), body),
+        r!(GET "/api/v1/controls/{id}/evidence" P(X::ControlsRead)),
+        r!(POST "/api/v1/controls/{id}/evidence/link" CONTROLS_IMPLEMENT, body),
+        r!(POST "/api/v1/controls/{id}/evidence/file" CONTROLS_IMPLEMENT, body),
+        r!(GET "/api/v1/evidence/{id}/content" P(X::ControlsRead)),
+        r!(POST "/api/v1/evidence/{id}/withdraw" P(X::ControlsWrite), body),
+        r!(DELETE "/api/v1/evidence/{id}/content" P(X::TenantConfigure)),
+        r!(GET "/api/v1/risk-acceptances" P(X::ControlsRead)),
+        r!(POST "/api/v1/risk-acceptances" RISK_REQUEST, body),
+        r!(POST "/api/v1/risk-acceptances/{id}/approve" P(X::RiskApprove), body),
+        r!(POST "/api/v1/risk-acceptances/{id}/reject" P(X::RiskApprove), body),
+        r!(POST "/api/v1/risk-acceptances/{id}/revoke" RISK_REQUEST, body),
+        r!(POST "/api/v1/assets/{id}/attributes/confirm" P(X::AssetsWrite), body),
+        r!(GET "/api/v1/assets/{id}/review" P(X::AssessmentsRead)),
+        r!(GET "/api/v1/review" P(X::AssessmentsRead)),
+        r!(GET "/api/v1/heatmap" P(X::AssessmentsRead)),
+        r!(GET "/api/v1/trends" P(X::AssessmentsRead)),
+        r!(GET "/api/v1/compare" P(X::AssessmentsRead)),
+        r!(GET "/api/v1/crosswalks" P(X::ControlsRead)),
+        r!(GET "/api/v1/crosswalks/{id}" P(X::ControlsRead)),
+        r!(GET "/api/v1/crosswalks/{id}/coverage" P(X::ControlsRead)),
+        r!(GET "/api/v1/reports/organisation.pdf" P(X::ReportsExport)),
+        r!(GET "/api/v1/reports/assets/{id}.pdf" P(X::ReportsExport)),
+        r!(GET "/api/v1/exports/{kind}.csv" P(X::ReportsExport)),
+        r!(GET "/api/v1/exports/navigator-layer.json" P(X::ReportsExport)),
+        r!(GET "/api/v1/audit-log/export.csv" P(X::AuditRead)),
     ]
 }
 
@@ -184,7 +223,10 @@ pub fn find_route(method: &Method, path: &str) -> Option<Route> {
 
 /// The axum router with every route and the middleware stack.
 pub fn router(state: AppState) -> Router {
-    use routes::{assets as a, auth_routes as au, catalog as c, tenant as t};
+    use routes::{
+        assets as a, auth_routes as au, catalog as c, controls as co, reports as rp, review as rv,
+        risk as rk, tenant as t,
+    };
     let api = Router::new()
         .route("/healthz", get(au::healthz))
         .route("/readyz", get(au::readyz))
@@ -253,6 +295,44 @@ pub fn router(state: AppState) -> Router {
         .route("/api/v1/assessments/{id}", get(a::get_assessment))
         .route("/api/v1/findings", get(a::findings))
         .route("/api/v1/snapshots", get(a::snapshots))
+        .route("/api/v1/controls", get(co::list_controls))
+        .route(
+            "/api/v1/controls/{id}",
+            get(co::get_control).patch(co::patch_control),
+        )
+        .route("/api/v1/controls/{id}/progress", post(co::progress))
+        .route("/api/v1/controls/{id}/evidence", get(co::list_evidence))
+        .route("/api/v1/controls/{id}/evidence/link", post(co::add_link))
+        .route(
+            "/api/v1/controls/{id}/evidence/file",
+            post(co::upload_file).layer(axum::extract::DefaultBodyLimit::disable()),
+        )
+        .route(
+            "/api/v1/evidence/{id}/content",
+            get(co::download).delete(co::purge),
+        )
+        .route("/api/v1/evidence/{id}/withdraw", post(co::withdraw))
+        .route(
+            "/api/v1/risk-acceptances",
+            get(rk::list).post(rk::request),
+        )
+        .route("/api/v1/risk-acceptances/{id}/approve", post(rk::approve))
+        .route("/api/v1/risk-acceptances/{id}/reject", post(rk::reject))
+        .route("/api/v1/risk-acceptances/{id}/revoke", post(rk::revoke))
+        .route("/api/v1/assets/{id}/attributes/confirm", post(rv::confirm))
+        .route("/api/v1/assets/{id}/review", get(rv::asset_review))
+        .route("/api/v1/review", get(rv::org_review))
+        .route("/api/v1/heatmap", get(rv::heatmap))
+        .route("/api/v1/trends", get(rv::trends))
+        .route("/api/v1/compare", get(rv::compare))
+        .route("/api/v1/crosswalks", get(rv::crosswalks))
+        .route("/api/v1/crosswalks/{id}", get(rv::crosswalk))
+        .route("/api/v1/crosswalks/{id}/coverage", get(rv::coverage))
+        .route("/api/v1/reports/organisation.pdf", get(rp::organisation_pdf))
+        .route("/api/v1/reports/assets/{id}.pdf", get(rp::asset_pdf))
+        .route("/api/v1/exports/{kind}.csv", get(rp::export_csv))
+        .route("/api/v1/exports/navigator-layer.json", get(rp::navigator))
+        .route("/api/v1/audit-log/export.csv", get(rp::audit_csv))
         .route_layer(axum::middleware::from_fn_with_state(
             state.clone(),
             middleware::guard,

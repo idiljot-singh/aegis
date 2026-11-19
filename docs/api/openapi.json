@@ -1,6 +1,20 @@
 {
   "components": {
     "schemas": {
+      "ApproveReq": {
+        "additionalProperties": false,
+        "description": "`POST /risk-acceptances/{id}/approve`.",
+        "properties": {
+          "note": {
+            "description": "Optional, 10 to 2,000 characters.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "AssessmentDetail": {
         "properties": {
           "input_graph": {},
@@ -253,6 +267,49 @@
           "id",
           "type",
           "name"
+        ],
+        "type": "object"
+      },
+      "AssetReview": {
+        "properties": {
+          "assessment_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "asset": {
+            "$ref": "#/components/schemas/AssetRef"
+          },
+          "clearing_facts": {
+            "items": {
+              "$ref": "#/components/schemas/ClearingFact"
+            },
+            "type": "array"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/Decision"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/FactAge"
+            },
+            "type": "array"
+          },
+          "fixes": {
+            "items": {
+              "$ref": "#/components/schemas/Fix"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "asset",
+          "decision",
+          "fixes",
+          "clearing_facts",
+          "facts"
         ],
         "type": "object"
       },
@@ -550,6 +607,655 @@
         ],
         "type": "object"
       },
+      "ClearingFact": {
+        "properties": {
+          "age_days": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "asset_id": {
+            "type": "string"
+          },
+          "asset_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "asset_type": {
+            "type": "string"
+          },
+          "attribute": {
+            "type": "string"
+          },
+          "provenance": {
+            "description": "Engine `Provenance` (A8), when recorded."
+          },
+          "rules": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "techniques": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "value": {}
+        },
+        "required": [
+          "asset_id",
+          "asset_type",
+          "attribute",
+          "value",
+          "rules",
+          "techniques",
+          "stale"
+        ],
+        "type": "object"
+      },
+      "CompareEnd": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "type": "string"
+          },
+          "snapshot": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Snapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "date"
+        ],
+        "type": "object"
+      },
+      "Comparison": {
+        "properties": {
+          "assets": {
+            "$ref": "#/components/schemas/Page_AssetChange"
+          },
+          "from": {
+            "$ref": "#/components/schemas/CompareEnd"
+          },
+          "rules_changed": {
+            "type": "boolean"
+          },
+          "scoring_changed": {
+            "type": "boolean"
+          },
+          "to": {
+            "$ref": "#/components/schemas/CompareEnd"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "scoring_changed",
+          "rules_changed",
+          "assets"
+        ],
+        "type": "object"
+      },
+      "ConfirmReq": {
+        "additionalProperties": false,
+        "description": "`POST /assets/{id}/attributes/confirm`: either `names` or `all: true`.",
+        "properties": {
+          "all": {
+            "description": "Confirm every attribute of the asset.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "names": {
+            "description": "1 to 100 attribute names, no duplicates.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "Confirmed": {
+        "properties": {
+          "confirmed": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "confirmed"
+        ],
+        "type": "object"
+      },
+      "Control": {
+        "properties": {
+          "asset": {
+            "$ref": "#/components/schemas/AssetRef"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "due_on": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "engine_state": {
+            "description": "`not_recorded`, `implemented` or `verified` (K4).",
+            "type": "string"
+          },
+          "evidence_count": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "implemented_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "implemented_by_user_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mitigation": {
+            "$ref": "#/components/schemas/MitigationRef"
+          },
+          "note": {
+            "type": "string"
+          },
+          "overdue": {
+            "type": "boolean"
+          },
+          "owner": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PersonRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "relevant": {
+            "type": "boolean"
+          },
+          "reverify_due": {
+            "type": "boolean"
+          },
+          "status": {
+            "description": "`open`, `in_progress`, `implemented`, `verified` or `not_applicable`.",
+            "type": "string"
+          },
+          "status_changed_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "techniques": {
+            "description": "Only on `GET /controls/{id}`.",
+            "items": {
+              "$ref": "#/components/schemas/ControlTechnique"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "verified_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verified_by_user_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "asset",
+          "mitigation",
+          "status",
+          "engine_state",
+          "relevant",
+          "overdue",
+          "note",
+          "reverify_due",
+          "status_changed_at",
+          "evidence_count",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "ControlChange": {
+        "properties": {
+          "from": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mitigation_id": {
+            "type": "string"
+          },
+          "to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "mitigation_id"
+        ],
+        "type": "object"
+      },
+      "ControlPatchReq": {
+        "additionalProperties": false,
+        "description": "`PATCH /controls/{id}`.",
+        "properties": {
+          "due_on": {
+            "description": "`null` clears the due date.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "description": "Up to 2,000 characters; 20 or more when the transition needs a reason.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "owner_user_id": {
+            "description": "`null` clears the owner.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "description": "New status (K2).",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "ControlTechnique": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "residual": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "technique_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "technique_id",
+          "name",
+          "status",
+          "residual"
+        ],
+        "type": "object"
+      },
+      "CoverageItem": {
+        "properties": {
+          "controls_in_place": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "controls_relevant": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "defended": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "exposures": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "group": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "item_id": {
+            "type": "string"
+          },
+          "mitigation_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "status": {
+            "description": "`covered`, `partial`, `gap` or `not_relevant`.",
+            "type": "string"
+          },
+          "technique_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_id",
+          "title",
+          "status",
+          "exposures",
+          "defended",
+          "controls_relevant",
+          "controls_in_place",
+          "technique_ids",
+          "mitigation_ids"
+        ],
+        "type": "object"
+      },
+      "CoverageSummary": {
+        "properties": {
+          "covered": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "gap": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "not_relevant": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "partial": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "covered",
+          "partial",
+          "gap",
+          "not_relevant"
+        ],
+        "type": "object"
+      },
+      "Crosswalk": {
+        "properties": {
+          "atlas_release": {
+            "type": "string"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/CrosswalkEntry"
+            },
+            "type": "array"
+          },
+          "fingerprint": {
+            "type": "string"
+          },
+          "framework": {
+            "$ref": "#/components/schemas/Framework"
+          },
+          "id": {
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CrosswalkItem"
+            },
+            "type": "array"
+          },
+          "licence": {
+            "type": "string"
+          },
+          "signed": {
+            "type": "boolean"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/CrosswalkSource"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          },
+          "unmapped": {
+            "items": {
+              "$ref": "#/components/schemas/Unmapped"
+            },
+            "type": "array"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "title",
+          "atlas_release",
+          "framework",
+          "licence",
+          "signed",
+          "fingerprint",
+          "sources",
+          "items",
+          "entries",
+          "unmapped"
+        ],
+        "type": "object"
+      },
+      "CrosswalkEntry": {
+        "properties": {
+          "atlas": {
+            "type": "string"
+          },
+          "atlas_name": {
+            "type": "string"
+          },
+          "confidence": {
+            "description": "`high`, `medium` or `low`.",
+            "type": "string"
+          },
+          "item": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "relation": {
+            "description": "`equivalent`, `related` or `supports`.",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/EntrySource"
+          }
+        },
+        "required": [
+          "atlas",
+          "atlas_name",
+          "item",
+          "relation",
+          "confidence",
+          "source",
+          "note"
+        ],
+        "type": "object"
+      },
+      "CrosswalkItem": {
+        "properties": {
+          "group": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "type": "object"
+      },
+      "CrosswalkSource": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "url"
+        ],
+        "type": "object"
+      },
+      "CrosswalkSummary": {
+        "properties": {
+          "entries_count": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "fingerprint": {
+            "type": "string"
+          },
+          "framework": {
+            "$ref": "#/components/schemas/Framework"
+          },
+          "id": {
+            "type": "string"
+          },
+          "items_count": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "licence": {
+            "type": "string"
+          },
+          "signed": {
+            "type": "boolean"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/CoverageSummary"
+          },
+          "title": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "title",
+          "framework",
+          "licence",
+          "signed",
+          "fingerprint",
+          "items_count",
+          "entries_count",
+          "summary"
+        ],
+        "type": "object"
+      },
+      "Decision": {
+        "properties": {
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/Reason"
+            },
+            "type": "array"
+          },
+          "review_version": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "verdict": {
+            "description": "`go`, `conditional`, `no_go` or `not_assessed`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "review_version",
+          "verdict",
+          "reasons"
+        ],
+        "type": "object"
+      },
       "Edition": {
         "description": "Deployment edition (ADR 0003).",
         "enum": [
@@ -557,6 +1263,215 @@
           "self_hosted"
         ],
         "type": "string"
+      },
+      "EntrySource": {
+        "properties": {
+          "kind": {
+            "description": "`published` or `curator`.",
+            "type": "string"
+          },
+          "locator": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "ref",
+          "locator"
+        ],
+        "type": "object"
+      },
+      "Evidence": {
+        "properties": {
+          "content_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "control_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "created_by_token_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_by_user_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "file_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "description": "`file` or `link`.",
+            "type": "string"
+          },
+          "purged": {
+            "type": "boolean"
+          },
+          "sha256": {
+            "description": "Hex SHA-256 of the file.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "size_bytes": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "withdraw_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "withdrawn_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "withdrawn_by_user_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "control_id",
+          "kind",
+          "title",
+          "created_at",
+          "purged"
+        ],
+        "type": "object"
+      },
+      "EvidenceUpload": {
+        "description": "`multipart/form-data` with exactly these two parts.",
+        "properties": {
+          "file": {
+            "description": "`.pdf`, `.png`, `.jpg`, `.jpeg`, `.txt`, `.csv`, `.json` or `.md`, 1 byte to 10 MiB.",
+            "format": "binary",
+            "type": "string"
+          },
+          "title": {
+            "description": "1 to 200 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "file"
+        ],
+        "type": "object"
+      },
+      "FactAge": {
+        "properties": {
+          "age_days": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "asset_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "asset_name": {
+            "type": "string"
+          },
+          "attribute": {
+            "type": "string"
+          },
+          "confirmed_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "confirmed_by_user_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "set_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "asset_id",
+          "asset_name",
+          "attribute",
+          "source",
+          "set_at",
+          "age_days",
+          "stale"
+        ],
+        "type": "object"
+      },
+      "FactChange": {
+        "properties": {
+          "asset_id": {
+            "type": "string"
+          },
+          "attribute": {
+            "type": "string"
+          },
+          "from": {},
+          "to": {}
+        },
+        "required": [
+          "asset_id",
+          "attribute"
+        ],
+        "type": "object"
       },
       "FieldError": {
         "description": "One field error.",
@@ -643,6 +1558,226 @@
         ],
         "type": "object"
       },
+      "Fix": {
+        "properties": {
+          "blockers_cleared": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "covers": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "effects": {
+            "items": {
+              "$ref": "#/components/schemas/FixEffect"
+            },
+            "type": "array"
+          },
+          "gain": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "mitigation_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mitigation_id",
+          "name",
+          "blockers_cleared",
+          "gain",
+          "covers",
+          "effects"
+        ],
+        "type": "object"
+      },
+      "FixEffect": {
+        "properties": {
+          "residual_after": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "residual_before": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "technique_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "technique_id",
+          "residual_before",
+          "residual_after"
+        ],
+        "type": "object"
+      },
+      "Framework": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "url"
+        ],
+        "type": "object"
+      },
+      "Heatmap": {
+        "properties": {
+          "asset": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AssetRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "atlas_release": {
+            "type": "string"
+          },
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/HeatmapCell"
+            },
+            "type": "array"
+          },
+          "scope": {
+            "description": "`organisation` or `asset`.",
+            "type": "string"
+          },
+          "tactics": {
+            "items": {
+              "$ref": "#/components/schemas/HeatmapTactic"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "scope",
+          "atlas_release",
+          "tactics",
+          "cells"
+        ],
+        "type": "object"
+      },
+      "HeatmapCell": {
+        "description": "Organisation scope fills `applies`, `undetermined`, `defended`, `max_residual`; asset scope\nfills `status`, `residual`, `f`, `counted`. The other scope's fields are omitted.",
+        "properties": {
+          "applies": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "counted": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "defended": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "f": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "max_residual": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "parent_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "residual": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tactic_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "technique_id": {
+            "type": "string"
+          },
+          "undetermined": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "technique_id",
+          "name",
+          "tactic_ids"
+        ],
+        "type": "object"
+      },
+      "HeatmapTactic": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "position": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "position"
+        ],
+        "type": "object"
+      },
       "Invitation": {
         "properties": {
           "created_at": {
@@ -682,6 +1817,137 @@
           "created_at",
           "expires_at",
           "status"
+        ],
+        "type": "object"
+      },
+      "Items_CoverageItem": {
+        "properties": {
+          "items": {
+            "items": {
+              "properties": {
+                "controls_in_place": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "controls_relevant": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "defended": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "exposures": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "group": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "item_id": {
+                  "type": "string"
+                },
+                "mitigation_ids": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "status": {
+                  "description": "`covered`, `partial`, `gap` or `not_relevant`.",
+                  "type": "string"
+                },
+                "technique_ids": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "item_id",
+                "title",
+                "status",
+                "exposures",
+                "defended",
+                "controls_relevant",
+                "controls_in_place",
+                "technique_ids",
+                "mitigation_ids"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "Items_CrosswalkSummary": {
+        "properties": {
+          "items": {
+            "items": {
+              "properties": {
+                "entries_count": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "fingerprint": {
+                  "type": "string"
+                },
+                "framework": {
+                  "$ref": "#/components/schemas/Framework"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "items_count": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "licence": {
+                  "type": "string"
+                },
+                "signed": {
+                  "type": "boolean"
+                },
+                "summary": {
+                  "$ref": "#/components/schemas/CoverageSummary"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "version",
+                "title",
+                "framework",
+                "licence",
+                "signed",
+                "fingerprint",
+                "items_count",
+                "entries_count",
+                "summary"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
         ],
         "type": "object"
       },
@@ -790,6 +2056,163 @@
         ],
         "type": "object"
       },
+      "Items_TrendPoint": {
+        "properties": {
+          "items": {
+            "items": {
+              "properties": {
+                "acceptances_active": {
+                  "format": "int32",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "assets_assessed": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "assets_total": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "blockers": {
+                  "format": "int32",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "bucket_start": {
+                  "format": "date",
+                  "type": "string"
+                },
+                "controls_implemented": {
+                  "format": "int32",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "controls_not_applicable": {
+                  "format": "int32",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "controls_relevant": {
+                  "format": "int32",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "controls_verified": {
+                  "format": "int32",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "created_at": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "potential_score_total": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "rating_counts": {},
+                "rule_set": {
+                  "$ref": "#/components/schemas/RuleSetRef"
+                },
+                "rules_changed": {
+                  "type": "boolean"
+                },
+                "score_total": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "scoring_changed": {
+                  "type": "boolean"
+                },
+                "scoring_version": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "snapshot_id": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "bucket_start",
+                "snapshot_id",
+                "created_at",
+                "assets_total",
+                "assets_assessed",
+                "score_total",
+                "potential_score_total",
+                "rating_counts",
+                "scoring_version",
+                "rule_set",
+                "scoring_changed",
+                "rules_changed"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "LinkChange": {
+        "properties": {
+          "change": {
+            "description": "`added` or `removed`.",
+            "type": "string"
+          },
+          "from_asset_id": {
+            "type": "string"
+          },
+          "rel": {
+            "type": "string"
+          },
+          "to_asset_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "from_asset_id",
+          "rel",
+          "to_asset_id",
+          "change"
+        ],
+        "type": "object"
+      },
+      "LinkReq": {
+        "additionalProperties": false,
+        "description": "`POST /controls/{id}/evidence/link`.",
+        "properties": {
+          "title": {
+            "description": "1 to 200 characters.",
+            "type": "string"
+          },
+          "url": {
+            "description": "`https://` only, at most 2,048 characters, no user-info part.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "url"
+        ],
+        "type": "object"
+      },
       "Member": {
         "properties": {
           "created_at": {
@@ -868,6 +2291,21 @@
         ],
         "type": "object"
       },
+      "MitigationRef": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
       "MitigationRow": {
         "properties": {
           "categories": {
@@ -894,6 +2332,37 @@
           "name",
           "categories",
           "lifecycle_phases"
+        ],
+        "type": "object"
+      },
+      "NewAcceptanceReq": {
+        "additionalProperties": false,
+        "description": "`POST /risk-acceptances`.",
+        "properties": {
+          "asset_id": {
+            "description": "A live asset.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "expires_on": {
+            "description": "Tomorrow to today + 365 (UTC).",
+            "format": "date",
+            "type": "string"
+          },
+          "reason": {
+            "description": "20 to 2,000 characters.",
+            "type": "string"
+          },
+          "technique_id": {
+            "description": "A technique in the asset's latest profile.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "asset_id",
+          "technique_id",
+          "reason",
+          "expires_on"
         ],
         "type": "object"
       },
@@ -997,6 +2466,77 @@
         ],
         "type": "object"
       },
+      "NoteReq": {
+        "additionalProperties": false,
+        "description": "`POST /risk-acceptances/{id}/reject` and `/revoke`.",
+        "properties": {
+          "note": {
+            "description": "10 to 2,000 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "note"
+        ],
+        "type": "object"
+      },
+      "OrgFix": {
+        "properties": {
+          "assets": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "blockers_cleared": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "covers": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "gain": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "mitigation_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mitigation_id",
+          "name",
+          "blockers_cleared",
+          "gain",
+          "covers",
+          "assets"
+        ],
+        "type": "object"
+      },
+      "OrgReview": {
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/VerdictCounts"
+          },
+          "fixes": {
+            "items": {
+              "$ref": "#/components/schemas/OrgFix"
+            },
+            "type": "array"
+          },
+          "items": {
+            "$ref": "#/components/schemas/Page_ReviewItem"
+          }
+        },
+        "required": [
+          "counts",
+          "fixes",
+          "items"
+        ],
+        "type": "object"
+      },
       "Page_AssessmentSummary": {
         "properties": {
           "items": {
@@ -1067,6 +2607,86 @@
                 "potential_score",
                 "rating",
                 "potential_rating"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "Page_AssetChange": {
+        "properties": {
+          "items": {
+            "items": {
+              "properties": {
+                "asset": {
+                  "$ref": "#/components/schemas/AssetRef"
+                },
+                "controls": {
+                  "items": {
+                    "$ref": "#/components/schemas/ControlChange"
+                  },
+                  "type": "array"
+                },
+                "deleted": {
+                  "type": "boolean"
+                },
+                "facts": {
+                  "items": {
+                    "$ref": "#/components/schemas/FactChange"
+                  },
+                  "type": "array"
+                },
+                "from": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AssessmentSummary"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "links": {
+                  "items": {
+                    "$ref": "#/components/schemas/LinkChange"
+                  },
+                  "type": "array"
+                },
+                "techniques": {
+                  "items": {
+                    "$ref": "#/components/schemas/TechniqueChange"
+                  },
+                  "type": "array"
+                },
+                "to": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AssessmentSummary"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "asset",
+                "deleted",
+                "techniques",
+                "facts",
+                "links",
+                "controls"
               ],
               "type": "object"
             },
@@ -1333,6 +2953,262 @@
         ],
         "type": "object"
       },
+      "Page_Control": {
+        "properties": {
+          "items": {
+            "items": {
+              "properties": {
+                "asset": {
+                  "$ref": "#/components/schemas/AssetRef"
+                },
+                "created_at": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "due_on": {
+                  "format": "date",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "engine_state": {
+                  "description": "`not_recorded`, `implemented` or `verified` (K4).",
+                  "type": "string"
+                },
+                "evidence_count": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "implemented_at": {
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "implemented_by_user_id": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "mitigation": {
+                  "$ref": "#/components/schemas/MitigationRef"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "overdue": {
+                  "type": "boolean"
+                },
+                "owner": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/PersonRef"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "relevant": {
+                  "type": "boolean"
+                },
+                "reverify_due": {
+                  "type": "boolean"
+                },
+                "status": {
+                  "description": "`open`, `in_progress`, `implemented`, `verified` or `not_applicable`.",
+                  "type": "string"
+                },
+                "status_changed_at": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "techniques": {
+                  "description": "Only on `GET /controls/{id}`.",
+                  "items": {
+                    "$ref": "#/components/schemas/ControlTechnique"
+                  },
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "updated_at": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "verified_at": {
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "verified_by_user_id": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "asset",
+                "mitigation",
+                "status",
+                "engine_state",
+                "relevant",
+                "overdue",
+                "note",
+                "reverify_due",
+                "status_changed_at",
+                "evidence_count",
+                "created_at",
+                "updated_at"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "Page_Evidence": {
+        "properties": {
+          "items": {
+            "items": {
+              "properties": {
+                "content_type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "control_id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "created_at": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "created_by_token_id": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "created_by_user_id": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "file_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "kind": {
+                  "description": "`file` or `link`.",
+                  "type": "string"
+                },
+                "purged": {
+                  "type": "boolean"
+                },
+                "sha256": {
+                  "description": "Hex SHA-256 of the file.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "size_bytes": {
+                  "format": "int32",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "withdraw_reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "withdrawn_at": {
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "withdrawn_by_user_id": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "control_id",
+                "kind",
+                "title",
+                "created_at",
+                "purged"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
       "Page_Finding": {
         "properties": {
           "items": {
@@ -1553,6 +3429,200 @@
                 "name",
                 "categories",
                 "lifecycle_phases"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "Page_ReviewItem": {
+        "properties": {
+          "items": {
+            "items": {
+              "properties": {
+                "assessed_at": {
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "asset": {
+                  "$ref": "#/components/schemas/AssetRef"
+                },
+                "blockers": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "potential": {
+                  "format": "int32",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "potential_rating": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "rating": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "reasons_count": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "score": {
+                  "format": "int32",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "stale_facts": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "verdict": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "asset",
+                "verdict",
+                "reasons_count",
+                "blockers",
+                "stale_facts"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "Page_RiskAcceptance": {
+        "properties": {
+          "items": {
+            "items": {
+              "properties": {
+                "asset": {
+                  "$ref": "#/components/schemas/AssetRef"
+                },
+                "decided_at": {
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "decided_by": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/PersonRef"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "decision_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "expires_on": {
+                  "format": "date",
+                  "type": "string"
+                },
+                "expiring_soon": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "requested_at": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "requested_by": {
+                  "$ref": "#/components/schemas/PersonRef"
+                },
+                "revoke_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "revoked_at": {
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "revoked_by": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/PersonRef"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "description": "`requested`, `active`, `expired`, `rejected` or `revoked`.",
+                  "type": "string"
+                },
+                "technique_id": {
+                  "type": "string"
+                },
+                "technique_name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "asset",
+                "technique_id",
+                "technique_name",
+                "reason",
+                "expires_on",
+                "status",
+                "expiring_soon",
+                "requested_by",
+                "requested_at"
               ],
               "type": "object"
             },
@@ -1848,6 +3918,25 @@
         ],
         "type": "object"
       },
+      "PersonRef": {
+        "properties": {
+          "display_name": {
+            "description": "`null` when the person has left the tenant.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
       "Problem": {
         "description": "Problem Details body.",
         "properties": {
@@ -1953,6 +4042,81 @@
         ],
         "type": "object"
       },
+      "ProgressReq": {
+        "additionalProperties": false,
+        "description": "`POST /controls/{id}/progress`.",
+        "properties": {
+          "status": {
+            "description": "`open`, `in_progress` or `implemented`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      },
+      "Reason": {
+        "properties": {
+          "acceptance_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "code": {
+            "description": "`blocker`, `accepted_blocker`, `possible_blocker`, `assumed_sensitivity`,\n`stale_profile`, `rules_unsigned` or `stale_facts`; other fields by code (handoff S1).",
+            "type": "string"
+          },
+          "count": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "expires_on": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "oldest_days": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "residual": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "technique_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
       "RedirectTo": {
         "properties": {
           "redirect_to": {
@@ -2033,6 +4197,103 @@
         "required": [
           "status",
           "by"
+        ],
+        "type": "object"
+      },
+      "RiskAcceptance": {
+        "properties": {
+          "asset": {
+            "$ref": "#/components/schemas/AssetRef"
+          },
+          "decided_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "decided_by": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PersonRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decision_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "expires_on": {
+            "format": "date",
+            "type": "string"
+          },
+          "expiring_soon": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "requested_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "requested_by": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "revoke_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revoked_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revoked_by": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PersonRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "description": "`requested`, `active`, `expired`, `rejected` or `revoked`.",
+            "type": "string"
+          },
+          "technique_id": {
+            "type": "string"
+          },
+          "technique_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "asset",
+          "technique_id",
+          "technique_name",
+          "reason",
+          "expires_on",
+          "status",
+          "expiring_soon",
+          "requested_by",
+          "requested_at"
         ],
         "type": "object"
       },
@@ -2361,6 +4622,22 @@
         ],
         "type": "object"
       },
+      "StatusResidual": {
+        "properties": {
+          "residual": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "residual"
+        ],
+        "type": "object"
+      },
       "Tactic": {
         "properties": {
           "description": {
@@ -2382,6 +4659,46 @@
           "name",
           "description",
           "position"
+        ],
+        "type": "object"
+      },
+      "TechniqueChange": {
+        "properties": {
+          "change": {
+            "description": "`added`, `removed` or `changed`.",
+            "type": "string"
+          },
+          "from": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StatusResidual"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "technique_id": {
+            "type": "string"
+          },
+          "to": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StatusResidual"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "technique_id",
+          "name",
+          "change"
         ],
         "type": "object"
       },
@@ -2678,11 +4995,170 @@
           "scopes"
         ],
         "type": "object"
+      },
+      "TrendPoint": {
+        "properties": {
+          "acceptances_active": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "assets_assessed": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "assets_total": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "blockers": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "bucket_start": {
+            "format": "date",
+            "type": "string"
+          },
+          "controls_implemented": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "controls_not_applicable": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "controls_relevant": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "controls_verified": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "potential_score_total": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "rating_counts": {},
+          "rule_set": {
+            "$ref": "#/components/schemas/RuleSetRef"
+          },
+          "rules_changed": {
+            "type": "boolean"
+          },
+          "score_total": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "scoring_changed": {
+            "type": "boolean"
+          },
+          "scoring_version": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "snapshot_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bucket_start",
+          "snapshot_id",
+          "created_at",
+          "assets_total",
+          "assets_assessed",
+          "score_total",
+          "potential_score_total",
+          "rating_counts",
+          "scoring_version",
+          "rule_set",
+          "scoring_changed",
+          "rules_changed"
+        ],
+        "type": "object"
+      },
+      "Unmapped": {
+        "properties": {
+          "item": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "item",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "VerdictCounts": {
+        "properties": {
+          "conditional": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "go": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "no_go": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "not_assessed": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "go",
+          "conditional",
+          "no_go",
+          "not_assessed"
+        ],
+        "type": "object"
+      },
+      "WithdrawReq": {
+        "additionalProperties": false,
+        "description": "`POST /evidence/{id}/withdraw`.",
+        "properties": {
+          "reason": {
+            "description": "10 to 500 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
       }
     }
   },
   "info": {
-    "description": "AEGIS phase 1 API (handoff C7).",
+    "description": "AEGIS API (phase 1 handoff C7, phase 2 handoff Part A).",
     "license": {
       "name": ""
     },
@@ -3828,6 +6304,118 @@
         "x-aegis-permission": "assets:write"
       }
     },
+    "/api/v1/assets/{id}/attributes/confirm": {
+      "post": {
+        "operationId": "confirm",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Confirmed"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "404": {},
+          "413": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`payload_too_large`"
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unsupported_media_type`"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`validation_failed`"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "assets"
+        ],
+        "x-aegis-permission": "assets:write"
+      }
+    },
     "/api/v1/assets/{id}/links": {
       "get": {
         "operationId": "list_links",
@@ -3999,6 +6587,89 @@
         },
         "tags": [
           "assessments"
+        ],
+        "x-aegis-permission": "assessments:read"
+      }
+    },
+    "/api/v1/assets/{id}/review": {
+      "get": {
+        "operationId": "asset_review",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "1 to 50, default 10.",
+            "in": "query",
+            "name": "fixes_limit",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetReview"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "404": {},
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "review"
         ],
         "x-aegis-permission": "assessments:read"
       }
@@ -4914,6 +7585,154 @@
         "x-aegis-permission": "audit:read"
       }
     },
+    "/api/v1/audit-log/export.csv": {
+      "get": {
+        "operationId": "audit_csv",
+        "parameters": [
+          {
+            "description": "Action, for example `asset.create`.",
+            "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Acting user.",
+            "in": "query",
+            "name": "actor_id",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Target type.",
+            "in": "query",
+            "name": "target_type",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Target ID.",
+            "in": "query",
+            "name": "target_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "`success`, `denied` or `failed`.",
+            "in": "query",
+            "name": "outcome",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "From (inclusive).",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "To (exclusive).",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Cursor.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Limit.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {}
+            },
+            "description": "CSV, UTF-8 with BOM"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "422": {
+            "description": "`too_many_rows`"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "audit"
+        ],
+        "x-aegis-permission": "audit:read"
+      }
+    },
     "/api/v1/auth/callback": {
       "get": {
         "operationId": "callback",
@@ -5123,6 +7942,1480 @@
         "x-aegis-permission": "public"
       }
     },
+    "/api/v1/compare": {
+      "get": {
+        "operationId": "compare",
+        "parameters": [
+          {
+            "description": "Earlier date.",
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Later date.",
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "description": "One asset.",
+            "in": "query",
+            "name": "asset_id",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Default `true`.",
+            "in": "query",
+            "name": "changed_only",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Cursor.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "1 to 50, default 20.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comparison"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "404": {},
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "review"
+        ],
+        "x-aegis-permission": "assessments:read"
+      }
+    },
+    "/api/v1/controls": {
+      "get": {
+        "operationId": "list_controls",
+        "parameters": [
+          {
+            "description": "Asset; the list is then in that asset's fix-first order.",
+            "in": "query",
+            "name": "asset_id",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "`open`, `in_progress`, `implemented`, `verified` or `not_applicable`.",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Owner.",
+            "in": "query",
+            "name": "owner_user_id",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "ATLAS mitigation ID.",
+            "in": "query",
+            "name": "mitigation_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Due date passed and status `open` or `in_progress`.",
+            "in": "query",
+            "name": "overdue",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Default `true`; `false` lists controls no longer needed.",
+            "in": "query",
+            "name": "relevant",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Cursor.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Limit.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_Control"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "controls"
+        ],
+        "x-aegis-permission": "controls:read"
+      }
+    },
+    "/api/v1/controls/{id}": {
+      "get": {
+        "operationId": "get_control",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Control"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "404": {},
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "controls"
+        ],
+        "x-aegis-permission": "controls:read"
+      },
+      "patch": {
+        "operationId": "patch_control",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ControlPatchReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Control"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "description": "`person_required` (tokens cannot verify)"
+          },
+          "404": {},
+          "409": {
+            "description": "`invalid_transition`, `evidence_required` or `same_person`"
+          },
+          "413": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`payload_too_large`"
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unsupported_media_type`"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`validation_failed`"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "controls"
+        ],
+        "x-aegis-permission": "controls:write"
+      }
+    },
+    "/api/v1/controls/{id}/evidence": {
+      "get": {
+        "operationId": "list_evidence",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Include withdrawn items (default `false`).",
+            "in": "query",
+            "name": "include_withdrawn",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Cursor.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Limit.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_Evidence"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "404": {},
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "controls"
+        ],
+        "x-aegis-permission": "controls:read"
+      }
+    },
+    "/api/v1/controls/{id}/evidence/file": {
+      "post": {
+        "operationId": "upload_file",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/EvidenceUpload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evidence"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "404": {},
+          "409": {
+            "description": "`quota_exceeded`"
+          },
+          "413": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`payload_too_large`"
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unsupported_media_type`"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`validation_failed`"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "controls"
+        ],
+        "x-aegis-permission": "controls:implement"
+      }
+    },
+    "/api/v1/controls/{id}/evidence/link": {
+      "post": {
+        "operationId": "add_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evidence"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "404": {},
+          "409": {
+            "description": "`quota_exceeded`"
+          },
+          "413": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`payload_too_large`"
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unsupported_media_type`"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`validation_failed`"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "controls"
+        ],
+        "x-aegis-permission": "controls:implement"
+      }
+    },
+    "/api/v1/controls/{id}/progress": {
+      "post": {
+        "operationId": "progress",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgressReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Control"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "404": {},
+          "409": {
+            "description": "`invalid_transition` or `evidence_required`"
+          },
+          "413": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`payload_too_large`"
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unsupported_media_type`"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`validation_failed`"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "controls"
+        ],
+        "x-aegis-permission": "controls:implement"
+      }
+    },
+    "/api/v1/crosswalks": {
+      "get": {
+        "operationId": "crosswalks",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Items_CrosswalkSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "crosswalks"
+        ],
+        "x-aegis-permission": "controls:read"
+      }
+    },
+    "/api/v1/crosswalks/{id}": {
+      "get": {
+        "operationId": "crosswalk",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Crosswalk"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "404": {},
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "crosswalks"
+        ],
+        "x-aegis-permission": "controls:read"
+      }
+    },
+    "/api/v1/crosswalks/{id}/coverage": {
+      "get": {
+        "operationId": "coverage",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Items_CoverageItem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "404": {},
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "crosswalks"
+        ],
+        "x-aegis-permission": "controls:read"
+      }
+    },
+    "/api/v1/evidence/{id}/content": {
+      "delete": {
+        "operationId": "purge",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "404": {},
+          "409": {
+            "description": "`not_withdrawn`"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "controls"
+        ],
+        "x-aegis-permission": "tenant:configure"
+      },
+      "get": {
+        "operationId": "download",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {}
+            },
+            "description": "The file, as an attachment"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "404": {},
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "controls"
+        ],
+        "x-aegis-permission": "controls:read"
+      }
+    },
+    "/api/v1/evidence/{id}/withdraw": {
+      "post": {
+        "operationId": "withdraw",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithdrawReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evidence"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "404": {},
+          "409": {
+            "description": "`already_withdrawn` or `evidence_required`"
+          },
+          "413": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`payload_too_large`"
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unsupported_media_type`"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`validation_failed`"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "controls"
+        ],
+        "x-aegis-permission": "controls:write"
+      }
+    },
+    "/api/v1/exports/navigator-layer.json": {
+      "get": {
+        "operationId": "navigator",
+        "parameters": [
+          {
+            "description": "One asset instead of the organisation.",
+            "in": "query",
+            "name": "asset_id",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {}
+            },
+            "description": "ATLAS Navigator layer"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "404": {},
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "reports"
+        ],
+        "x-aegis-permission": "reports:export"
+      }
+    },
+    "/api/v1/exports/{kind}.csv": {
+      "get": {
+        "operationId": "export_csv",
+        "parameters": [
+          {
+            "description": "`assets`, `findings`, `controls`, `risk_acceptances` or `framework_coverage`",
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {}
+            },
+            "description": "CSV, UTF-8 with BOM"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "404": {},
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "reports"
+        ],
+        "x-aegis-permission": "reports:export"
+      }
+    },
     "/api/v1/findings": {
       "get": {
         "operationId": "findings",
@@ -5238,6 +9531,79 @@
         },
         "tags": [
           "assessments"
+        ],
+        "x-aegis-permission": "assessments:read"
+      }
+    },
+    "/api/v1/heatmap": {
+      "get": {
+        "operationId": "heatmap",
+        "parameters": [
+          {
+            "description": "One asset instead of the organisation.",
+            "in": "query",
+            "name": "asset_id",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Heatmap"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "404": {},
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "review"
         ],
         "x-aegis-permission": "assessments:read"
       }
@@ -5761,6 +10127,795 @@
           "tenant"
         ],
         "x-aegis-permission": "members:manage"
+      }
+    },
+    "/api/v1/reports/assets/{id}.pdf": {
+      "get": {
+        "operationId": "asset_pdf",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "PDF report"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "404": {},
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "reports"
+        ],
+        "x-aegis-permission": "reports:export"
+      }
+    },
+    "/api/v1/reports/organisation.pdf": {
+      "get": {
+        "operationId": "organisation_pdf",
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "PDF report"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "reports"
+        ],
+        "x-aegis-permission": "reports:export"
+      }
+    },
+    "/api/v1/review": {
+      "get": {
+        "operationId": "org_review",
+        "parameters": [
+          {
+            "description": "`go`, `conditional`, `no_go` or `not_assessed`.",
+            "in": "query",
+            "name": "verdict",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "1 to 50, default 10.",
+            "in": "query",
+            "name": "fixes_limit",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Cursor.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Limit.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgReview"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "review"
+        ],
+        "x-aegis-permission": "assessments:read"
+      }
+    },
+    "/api/v1/risk-acceptances": {
+      "get": {
+        "operationId": "list",
+        "parameters": [
+          {
+            "description": "Effective status: `requested`, `active`, `expired`, `rejected` or `revoked`.",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Asset.",
+            "in": "query",
+            "name": "asset_id",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Technique.",
+            "in": "query",
+            "name": "technique_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "1 to 90: active acceptances ending within this many days, ordered by `expires_on`.",
+            "in": "query",
+            "name": "expiring_within_days",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Cursor.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Limit.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_RiskAcceptance"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "risk"
+        ],
+        "x-aegis-permission": "controls:read"
+      },
+      "post": {
+        "operationId": "request",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewAcceptanceReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskAcceptance"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "404": {},
+          "409": {
+            "description": "`already_active`"
+          },
+          "413": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`payload_too_large`"
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unsupported_media_type`"
+          },
+          "422": {
+            "description": "`not_in_profile` or `validation_failed`"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "risk"
+        ],
+        "x-aegis-permission": "risk:request"
+      }
+    },
+    "/api/v1/risk-acceptances/{id}/approve": {
+      "post": {
+        "operationId": "approve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskAcceptance"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "404": {},
+          "409": {
+            "description": "`not_open` or `self_approval`"
+          },
+          "413": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`payload_too_large`"
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unsupported_media_type`"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`validation_failed`"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "risk"
+        ],
+        "x-aegis-permission": "risk:approve"
+      }
+    },
+    "/api/v1/risk-acceptances/{id}/reject": {
+      "post": {
+        "operationId": "reject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskAcceptance"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "404": {},
+          "409": {
+            "description": "`not_open`"
+          },
+          "413": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`payload_too_large`"
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unsupported_media_type`"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`validation_failed`"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "risk"
+        ],
+        "x-aegis-permission": "risk:approve"
+      }
+    },
+    "/api/v1/risk-acceptances/{id}/revoke": {
+      "post": {
+        "operationId": "revoke",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskAcceptance"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "404": {},
+          "409": {
+            "description": "`not_open`"
+          },
+          "413": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`payload_too_large`"
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unsupported_media_type`"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`validation_failed`"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "risk"
+        ],
+        "x-aegis-permission": "risk:request"
       }
     },
     "/api/v1/rule-set": {
@@ -6488,6 +11643,97 @@
           "tokens"
         ],
         "x-aegis-permission": "tokens:own"
+      }
+    },
+    "/api/v1/trends": {
+      "get": {
+        "operationId": "trends",
+        "parameters": [
+          {
+            "description": "Default 90 days ago.",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Default today; at most 3 years after `from`.",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "description": "`day`, `week` (default) or `month`.",
+            "in": "query",
+            "name": "bucket",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Items_TrendPoint"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`unauthenticated`"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`forbidden` or `csrf_failed`"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`rate_limited`"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "`internal`"
+          }
+        },
+        "tags": [
+          "review"
+        ],
+        "x-aegis-permission": "assessments:read"
       }
     },
     "/api/v1/vocabulary": {

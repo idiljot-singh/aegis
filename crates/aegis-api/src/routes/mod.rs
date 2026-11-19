@@ -4,6 +4,10 @@
 pub mod assets;
 pub mod auth_routes;
 pub mod catalog;
+pub mod controls;
+pub mod reports;
+pub mod review;
+pub mod risk;
 pub mod tenant;
 
 use aegis_db::{Page, PageReq, TenantTx};

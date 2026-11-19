@@ -125,6 +125,10 @@ impl ApiError {
         e.retry_after = Some(secs.max(1));
         e
     }
+    /// 501, for operations whose `aegis-db` or `aegis-engine` part has not merged yet.
+    pub fn not_implemented() -> Self {
+        Self::new(StatusCode::NOT_IMPLEMENTED, "not_implemented")
+    }
     /// 500; the cause is logged, never sent.
     pub fn internal(cause: &dyn std::fmt::Display) -> Self {
         tracing::error!(error = %crate::log_safe(&cause.to_string()), "internal error");
@@ -149,6 +153,8 @@ fn title(code: &str) -> &'static str {
         "uri_too_long" => "URI too long",
         "method_not_allowed" => "Method not allowed",
         "internal" => "Internal error",
+        "not_implemented" => "Not implemented yet",
+        "person_required" => "A signed-in person is required",
         _ => "Conflict",
     }
 }
