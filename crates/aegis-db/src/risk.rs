@@ -186,10 +186,11 @@ pub async fn request_acceptance(
     let who = person(actor)?;
     check_note(&n.reason, 20, "reason")?;
     // 1
-    let live: i64 = sqlx::query_scalar("SELECT count(*) FROM assets WHERE id = $1 AND deleted_at IS NULL")
-        .bind(n.asset_id)
-        .fetch_one(tx.conn())
-        .await?;
+    let live: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM assets WHERE id = $1 AND deleted_at IS NULL")
+            .bind(n.asset_id)
+            .fetch_one(tx.conn())
+            .await?;
     if live == 0 {
         return Err(DbError::NotFound);
     }
@@ -203,7 +204,10 @@ pub async fn request_acceptance(
     .fetch_one(tx.conn())
     .await?;
     if !in_profile {
-        return Err(DbError::invalid("not_in_profile", "technique is not in the asset's latest profile"));
+        return Err(DbError::invalid(
+            "not_in_profile",
+            "technique is not in the asset's latest profile",
+        ));
     }
     // 3
     let today: NaiveDate = sqlx::query_scalar(sqlx::AssertSqlSafe(format!("SELECT {TODAY}")))
@@ -241,7 +245,16 @@ pub async fn request_acceptance(
     .execute(tx.conn())
     .await
     .map_err(|e| unique_to(e, "risk_acceptances_one_request", "already_active"))?;
-    audit_one(tx, actor, AuditAction::RiskRequest, id, n.asset_id, &n.technique_id, n.expires_on).await?;
+    audit_one(
+        tx,
+        actor,
+        AuditAction::RiskRequest,
+        id,
+        n.asset_id,
+        &n.technique_id,
+        n.expires_on,
+    )
+    .await?;
     get_acceptance(tx, id).await
 }
 
@@ -254,14 +267,19 @@ struct Open {
 }
 
 async fn lock(tx: &mut TenantTx<'_>, id: Uuid) -> Result<Open, DbError> {
-    let (asset_id, technique_id, expires_on, requested_by, status): (Uuid, String, NaiveDate, Uuid, String) =
-        sqlx::query_as(
-            "SELECT asset_id, technique_id, expires_on, requested_by_user_id, status
+    let (asset_id, technique_id, expires_on, requested_by, status): (
+        Uuid,
+        String,
+        NaiveDate,
+        Uuid,
+        String,
+    ) = sqlx::query_as(
+        "SELECT asset_id, technique_id, expires_on, requested_by_user_id, status
              FROM risk_acceptances WHERE id = $1 FOR UPDATE",
-        )
-        .bind(id)
-        .fetch_one(tx.conn())
-        .await?;
+    )
+    .bind(id)
+    .fetch_one(tx.conn())
+    .await?;
     Ok(Open {
         asset_id,
         technique_id,
@@ -282,7 +300,10 @@ async fn decide(
     if let Some(n) = note {
         check_note(n, if approve { 0 } else { 10 }, "note")?;
     } else if !approve {
-        return Err(DbError::invalid("validation_failed", "note: 10 to 2000 characters"));
+        return Err(DbError::invalid(
+            "validation_failed",
+            "note: 10 to 2000 characters",
+        ));
     }
     let o = lock(tx, id).await?;
     // 4
@@ -308,7 +329,16 @@ async fn decide(
     } else {
         AuditAction::RiskReject
     };
-    audit_one(tx, actor, action, id, o.asset_id, &o.technique_id, o.expires_on).await?;
+    audit_one(
+        tx,
+        actor,
+        action,
+        id,
+        o.asset_id,
+        &o.technique_id,
+        o.expires_on,
+    )
+    .await?;
     get_acceptance(tx, id).await
 }
 
@@ -363,7 +393,16 @@ pub async fn revoke(
     .bind(note)
     .execute(tx.conn())
     .await?;
-    audit_one(tx, actor, AuditAction::RiskRevoke, id, o.asset_id, &o.technique_id, o.expires_on).await?;
+    audit_one(
+        tx,
+        actor,
+        AuditAction::RiskRevoke,
+        id,
+        o.asset_id,
+        &o.technique_id,
+        o.expires_on,
+    )
+    .await?;
     get_acceptance(tx, id).await
 }
 

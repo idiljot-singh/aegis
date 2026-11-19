@@ -196,8 +196,10 @@ pub async fn control_states_for_many(
     .bind(asset_ids)
     .fetch_all(tx.conn())
     .await?;
-    let mut out: BTreeMap<Uuid, ControlStates> =
-        asset_ids.iter().map(|a| (*a, ControlStates::new())).collect();
+    let mut out: BTreeMap<Uuid, ControlStates> = asset_ids
+        .iter()
+        .map(|a| (*a, ControlStates::new()))
+        .collect();
     for (asset, mitigation, status, verified_at) in rows {
         if let Some(s) = engine_state(&status, verified_at, now, days) {
             out.entry(asset).or_default().insert(mitigation, s);
@@ -305,10 +307,13 @@ fn to_control(r: ControlRow, now: DateTime<Utc>) -> Result<Control, DbError> {
 
 /// One control with the techniques of the asset's latest profile it defends against.
 pub async fn get_control(tx: &mut TenantTx<'_>, id: Uuid) -> Result<Control, DbError> {
-    let r: ControlRow = sqlx::query_as(sqlx::AssertSqlSafe(format!("{} WHERE c.id = $1", select_controls())))
-        .bind(id)
-        .fetch_one(tx.conn())
-        .await?;
+    let r: ControlRow = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+        "{} WHERE c.id = $1",
+        select_controls()
+    )))
+    .bind(id)
+    .fetch_one(tx.conn())
+    .await?;
     let (asset_id, mitigation) = (r.asset_id, r.mitigation_id.clone());
     let mut c = to_control(r, Utc::now())?;
     let techs: Vec<(String, String, String, i32)> = sqlx::query_as(
@@ -452,7 +457,10 @@ pub async fn set_control_status(
     if let Some(n) = &patch.note
         && note_len(n) > 2000
     {
-        return Err(DbError::invalid("validation_failed", "note: at most 2000 characters"));
+        return Err(DbError::invalid(
+            "validation_failed",
+            "note: at most 2000 characters",
+        ));
     }
     // 1
     if moving && !transition_allowed(route, from, to) {
@@ -477,7 +485,8 @@ pub async fn set_control_status(
             return Err(DbError::Forbidden("person_required"));
         }
         // 4
-        if actor.user_id.map(|u| u.0) == cur.implemented_by_user_id && cur.implemented_by_user_id.is_some()
+        if actor.user_id.map(|u| u.0) == cur.implemented_by_user_id
+            && cur.implemented_by_user_id.is_some()
         {
             return Err(DbError::Conflict("same_person"));
         }
@@ -488,14 +497,27 @@ pub async fn set_control_status(
             || (to == ControlStatus::Open
                 && matches!(
                     from,
-                    ControlStatus::Implemented | ControlStatus::Verified | ControlStatus::NotApplicable
+                    ControlStatus::Implemented
+                        | ControlStatus::Verified
+                        | ControlStatus::NotApplicable
                 )));
-    if needs_note && !patch.note.as_deref().is_some_and(|n| (20..=2000).contains(&note_len(n))) {
-        return Err(DbError::invalid("validation_failed", "note: 20 to 2000 characters"));
+    if needs_note
+        && !patch
+            .note
+            .as_deref()
+            .is_some_and(|n| (20..=2000).contains(&note_len(n)))
+    {
+        return Err(DbError::invalid(
+            "validation_failed",
+            "note: 20 to 2000 characters",
+        ));
     }
     let new_note = patch.note.clone().unwrap_or_else(|| cur.note.clone());
     if to == ControlStatus::NotApplicable && note_len(&new_note) < 20 {
-        return Err(DbError::invalid("validation_failed", "note: 20 to 2000 characters"));
+        return Err(DbError::invalid(
+            "validation_failed",
+            "note: 20 to 2000 characters",
+        ));
     }
     // 6
     if let Some(Some(owner)) = patch.owner_user_id {
@@ -512,7 +534,11 @@ pub async fn set_control_status(
     let days: i32 = sqlx::query_scalar("SELECT verification_valid_days FROM tenants")
         .fetch_one(tx.conn())
         .await?;
-    let person = if is_person { actor.user_id.map(|u| u.0) } else { None };
+    let person = if is_person {
+        actor.user_id.map(|u| u.0)
+    } else {
+        None
+    };
     let (mut imp_at, mut imp_by, mut ver_at, mut ver_by) = (
         cur.implemented_at,
         cur.implemented_by_user_id,
@@ -534,8 +560,11 @@ pub async fn set_control_status(
             ControlStatus::InProgress => {}
         }
     }
-    let (status_changed_at, status_changed_by): (Option<DateTime<Utc>>, Option<Uuid>) =
-        if moving { (Some(now), person) } else { (None, None) };
+    let (status_changed_at, status_changed_by): (Option<DateTime<Utc>>, Option<Uuid>) = if moving {
+        (Some(now), person)
+    } else {
+        (None, None)
+    };
     sqlx::query(
         "UPDATE controls SET status = $2, note = $3,
            owner_user_id = CASE WHEN $4 THEN $5 ELSE owner_user_id END,
@@ -585,12 +614,11 @@ pub async fn set_control_status(
     let before = engine_state(from.as_str(), cur.verified_at, now, days);
     let after = engine_state(to.as_str(), ver_at, now, days);
     if before != after {
-        let assessed: bool = sqlx::query_scalar(
-            "SELECT EXISTS (SELECT 1 FROM assessments WHERE asset_id = $1)",
-        )
-        .bind(cur.asset_id)
-        .fetch_one(tx.conn())
-        .await?;
+        let assessed: bool =
+            sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM assessments WHERE asset_id = $1)")
+                .bind(cur.asset_id)
+                .fetch_one(tx.conn())
+                .await?;
         if assessed {
             // Does not recurse: run_assessment writes `relevant` and new `open` controls only.
             assessments::run_assessment(tx, engine, cur.asset_id, Trigger::ControlChange, actor)

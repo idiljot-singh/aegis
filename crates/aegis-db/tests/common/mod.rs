@@ -10,12 +10,12 @@ use std::time::Duration;
 use aegis_db::assessments::{self, Trigger};
 use aegis_db::assets::{self, NewAsset, Source};
 use aegis_db::authz::{Role, Scope};
-use aegis_db::{evidence, risk};
 use aegis_db::engine::{ControlStates, Engine, EngineRun, EngineState, FindingRow, RuleSetInfo};
 use aegis_db::pre_auth::{Identity, RequestInfo};
 use aegis_db::sessions::{self, NewSession};
 use aegis_db::tokens::{self, NewToken};
 use aegis_db::{Actor, ActorKind, Db, DbOptions, OwnerDb, TenantId, TokenId, UserId};
+use aegis_db::{evidence, risk};
 use secrecy::SecretString;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -133,7 +133,7 @@ impl Engine for FakeEngine {
             .map(|s| {
                 json!({
                     "technique_id": "AML.T0051", "status": s, "severity": "high",
-                    "score": { "family": "AML.T0051", "inherent": 40, "f": f, "residual": (40 * f + 3) / 4,
+                    "score": { "family": "AML.T0051", "inherent": 40, "f": f, "residual": (40 * f).div_ceil(4),
                                "counted": true, "d_assumed": false },
                     "mitigations": [{ "id": "AML.M0019" }, { "id": "AML.M0020" }],
                 })

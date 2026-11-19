@@ -161,7 +161,10 @@ pub async fn update_tenant_settings(
         ("verification_valid_days", verification_valid_days),
     ] {
         if v.is_some_and(|d| !(30..=730).contains(&d)) {
-            return Err(DbError::invalid("validation_failed", format!("{field}: 30 to 730")));
+            return Err(DbError::invalid(
+                "validation_failed",
+                format!("{field}: 30 to 730"),
+            ));
         }
     }
     let old = get_tenant(tx).await?;

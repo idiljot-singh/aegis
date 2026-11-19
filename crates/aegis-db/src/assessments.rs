@@ -259,8 +259,13 @@ pub(crate) async fn build_input_graphs(
     }
 
     // Per focus asset: the assets and links of its neighbourhood.
-    let mut per_focus: BTreeMap<Uuid, (BTreeMap<Uuid, (String, String)>, BTreeSet<(Uuid, String, Uuid)>)> =
-        BTreeMap::new();
+    let mut per_focus: BTreeMap<
+        Uuid,
+        (
+            BTreeMap<Uuid, (String, String)>,
+            BTreeSet<(Uuid, String, Uuid)>,
+        ),
+    > = BTreeMap::new();
     for r in focus_refs {
         let mut assets: BTreeMap<Uuid, (String, String)> = BTreeMap::new();
         assets.insert(r.id, (r.asset_type, r.name));
@@ -272,12 +277,7 @@ pub(crate) async fn build_input_graphs(
             }
         };
         hop(r.id, &mut assets);
-        let step: BTreeSet<Uuid> = out
-            .get(&r.id)
-            .into_iter()
-            .flatten()
-            .map(|l| l.1)
-            .collect();
+        let step: BTreeSet<Uuid> = out.get(&r.id).into_iter().flatten().map(|l| l.1).collect();
         for s in step {
             hop(s, &mut assets);
         }
@@ -418,7 +418,11 @@ pub async fn run_assessment(
     .await?;
 
     // 5a: one queryable row per technique of the profile.
-    let techniques = run.output.get("techniques").cloned().unwrap_or_else(|| json!([]));
+    let techniques = run
+        .output
+        .get("techniques")
+        .cloned()
+        .unwrap_or_else(|| json!([]));
     sqlx::query(
         "INSERT INTO assessment_techniques (assessment_id, asset_id, technique_id, family, status,
            severity, inherent, f, residual, counted, d_assumed, atlas_release)
@@ -529,7 +533,10 @@ pub async fn run_assessment(
     get_summary(tx, id).await
 }
 
-pub(crate) async fn get_summary(tx: &mut TenantTx<'_>, id: Uuid) -> Result<AssessmentSummary, DbError> {
+pub(crate) async fn get_summary(
+    tx: &mut TenantTx<'_>,
+    id: Uuid,
+) -> Result<AssessmentSummary, DbError> {
     let r: SummaryRow = sqlx::query_as(
         "SELECT a.id, a.asset_id, s.type AS asset_type, s.name AS asset_name, a.created_at, a.trigger,
                 r.id AS rs_id, r.version AS rs_version, a.rule_bundle_sha256, a.rules_signed,

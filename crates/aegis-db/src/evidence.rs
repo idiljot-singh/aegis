@@ -130,7 +130,10 @@ pub fn new_evidence_id() -> Uuid {
 
 fn title_ok(t: &str) -> Result<(), DbError> {
     if t.trim().is_empty() || t.chars().count() > 200 {
-        return Err(DbError::invalid("validation_failed", "title: 1 to 200 characters"));
+        return Err(DbError::invalid(
+            "validation_failed",
+            "title: 1 to 200 characters",
+        ));
     }
     Ok(())
 }
@@ -227,7 +230,10 @@ pub async fn add_file(
         || !(1..=MAX_FILE_BYTES).contains(&f.size_bytes)
         || f.ciphertext.len() < 17
     {
-        return Err(DbError::invalid("validation_failed", "file: name, type or size out of range"));
+        return Err(DbError::invalid(
+            "validation_failed",
+            "file: name, type or size out of range",
+        ));
     }
     lock_control_and_check_quota(tx, control_id).await?;
     // Two uploads cannot both pass the tenant quota.
@@ -371,7 +377,10 @@ pub async fn withdraw(
 ) -> Result<Evidence, DbError> {
     let n = reason.chars().count();
     if !(10..=500).contains(&n) {
-        return Err(DbError::invalid("validation_failed", "reason: 10 to 500 characters"));
+        return Err(DbError::invalid(
+            "validation_failed",
+            "reason: 10 to 500 characters",
+        ));
     }
     let (control_id, withdrawn_at, status): (Uuid, Option<DateTime<Utc>>, String) = sqlx::query_as(
         "SELECT e.control_id, e.withdrawn_at, c.status FROM evidence e
@@ -418,13 +427,17 @@ pub async fn withdraw(
 /// Delete the encrypted file of a withdrawn item and mark it purged (E5); metadata stays.
 /// `NotFound` for links and already purged files, `not_withdrawn` otherwise.
 pub async fn purge(tx: &mut TenantTx<'_>, actor: &Actor, id: Uuid) -> Result<(), DbError> {
-    let (kind, control_id, withdrawn_at, purged_at): (String, Uuid, Option<DateTime<Utc>>, Option<DateTime<Utc>>) =
-        sqlx::query_as(
-            "SELECT kind, control_id, withdrawn_at, purged_at FROM evidence WHERE id = $1 FOR UPDATE",
-        )
-        .bind(id)
-        .fetch_one(tx.conn())
-        .await?;
+    let (kind, control_id, withdrawn_at, purged_at): (
+        String,
+        Uuid,
+        Option<DateTime<Utc>>,
+        Option<DateTime<Utc>>,
+    ) = sqlx::query_as(
+        "SELECT kind, control_id, withdrawn_at, purged_at FROM evidence WHERE id = $1 FOR UPDATE",
+    )
+    .bind(id)
+    .fetch_one(tx.conn())
+    .await?;
     if kind != "file" || purged_at.is_some() {
         return Err(DbError::NotFound);
     }

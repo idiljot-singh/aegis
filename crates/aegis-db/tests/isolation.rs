@@ -382,16 +382,56 @@ fn writes_against_a() -> Vec<(&'static str, &'static str, Result<(), &'static st
             "DELETE FROM audit_log WHERE id = $1",
             Err("42501"),
         ),
-        ("controls", "UPDATE controls SET note = 'x' WHERE id = $1", Ok(())),
-        ("controls", "DELETE FROM controls WHERE id = $1", Err("42501")),
-        ("evidence", "UPDATE evidence SET purged_at = now() WHERE id = $1", Ok(())),
-        ("evidence", "DELETE FROM evidence WHERE id = $1", Err("42501")),
-        ("evidence_blobs", "UPDATE evidence_blobs SET key_id = 'x' WHERE evidence_id = $1", Err("42501")),
-        ("evidence_blobs", "DELETE FROM evidence_blobs WHERE evidence_id = $1", Ok(())),
-        ("risk_acceptances", "UPDATE risk_acceptances SET decision_note = 'x' WHERE id = $1", Ok(())),
-        ("risk_acceptances", "DELETE FROM risk_acceptances WHERE id = $1", Err("42501")),
-        ("assessment_techniques", "UPDATE assessment_techniques SET f = 1 WHERE assessment_id = $1", Err("42501")),
-        ("assessment_techniques", "DELETE FROM assessment_techniques WHERE assessment_id = $1", Err("42501")),
+        (
+            "controls",
+            "UPDATE controls SET note = 'x' WHERE id = $1",
+            Ok(()),
+        ),
+        (
+            "controls",
+            "DELETE FROM controls WHERE id = $1",
+            Err("42501"),
+        ),
+        (
+            "evidence",
+            "UPDATE evidence SET purged_at = now() WHERE id = $1",
+            Ok(()),
+        ),
+        (
+            "evidence",
+            "DELETE FROM evidence WHERE id = $1",
+            Err("42501"),
+        ),
+        (
+            "evidence_blobs",
+            "UPDATE evidence_blobs SET key_id = 'x' WHERE evidence_id = $1",
+            Err("42501"),
+        ),
+        (
+            "evidence_blobs",
+            "DELETE FROM evidence_blobs WHERE evidence_id = $1",
+            Ok(()),
+        ),
+        (
+            "risk_acceptances",
+            "UPDATE risk_acceptances SET decision_note = 'x' WHERE id = $1",
+            Ok(()),
+        ),
+        (
+            "risk_acceptances",
+            "DELETE FROM risk_acceptances WHERE id = $1",
+            Err("42501"),
+        ),
+        (
+            "assessment_techniques",
+            "UPDATE assessment_techniques SET f = 1 WHERE assessment_id = $1",
+            Err("42501"),
+        ),
+        (
+            "assessment_techniques",
+            "DELETE FROM assessment_techniques WHERE assessment_id = $1",
+            Err("42501"),
+        ),
     ]
 }
 

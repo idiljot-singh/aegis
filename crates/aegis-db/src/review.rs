@@ -8,9 +8,7 @@ use chrono::{DateTime, NaiveDate, Utc};
 use serde_json::json;
 use uuid::Uuid;
 
-use crate::assessments::{
-    AssessmentSummary, SummaryRow, build_input_graphs, stale_reasons,
-};
+use crate::assessments::{AssessmentSummary, SummaryRow, build_input_graphs, stale_reasons};
 use crate::assets::AssetRef;
 use crate::audit::{self, AuditAction, Outcome, Target};
 use crate::controls::control_states_for_many;
@@ -151,7 +149,11 @@ async fn load_facts(
             .flat_map(|id| by_asset.get(id).into_iter().flatten().cloned())
             .collect();
         v.sort_by(|a, b| {
-            (&a.asset_name, a.asset_id, &a.attribute).cmp(&(&b.asset_name, b.asset_id, &b.attribute))
+            (&a.asset_name, a.asset_id, &a.attribute).cmp(&(
+                &b.asset_name,
+                b.asset_id,
+                &b.attribute,
+            ))
         });
         out.insert(*focus, v);
     }
@@ -253,7 +255,9 @@ pub async fn review_inputs(
         let bundle = l.summary.bundle().to_vec();
         let summary: AssessmentSummary = l.summary.into();
         by_assessment.insert(summary.id, asset_id);
-        let Some(r) = out.get_mut(&asset_id) else { continue };
+        let Some(r) = out.get_mut(&asset_id) else {
+            continue;
+        };
         if let Some(g) = graphs.get(&asset_id) {
             r.stale_reasons = stale_reasons(
                 engine,
@@ -270,7 +274,9 @@ pub async fn review_inputs(
     }
     let to_u32 = |n: i32| u32::try_from(n).unwrap_or(0);
     for (aid, technique_id, family, status, inherent, f, residual, d_assumed) in techs {
-        let Some(r) = by_assessment.get(&aid).and_then(|a| out.get_mut(a)) else { continue };
+        let Some(r) = by_assessment.get(&aid).and_then(|a| out.get_mut(a)) else {
+            continue;
+        };
         r.sensitivity_assumed |= d_assumed;
         r.techniques.push(TechniqueRow {
             technique_id,
@@ -282,12 +288,14 @@ pub async fn review_inputs(
         });
     }
     for r in out.values_mut() {
-        r.techniques.sort_by(|a, b| a.technique_id.cmp(&b.technique_id));
+        r.techniques
+            .sort_by(|a, b| a.technique_id.cmp(&b.technique_id));
     }
     for (asset, technique, id, expires_on) in accepted_rows {
         if let Some(r) = out.get_mut(&asset) {
             // Ordered by expiry: the one that ends last wins.
-            r.accepted.insert(technique, AcceptanceRef { id, expires_on });
+            r.accepted
+                .insert(technique, AcceptanceRef { id, expires_on });
         }
     }
     for (asset, mitigation, status) in control_rows {
@@ -305,10 +313,11 @@ pub async fn fact_ages(
     asset_id: Uuid,
     now: DateTime<Utc>,
 ) -> Result<Vec<FactAge>, DbError> {
-    let live: i64 = sqlx::query_scalar("SELECT count(*) FROM assets WHERE id = $1 AND deleted_at IS NULL")
-        .bind(asset_id)
-        .fetch_one(tx.conn())
-        .await?;
+    let live: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM assets WHERE id = $1 AND deleted_at IS NULL")
+            .bind(asset_id)
+            .fetch_one(tx.conn())
+            .await?;
     if live == 0 {
         return Err(DbError::NotFound);
     }
@@ -321,7 +330,10 @@ pub async fn fact_ages(
     .await?
     .flatten();
     let map = BTreeMap::from([(asset_id, parse_ids(ids))]);
-    Ok(load_facts(tx, &map, now).await?.remove(&asset_id).unwrap_or_default())
+    Ok(load_facts(tx, &map, now)
+        .await?
+        .remove(&asset_id)
+        .unwrap_or_default())
 }
 
 /// Which attributes to re-confirm.
@@ -343,10 +355,11 @@ pub async fn confirm_facts(
     asset_id: Uuid,
     which: &FactSelection,
 ) -> Result<u64, DbError> {
-    let live: i64 = sqlx::query_scalar("SELECT count(*) FROM assets WHERE id = $1 AND deleted_at IS NULL")
-        .bind(asset_id)
-        .fetch_one(tx.conn())
-        .await?;
+    let live: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM assets WHERE id = $1 AND deleted_at IS NULL")
+            .bind(asset_id)
+            .fetch_one(tx.conn())
+            .await?;
     if live == 0 {
         return Err(DbError::NotFound);
     }
@@ -359,12 +372,19 @@ pub async fn confirm_facts(
         FactSelection::All => existing,
         FactSelection::Names(n) => {
             if n.iter().any(|x| !existing.contains(x)) {
-                return Err(DbError::invalid("validation_failed", "names: unknown attribute"));
+                return Err(DbError::invalid(
+                    "validation_failed",
+                    "names: unknown attribute",
+                ));
             }
             n.clone()
         }
     };
-    let by = if actor.kind == ActorKind::User { actor.user_id.map(|u| u.0) } else { None };
+    let by = if actor.kind == ActorKind::User {
+        actor.user_id.map(|u| u.0)
+    } else {
+        None
+    };
     let done = sqlx::query(
         "UPDATE asset_attributes SET confirmed_at = now(), confirmed_by_user_id = $3
          WHERE asset_id = $1 AND name = ANY ($2)",

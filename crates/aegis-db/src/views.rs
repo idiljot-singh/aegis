@@ -78,10 +78,12 @@ pub struct Heatmap {
 pub async fn heatmap(tx: &mut TenantTx<'_>, asset_id: Option<Uuid>) -> Result<Heatmap, DbError> {
     let asset: Option<AssetRef> = match asset_id {
         Some(id) => Some(
-            sqlx::query_as("SELECT id, type, name FROM assets WHERE id = $1 AND deleted_at IS NULL")
-                .bind(id)
-                .fetch_one(tx.conn())
-                .await?,
+            sqlx::query_as(
+                "SELECT id, type, name FROM assets WHERE id = $1 AND deleted_at IS NULL",
+            )
+            .bind(id)
+            .fetch_one(tx.conn())
+            .await?,
         ),
         None => None,
     };
@@ -106,8 +108,10 @@ pub async fn heatmap(tx: &mut TenantTx<'_>, asset_id: Option<Uuid>) -> Result<He
         .bind(a.id)
         .fetch_all(tx.conn())
         .await?;
-        let by: BTreeMap<String, (String, i32, i32, bool)> =
-            rows.into_iter().map(|r| (r.0, (r.1, r.2, r.3, r.4))).collect();
+        let by: BTreeMap<String, (String, i32, i32, bool)> = rows
+            .into_iter()
+            .map(|r| (r.0, (r.1, r.2, r.3, r.4)))
+            .collect();
         techniques
             .into_iter()
             .map(|(technique_id, name, parent_id, tactic_ids)| {
@@ -142,8 +146,10 @@ pub async fn heatmap(tx: &mut TenantTx<'_>, asset_id: Option<Uuid>) -> Result<He
         )
         .fetch_all(tx.conn())
         .await?;
-        let by: BTreeMap<String, (i64, i64, i64, i32)> =
-            rows.into_iter().map(|r| (r.0, (r.1, r.2, r.3, r.4))).collect();
+        let by: BTreeMap<String, (i64, i64, i64, i32)> = rows
+            .into_iter()
+            .map(|r| (r.0, (r.1, r.2, r.3, r.4)))
+            .collect();
         techniques
             .into_iter()
             .map(|(technique_id, name, parent_id, tactic_ids)| {
@@ -165,7 +171,11 @@ pub async fn heatmap(tx: &mut TenantTx<'_>, asset_id: Option<Uuid>) -> Result<He
             .collect()
     };
     Ok(Heatmap {
-        scope: if asset.is_some() { "asset" } else { "organisation" },
+        scope: if asset.is_some() {
+            "asset"
+        } else {
+            "organisation"
+        },
         asset,
         atlas_release: release().to_owned(),
         tactics,
@@ -227,7 +237,8 @@ struct TrendRow {
     snap: SnapshotRow,
 }
 
-const SNAP_COLS: &str = "n.id, n.created_at, n.assessment_id, n.reason, r.id AS rs_id, r.version AS rs_version,
+const SNAP_COLS: &str =
+    "n.id, n.created_at, n.assessment_id, n.reason, r.id AS rs_id, r.version AS rs_version,
        n.rule_bundle_sha256, (g.bundle_sha256 IS NOT NULL) AS signed, n.atlas_release,
        n.scoring_version, n.assets_total, n.assets_assessed, n.assets_on_old_rules,
        n.score_total, n.potential_score_total, n.rating_counts, n.technique_counts,
@@ -247,7 +258,10 @@ pub async fn trends(
     bucket: Bucket,
 ) -> Result<Vec<TrendPoint>, DbError> {
     if from > to || (to - from).num_days() > 3 * 366 {
-        return Err(DbError::invalid("validation_failed", "from, to: at most 3 years apart"));
+        return Err(DbError::invalid(
+            "validation_failed",
+            "from, to: at most 3 years apart",
+        ));
     }
     let rows: Vec<TrendRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "WITH s AS (
@@ -419,7 +433,8 @@ async fn load_stored(
         for a in graph["assets"].as_array().into_iter().flatten() {
             let aid = a["id"].as_str().unwrap_or_default();
             for (name, v) in a["attributes"].as_object().into_iter().flatten() {
-                s.facts.insert((aid.to_owned(), name.clone()), v["value"].clone());
+                s.facts
+                    .insert((aid.to_owned(), name.clone()), v["value"].clone());
             }
         }
         for l in graph["links"].as_array().into_iter().flatten() {
@@ -430,7 +445,8 @@ async fn load_stored(
             ));
         }
         for (m, st) in states.as_object().into_iter().flatten() {
-            s.controls.insert(m.clone(), st.as_str().unwrap_or_default().to_owned());
+            s.controls
+                .insert(m.clone(), st.as_str().unwrap_or_default().to_owned());
         }
     }
     let techs: Vec<(Uuid, String, String, i32)> = sqlx::query_as(
@@ -478,7 +494,10 @@ pub async fn compare(
     limit: u32,
 ) -> Result<Comparison, DbError> {
     if from >= to {
-        return Err(DbError::invalid("validation_failed", "from must be before to"));
+        return Err(DbError::invalid(
+            "validation_failed",
+            "from must be before to",
+        ));
     }
     let limit = limit.clamp(1, 50) as usize;
     let end_from = midnight(from + Duration::days(1));
@@ -513,7 +532,9 @@ pub async fn compare(
         .fetch_all(tx.conn())
         .await?;
         exhausted = batch.len() < 100;
-        let Some(last) = batch.last().copied() else { break };
+        let Some(last) = batch.last().copied() else {
+            break;
+        };
         cursor = Some(last);
 
         let as_of = |end: DateTime<Utc>| {
@@ -525,38 +546,46 @@ pub async fn compare(
             .bind(batch.clone())
             .bind(end)
         };
-        let a_from: BTreeMap<Uuid, Uuid> =
-            as_of(end_from).fetch_all(tx.conn()).await?.into_iter().collect();
-        let a_to: BTreeMap<Uuid, Uuid> =
-            as_of(end_to).fetch_all(tx.conn()).await?.into_iter().collect();
+        let a_from: BTreeMap<Uuid, Uuid> = as_of(end_from)
+            .fetch_all(tx.conn())
+            .await?
+            .into_iter()
+            .collect();
+        let a_to: BTreeMap<Uuid, Uuid> = as_of(end_to)
+            .fetch_all(tx.conn())
+            .await?
+            .into_iter()
+            .collect();
         let stored_ids: Vec<Uuid> = a_from.values().chain(a_to.values()).copied().collect();
         let stored = load_stored(tx, &stored_ids).await?;
-        let refs: Vec<(Uuid, String, String, Option<DateTime<Utc>>)> = sqlx::query_as(
-            "SELECT id, type, name, deleted_at FROM assets WHERE id = ANY ($1)",
-        )
-        .bind(&batch)
-        .fetch_all(tx.conn())
-        .await?;
+        let refs: Vec<(Uuid, String, String, Option<DateTime<Utc>>)> =
+            sqlx::query_as("SELECT id, type, name, deleted_at FROM assets WHERE id = ANY ($1)")
+                .bind(&batch)
+                .fetch_all(tx.conn())
+                .await?;
         let refs: BTreeMap<Uuid, (AssetRef, bool)> = refs
             .into_iter()
             .map(|(id, ty, name, deleted)| {
                 (
                     id,
                     (
-                        AssetRef { id, asset_type: ty, name },
+                        AssetRef {
+                            id,
+                            asset_type: ty,
+                            name,
+                        },
                         deleted.is_some_and(|d| d < end_to),
                     ),
                 )
             })
             .collect();
-        let names: BTreeMap<String, String> = sqlx::query_as(
-            "SELECT id, name FROM atlas_techniques WHERE release = $1",
-        )
-        .bind(release())
-        .fetch_all(tx.conn())
-        .await?
-        .into_iter()
-        .collect();
+        let names: BTreeMap<String, String> =
+            sqlx::query_as("SELECT id, name FROM atlas_techniques WHERE release = $1")
+                .bind(release())
+                .fetch_all(tx.conn())
+                .await?
+                .into_iter()
+                .collect();
 
         let empty = Stored::default();
         for id in batch {
@@ -579,7 +608,12 @@ pub async fn compare(
                 .collect();
             let facts: Vec<FactChange> = diff(&f.facts, &t.facts)
                 .into_iter()
-                .map(|((asset_id, attribute), from, to)| FactChange { asset_id, attribute, from, to })
+                .map(|((asset_id, attribute), from, to)| FactChange {
+                    asset_id,
+                    attribute,
+                    from,
+                    to,
+                })
                 .collect();
             let links: Vec<LinkChange> = f
                 .links
@@ -588,12 +622,20 @@ pub async fn compare(
                     from_asset_id: l.0.clone(),
                     rel: l.1.clone(),
                     to_asset_id: l.2.clone(),
-                    change: if t.links.contains(l) { "added" } else { "removed" },
+                    change: if t.links.contains(l) {
+                        "added"
+                    } else {
+                        "removed"
+                    },
                 })
                 .collect();
             let controls: Vec<ControlChange> = diff(&f.controls, &t.controls)
                 .into_iter()
-                .map(|(mitigation_id, from, to)| ControlChange { mitigation_id, from, to })
+                .map(|(mitigation_id, from, to)| ControlChange {
+                    mitigation_id,
+                    from,
+                    to,
+                })
                 .collect();
             let appeared = f_id.is_none() != t_id.is_none();
             let (asset, deleted) = match refs.get(&id) {
@@ -631,10 +673,20 @@ pub async fn compare(
     }
     let more = items.len() > limit;
     items.truncate(limit);
-    let next = if more { items.last().map(|c| c.asset.id) } else { None };
+    let next = if more {
+        items.last().map(|c| c.asset.id)
+    } else {
+        None
+    };
     Ok(Comparison {
-        from: CompareSide { date: from, snapshot: snap_from },
-        to: CompareSide { date: to, snapshot: snap_to },
+        from: CompareSide {
+            date: from,
+            snapshot: snap_from,
+        },
+        to: CompareSide {
+            date: to,
+            snapshot: snap_to,
+        },
         scoring_changed,
         rules_changed,
         assets: Page { items, next },
