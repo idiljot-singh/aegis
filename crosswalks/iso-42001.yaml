@@ -1,0 +1,257 @@
+schema: 1
+id: iso-42001
+version: 1.0.0
+title: "ATLAS mitigations to ISO/IEC 42001 Annex A controls"
+atlas_release: "2026.10"
+framework:
+  name: "ISO/IEC 42001, AI management system"
+  version: "2023 (edition 1)"
+  url: https://www.iso.org/standard/42001
+licence: "Copyright ISO/IEC; the standard is sold by ISO and its text is not reproduced. Only Annex A control identifiers are used; titles are AEGIS's own short wording (owner decision 5)."
+sources:
+  - id: iso-iec-42001-2023
+    title: "ISO/IEC 42001:2023 Information technology, Artificial intelligence, Management system (edition 1, 2023-12)"
+    url: https://www.iso.org/standard/42001
+items:
+  - id: "A.2.2"
+    title: "Have an AI policy"
+    group: "AI policy"
+  - id: "A.2.3"
+    title: "Fit AI policy with other policies"
+    group: "AI policy"
+  - id: "A.2.4"
+    title: "Review the AI policy"
+    group: "AI policy"
+  - id: "A.3.2"
+    title: "Assign AI roles"
+    group: "Internal organisation"
+  - id: "A.3.3"
+    title: "Way to raise concerns"
+    group: "Internal organisation"
+  - id: "A.4.2"
+    title: "Document resources"
+    group: "Resources for AI systems"
+  - id: "A.4.3"
+    title: "Document data resources"
+    group: "Resources for AI systems"
+  - id: "A.4.4"
+    title: "Document tooling resources"
+    group: "Resources for AI systems"
+  - id: "A.4.5"
+    title: "Document system and computing resources"
+    group: "Resources for AI systems"
+  - id: "A.4.6"
+    title: "Document people and skills"
+    group: "Resources for AI systems"
+  - id: "A.5.2"
+    title: "Impact assessment process"
+    group: "Impact assessment"
+  - id: "A.5.3"
+    title: "Record impact assessments"
+    group: "Impact assessment"
+  - id: "A.5.4"
+    title: "Impact on individuals and groups"
+    group: "Impact assessment"
+  - id: "A.5.5"
+    title: "Impact on society"
+    group: "Impact assessment"
+  - id: "A.6.1.2"
+    title: "Goals for responsible development"
+    group: "AI system life cycle"
+  - id: "A.6.1.3"
+    title: "Responsible design and development process"
+    group: "AI system life cycle"
+  - id: "A.6.2.2"
+    title: "System requirements"
+    group: "AI system life cycle"
+  - id: "A.6.2.3"
+    title: "Design and development records"
+    group: "AI system life cycle"
+  - id: "A.6.2.4"
+    title: "Verification and validation"
+    group: "AI system life cycle"
+  - id: "A.6.2.5"
+    title: "Deployment"
+    group: "AI system life cycle"
+  - id: "A.6.2.6"
+    title: "Operation and monitoring"
+    group: "AI system life cycle"
+  - id: "A.6.2.7"
+    title: "Technical documentation"
+    group: "AI system life cycle"
+  - id: "A.6.2.8"
+    title: "Event logs"
+    group: "AI system life cycle"
+  - id: "A.7.2"
+    title: "Data for development"
+    group: "Data for AI systems"
+  - id: "A.7.3"
+    title: "Getting data"
+    group: "Data for AI systems"
+  - id: "A.7.4"
+    title: "Data quality"
+    group: "Data for AI systems"
+  - id: "A.7.5"
+    title: "Where data came from"
+    group: "Data for AI systems"
+  - id: "A.7.6"
+    title: "Preparing data"
+    group: "Data for AI systems"
+  - id: "A.8.2"
+    title: "Information for users"
+    group: "Information for interested parties"
+  - id: "A.8.3"
+    title: "Reporting to outside parties"
+    group: "Information for interested parties"
+  - id: "A.8.4"
+    title: "Telling others about incidents"
+    group: "Information for interested parties"
+  - id: "A.8.5"
+    title: "Information for interested parties"
+    group: "Information for interested parties"
+  - id: "A.9.2"
+    title: "Responsible use process"
+    group: "Use of AI systems"
+  - id: "A.9.3"
+    title: "Goals for responsible use"
+    group: "Use of AI systems"
+  - id: "A.9.4"
+    title: "Use as intended"
+    group: "Use of AI systems"
+  - id: "A.10.2"
+    title: "Share responsibilities"
+    group: "Third parties and customers"
+  - id: "A.10.3"
+    title: "Suppliers"
+    group: "Third parties and customers"
+  - id: "A.10.4"
+    title: "Customers"
+    group: "Third parties and customers"
+entries:
+  - atlas: AML.M0025
+    item: "A.7.5"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: iso-iec-42001-2023, locator: "ISO/IEC 42001:2023, Annex A, Table A.1, control A.7.5" }
+    note: "The control is about recording where data used by AI systems comes from; ATLAS Maintain AI Dataset Provenance keeps that source and change history."
+  - atlas: AML.M0024
+    item: "A.6.2.8"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: iso-iec-42001-2023, locator: "ISO/IEC 42001:2023, Annex A, Table A.1, control A.6.2.8" }
+    note: "The control is about recording event logs for AI systems; ATLAS AI Telemetry Logging and Monitoring captures and keeps security-relevant AI logs."
+  - atlas: AML.M0024
+    item: "A.6.2.6"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: iso-iec-42001-2023, locator: "ISO/IEC 42001:2023, Annex A, Table A.1, control A.6.2.6" }
+    note: "The control covers operating and monitoring AI systems; ATLAS telemetry logging and monitoring is the security part of that monitoring."
+  - atlas: AML.M0008
+    item: "A.6.2.4"
+    relation: supports
+    confidence: medium
+    source: { kind: curator, ref: iso-iec-42001-2023, locator: "ISO/IEC 42001:2023, Annex A, Table A.1, control A.6.2.4" }
+    note: "The control covers verifying and validating AI systems; ATLAS Validate AI Model evaluates models against requirements before and after deployment."
+  - atlas: AML.M0035
+    item: "A.6.2.4"
+    relation: supports
+    confidence: low
+    source: { kind: curator, ref: iso-iec-42001-2023, locator: "ISO/IEC 42001:2023, Annex A, Table A.1, control A.6.2.4" }
+    note: "AI red teaming adds adversarial testing to verification and validation; the control is broader and not security-specific."
+  - atlas: AML.M0023
+    item: "A.4.2"
+    relation: supports
+    confidence: low
+    source: { kind: curator, ref: iso-iec-42001-2023, locator: "ISO/IEC 42001:2023, Annex A, Table A.1, control A.4.2" }
+    note: "An AI bill of materials documents the models, data and software an AI system uses, one way to document its resources."
+  - atlas: AML.M0023
+    item: "A.4.4"
+    relation: supports
+    confidence: low
+    source: { kind: curator, ref: iso-iec-42001-2023, locator: "ISO/IEC 42001:2023, Annex A, Table A.1, control A.4.4" }
+    note: "The AI bill of materials lists software packages and runtimes, part of documenting tooling resources."
+  - atlas: AML.M0018
+    item: "A.4.6"
+    relation: supports
+    confidence: low
+    source: { kind: curator, ref: iso-iec-42001-2023, locator: "ISO/IEC 42001:2023, Annex A, Table A.1, control A.4.6" }
+    note: "ATLAS User Training builds staff awareness of AI risks; the control is about documenting people and skills, so the link is partial."
+  - atlas: AML.M0014
+    item: "A.7.3"
+    relation: supports
+    confidence: low
+    source: { kind: curator, ref: iso-iec-42001-2023, locator: "ISO/IEC 42001:2023, Annex A, Table A.1, control A.7.3" }
+    note: "Verifying the integrity and source of acquired datasets before use supports a controlled data acquisition step."
+  - atlas: AML.M0007
+    item: "A.7.4"
+    relation: supports
+    confidence: low
+    source: { kind: curator, ref: iso-iec-42001-2023, locator: "ISO/IEC 42001:2023, Annex A, Table A.1, control A.7.4" }
+    note: "Sanitising training data removes poisoned or bad samples, which supports data quality; the control is mainly about fitness for purpose."
+  - atlas: AML.M0007
+    item: "A.7.6"
+    relation: supports
+    confidence: low
+    source: { kind: curator, ref: iso-iec-42001-2023, locator: "ISO/IEC 42001:2023, Annex A, Table A.1, control A.7.6" }
+    note: "Detecting and removing poisoned data before training is one data preparation step; the control covers preparation in general."
+  - atlas: AML.M0014
+    item: "A.10.3"
+    relation: supports
+    confidence: low
+    source: { kind: curator, ref: iso-iec-42001-2023, locator: "ISO/IEC 42001:2023, Annex A, Table A.1, control A.10.3" }
+    note: "Verifying third-party models and data before loading is a technical check on supplier deliverables; the control is about supplier management as a whole."
+unmapped:
+  - item: "A.2.2"
+    reason: "A policy or governance control; ATLAS mitigations are security controls and none directly meets it."
+  - item: "A.2.3"
+    reason: "A policy or governance control; ATLAS mitigations are security controls and none directly meets it."
+  - item: "A.2.4"
+    reason: "A policy or governance control; ATLAS mitigations are security controls and none directly meets it."
+  - item: "A.3.2"
+    reason: "An organisational roles or reporting control; no ATLAS mitigation directly meets it."
+  - item: "A.3.3"
+    reason: "An organisational roles or reporting control; no ATLAS mitigation directly meets it."
+  - item: "A.4.3"
+    reason: "A resource documentation control with no matching ATLAS mitigation."
+  - item: "A.4.5"
+    reason: "A resource documentation control with no matching ATLAS mitigation."
+  - item: "A.5.2"
+    reason: "An impact assessment control on effects on people and society; outside ATLAS security mitigations."
+  - item: "A.5.3"
+    reason: "An impact assessment control on effects on people and society; outside ATLAS security mitigations."
+  - item: "A.5.4"
+    reason: "An impact assessment control on effects on people and society; outside ATLAS security mitigations."
+  - item: "A.5.5"
+    reason: "An impact assessment control on effects on people and society; outside ATLAS security mitigations."
+  - item: "A.6.1.2"
+    reason: "A life-cycle design or documentation control that ATLAS mitigations do not directly meet."
+  - item: "A.6.1.3"
+    reason: "A life-cycle design or documentation control that ATLAS mitigations do not directly meet."
+  - item: "A.6.2.2"
+    reason: "A life-cycle design or documentation control that ATLAS mitigations do not directly meet."
+  - item: "A.6.2.3"
+    reason: "A life-cycle design or documentation control that ATLAS mitigations do not directly meet."
+  - item: "A.6.2.5"
+    reason: "A life-cycle design or documentation control that ATLAS mitigations do not directly meet."
+  - item: "A.6.2.7"
+    reason: "A life-cycle design or documentation control that ATLAS mitigations do not directly meet."
+  - item: "A.7.2"
+    reason: "A data governance control that ATLAS mitigations do not directly meet."
+  - item: "A.8.2"
+    reason: "A transparency or communication control; ATLAS has no mitigation for informing interested parties."
+  - item: "A.8.3"
+    reason: "A transparency or communication control; ATLAS has no mitigation for informing interested parties."
+  - item: "A.8.4"
+    reason: "A transparency or communication control; ATLAS has no mitigation for informing interested parties."
+  - item: "A.8.5"
+    reason: "A transparency or communication control; ATLAS has no mitigation for informing interested parties."
+  - item: "A.9.2"
+    reason: "A responsible-use control set by the organisation; no ATLAS mitigation directly meets it."
+  - item: "A.9.3"
+    reason: "A responsible-use control set by the organisation; no ATLAS mitigation directly meets it."
+  - item: "A.9.4"
+    reason: "A responsible-use control set by the organisation; no ATLAS mitigation directly meets it."
+  - item: "A.10.2"
+    reason: "A responsibility-sharing control between parties; no ATLAS mitigation directly meets it."
+  - item: "A.10.4"
+    reason: "A responsibility-sharing control between parties; no ATLAS mitigation directly meets it."

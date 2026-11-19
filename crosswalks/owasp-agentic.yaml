@@ -1,0 +1,153 @@
+schema: 1
+id: owasp-agentic
+version: 1.0.0
+title: "ATLAS to OWASP Top 10 for Agentic Applications"
+atlas_release: "2026.10"
+framework:
+  name: "OWASP Top 10 for Agentic Applications"
+  version: "2026 (December 2025)"
+  url: https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications/
+licence: "CC BY-SA 4.0 (OWASP GenAI Security Project, Agentic Security Initiative). Only item IDs are used; titles are AEGIS's own short wording and no OWASP text is copied (owner decision 5)."
+sources:
+  - id: owasp-asi-2026
+    title: "OWASP Top 10 for Agentic Applications 2026, version 2026, December 2025 (PDF, printed page numbers)"
+    url: https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications/
+items:
+  - id: "ASI01"
+    title: "Attacker redirects an agent's goals"
+  - id: "ASI02"
+    title: "Agent's legitimate tools turned against it"
+  - id: "ASI03"
+    title: "Agent identity and delegated access abused"
+  - id: "ASI04"
+    title: "Tampered third-party agents, tools or registries"
+  - id: "ASI05"
+    title: "Agent ends up running attacker code"
+  - id: "ASI06"
+    title: "Corrupted agent memory or stored context"
+  - id: "ASI07"
+    title: "Unprotected messages between agents"
+  - id: "ASI08"
+    title: "One fault spreading across agents"
+  - id: "ASI09"
+    title: "People misled by an agent they trust"
+  - id: "ASI10"
+    title: "Agent acting outside its intended role"
+entries:
+  - atlas: AML.T0051
+    item: "ASI01"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-asi-2026, locator: "ASI01, Description, p. 9" }
+    note: "OWASP names prompt-based manipulation as the main way an agent's goals are hijacked; ATLAS LLM Prompt Injection is that technique. ASI01 is wider (multi-step goals)."
+  - atlas: AML.T0051.001
+    item: "ASI01"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-asi-2026, locator: "ASI01, Example Attack Scenarios 1, 2 and 4, p. 10" }
+    note: "Each OWASP scenario hides instructions in an email, web page or document the agent reads, which is ATLAS Indirect prompt injection."
+  - atlas: AML.T0053
+    item: "ASI02"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-asi-2026, locator: "ASI02, Description, p. 12" }
+    note: "OWASP's tool misuse is an agent steered into applying its own legitimate tools harmfully; ATLAS AI Agent Tool Invocation is the attacker step that does this."
+  - atlas: AML.T0086
+    item: "ASI02"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-asi-2026, locator: "ASI02, Example Attack Scenarios 4, p. 13" }
+    note: "OWASP's example chains an internal CRM tool with an email tool to send customer data out, the ATLAS exfiltration via agent tool invocation path."
+  - atlas: AML.T0110.000
+    item: "ASI02"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-asi-2026, locator: "ASI02, Example Attack Scenarios 1, p. 13" }
+    note: "OWASP places runtime poisoning of tool descriptors and schemas under ASI02; ATLAS covers poisoning a tool's model-visible definition."
+  - atlas: AML.T0083
+    item: "ASI03"
+    relation: related
+    confidence: low
+    source: { kind: curator, ref: owasp-asi-2026, locator: "ASI03, Description and Common Examples 2, pp. 15-16" }
+    note: "OWASP includes cached keys and tokens held by an agent being reused to escalate; ATLAS covers taking credentials from agent configuration. Only part of ASI03."
+  - atlas: AML.T0010.005
+    item: "ASI04"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-asi-2026, locator: "ASI04, Description, p. 18" }
+    note: "OWASP's agentic supply chain covers third-party tools and plug-ins that are malicious or tampered; ATLAS Supply Chain Compromise, AI Agent Tool, is that case."
+  - atlas: AML.T0110
+    item: "ASI04"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-asi-2026, locator: "ASI04, Example Attack Scenarios 2, p. 19" }
+    note: "OWASP's MCP tool descriptor poisoning scenario is ATLAS AI Agent Tool Poisoning where the tool is compromised at its source."
+  - atlas: AML.T0115.002
+    item: "ASI04"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-asi-2026, locator: "ASI04, Common Examples 5, p. 19" }
+    note: "A malicious registry or MCP server serving tampered tools matches ATLAS publishing poisoned AI agent tools for victims to install."
+  - atlas: AML.T0109
+    item: "ASI04"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-asi-2026, locator: "ASI04, Description, p. 18" }
+    note: "OWASP stresses tools and update channels loaded at run time; ATLAS Rug Pull is a trusted component turned malicious through a later update."
+  - atlas: AML.T0050
+    item: "ASI05"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-asi-2026, locator: "ASI05, Example Attack Scenarios 2, p. 22" }
+    note: "OWASP's direct shell injection makes the agent run attacker commands through a shell, which is ATLAS Command and Scripting Interpreter."
+  - atlas: AML.T0105
+    item: "ASI05"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-asi-2026, locator: "ASI05, Description, p. 21" }
+    note: "OWASP lists sandbox escape and host compromise as outcomes of unexpected code execution; ATLAS Escape to Host is that step."
+  - atlas: AML.T0080
+    item: "ASI06"
+    relation: equivalent
+    confidence: medium
+    source: { kind: curator, ref: owasp-asi-2026, locator: "ASI06, Description, p. 24" }
+    note: "Both describe an attacker corrupting an agent's stored or reused context so later reasoning and tool use follow the attacker."
+  - atlas: AML.T0080.000
+    item: "ASI06"
+    relation: equivalent
+    confidence: medium
+    source: { kind: curator, ref: owasp-asi-2026, locator: "ASI06, Description and Common Examples 4, pp. 24-25" }
+    note: "OWASP's long-term memory poisoning is the ATLAS Memory sub-technique of AI Agent Context Poisoning."
+  - atlas: AML.T0080.001
+    item: "ASI06"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-asi-2026, locator: "ASI06, Common Examples 3, p. 25" }
+    note: "OWASP's context-window manipulation, injecting content into an ongoing conversation that persists, matches the ATLAS Thread sub-technique."
+  - atlas: AML.T0070
+    item: "ASI06"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-asi-2026, locator: "ASI06, Description, p. 24" }
+    note: "OWASP counts RAG stores as agent context that can be poisoned; ATLAS RAG Poisoning covers that store."
+  - atlas: AML.T0143
+    item: "ASI08"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-asi-2026, locator: "ASI08, Description, p. 30" }
+    note: "OWASP's cascading failure is a fault spreading across agents and workflows; ATLAS LLM Prompt Propagation moves malicious instructions on to more agents."
+  - atlas: AML.T0067
+    item: "ASI09"
+    relation: related
+    confidence: medium
+    source: { kind: curator, ref: owasp-asi-2026, locator: "ASI09, Description and Common Examples 4, pp. 33-34" }
+    note: "OWASP's fake explainability and authority cues match ATLAS manipulating output components so the LLM's answer looks trustworthy."
+  - atlas: AML.T0103
+    item: "ASI10"
+    relation: related
+    confidence: low
+    source: { kind: curator, ref: owasp-asi-2026, locator: "ASI10, Example Attack Scenarios 2 and 3, p. 37" }
+    note: "OWASP's scenarios include a fake agent injected into a workflow and agents spawning replicas; ATLAS Deploy AI Agent covers attacker-launched agents. ASI10 also covers drift with no attacker."
+unmapped:
+  - item: "ASI07"
+    reason: "ATLAS 2026.10 has no technique for intercepting, replaying or spoofing messages between a victim's agents; Autonomous AI Agent Communication describes attacker agents, so any row would be a guess."
