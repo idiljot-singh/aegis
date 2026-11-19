@@ -663,3 +663,402 @@ For crosswalk `c` and item `x`: `T_x` = technique entries of `x`, `M_x` = mitiga
 - `aegis-cli crosswalks check` passes for all seven files; every item mapped or listed as unmapped with a reason.
 - Every row has a source with a locator a reader can find; `high` only for published links.
 - A review sheet per crosswalk; a short report with counts per file, the edition and licence found for each framework, and anything the format could not express.
+
+---
+
+## Part M: Migrations, row-level security and grants (builder B)
+
+In plain words: four new customer tables (controls, evidence, evidence files, risk acceptances), one new append-only table that keeps each assessment's technique scores in queryable form, and a few columns on existing tables. Every new table follows the four phase 1 rules (B5): `tenant_id` with the default, `UNIQUE (tenant_id, id)`, composite foreign keys only, and the B7 policy.
+
+Files: `migrations/0009_controls.sql`, `0010_assessment_review.sql`, `0011_signoff_kinds.sql`. Constraint names `assessments_trigger_check` and `signoffs_content_kind_check` are PostgreSQL's default names for the phase 1 column checks; the builder confirms them against the database before relying on them. This SQL was written against migrations 0001 to 0008 as committed, but not yet applied to a database (no Docker daemon was running during WP 2.1); builder B applies it first and reports any change.
+
+### M1. Grants (additions to phase 1 B2)
+
+| Table | Kind | `aegis_app` privileges |
+|---|---|---|
+| `tenants` | per tenant | adds `UPDATE (fact_review_days, verification_valid_days)` |
+| `asset_attributes` | per tenant | unchanged (`SELECT`, `INSERT`, `UPDATE`, `DELETE`); new columns `confirmed_at`, `confirmed_by_user_id` |
+| `controls` | per tenant | `SELECT`, `INSERT`, `UPDATE (status, relevant, owner_user_id, due_on, note, implemented_at, implemented_by_user_id, verified_at, verified_by_user_id, status_changed_at, status_changed_by_user_id, updated_at)` |
+| `evidence` | per tenant | `SELECT`, `INSERT`, `UPDATE (withdrawn_at, withdrawn_by_user_id, withdraw_reason, purged_at)` |
+| `evidence_blobs` | per tenant | `SELECT`, `INSERT`, `DELETE` |
+| `risk_acceptances` | per tenant | `SELECT`, `INSERT`, `UPDATE (status, decided_by_user_id, decided_at, decision_note, revoked_by_user_id, revoked_at, revoke_note)` |
+| `assessment_techniques` | per tenant, append-only | `SELECT`, `INSERT` |
+| `assessments`, `assessment_snapshots` | per tenant, append-only | unchanged; new columns only |
+| `signoffs` | global | unchanged |
+
+No `DELETE` on `controls`, `evidence` or `risk_acceptances`: history is kept. The B14 privilege test's fixed list grows by exactly these rows.
+
+### M2. `0009_controls.sql`
+
+```sql
+ALTER TABLE tenants
+  ADD COLUMN fact_review_days        int NOT NULL DEFAULT 180 CHECK (fact_review_days BETWEEN 30 AND 730),
+  ADD COLUMN verification_valid_days int NOT NULL DEFAULT 365 CHECK (verification_valid_days BETWEEN 30 AND 730);
+GRANT UPDATE (fact_review_days, verification_valid_days) ON tenants TO aegis_app;
+
+ALTER TABLE asset_attributes
+  ADD COLUMN confirmed_at         timestamptz NULL,
+  ADD COLUMN confirmed_by_user_id uuid NULL;          -- provenance only, no foreign key (as set_by_user_id)
+
+CREATE TABLE controls (
+  id                        uuid PRIMARY KEY,
+  tenant_id                 uuid NOT NULL DEFAULT aegis_current_tenant() REFERENCES tenants (id),
+  asset_id                  uuid NOT NULL,
+  mitigation_id             text NOT NULL CHECK (mitigation_id ~ '^AML\.M[0-9]{4}$'),
+  status                    text NOT NULL DEFAULT 'open'
+                              CHECK (status IN ('open','in_progress','implemented','verified','not_applicable')),
+  relevant                  boolean NOT NULL DEFAULT true,
+  owner_user_id             uuid NULL,
+  due_on                    date NULL,
+  note                      text NOT NULL DEFAULT '' CHECK (char_length(note) <= 2000),
+  implemented_at            timestamptz NULL,
+  implemented_by_user_id    uuid NULL,      -- NULL when a token set it
+  verified_at               timestamptz NULL,
+  verified_by_user_id       uuid NULL,
+  status_changed_at         timestamptz NOT NULL DEFAULT now(),
+  status_changed_by_user_id uuid NULL,
+  created_at                timestamptz NOT NULL DEFAULT now(),
+  updated_at                timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (tenant_id, id),
+  UNIQUE (tenant_id, asset_id, mitigation_id),
+  FOREIGN KEY (tenant_id, asset_id)      REFERENCES assets (tenant_id, id),
+  FOREIGN KEY (tenant_id, owner_user_id) REFERENCES users (tenant_id, id) ON DELETE SET NULL (owner_user_id),
+  CHECK (status NOT IN ('implemented','verified') OR implemented_at IS NOT NULL),
+  CHECK (status <> 'verified' OR (verified_at IS NOT NULL AND verified_by_user_id IS NOT NULL
+                                  AND verified_by_user_id IS DISTINCT FROM implemented_by_user_id)),
+  CHECK (status <> 'not_applicable' OR char_length(note) >= 20)
+);
+CREATE INDEX controls_by_asset  ON controls (tenant_id, asset_id);
+CREATE INDEX controls_by_status ON controls (tenant_id, status, due_on);
+CREATE INDEX controls_by_mitigation ON controls (tenant_id, mitigation_id);
+
+CREATE TABLE evidence (
+  id                   uuid PRIMARY KEY,
+  tenant_id            uuid NOT NULL DEFAULT aegis_current_tenant() REFERENCES tenants (id),
+  control_id           uuid NOT NULL,
+  kind                 text NOT NULL CHECK (kind IN ('file','link')),
+  title                text NOT NULL CHECK (char_length(title) BETWEEN 1 AND 200),
+  url                  text NULL CHECK (url ~ '^https://' AND char_length(url) <= 2048),
+  file_name            text NULL CHECK (char_length(file_name) BETWEEN 1 AND 255),
+  content_type         text NULL CHECK (content_type IN ('application/pdf','image/png','image/jpeg',
+                         'text/plain','text/csv','application/json','text/markdown')),
+  size_bytes           int  NULL CHECK (size_bytes BETWEEN 1 AND 10485760),
+  sha256               bytea NULL CHECK (octet_length(sha256) = 32),
+  created_at           timestamptz NOT NULL DEFAULT now(),
+  created_by_user_id   uuid NULL,
+  created_by_token_id  uuid NULL,
+  withdrawn_at         timestamptz NULL,
+  withdrawn_by_user_id uuid NULL,
+  withdraw_reason      text NULL CHECK (char_length(withdraw_reason) BETWEEN 10 AND 500),
+  purged_at            timestamptz NULL,
+  UNIQUE (tenant_id, id),
+  FOREIGN KEY (tenant_id, control_id) REFERENCES controls (tenant_id, id),
+  CHECK ((kind = 'link' AND url IS NOT NULL AND file_name IS NULL AND content_type IS NULL
+          AND size_bytes IS NULL AND sha256 IS NULL)
+      OR (kind = 'file' AND url IS NULL AND file_name IS NOT NULL AND content_type IS NOT NULL
+          AND size_bytes IS NOT NULL AND sha256 IS NOT NULL)),
+  CHECK ((withdrawn_at IS NULL) = (withdraw_reason IS NULL)),
+  CHECK (purged_at IS NULL OR (withdrawn_at IS NOT NULL AND kind = 'file'))
+);
+CREATE INDEX evidence_by_control ON evidence (tenant_id, control_id, created_at);
+
+CREATE TABLE evidence_blobs (
+  tenant_id   uuid NOT NULL DEFAULT aegis_current_tenant() REFERENCES tenants (id),
+  evidence_id uuid NOT NULL,
+  key_id      text NOT NULL CHECK (key_id ~ '^[a-z0-9-]{1,32}$'),
+  nonce       bytea NOT NULL CHECK (octet_length(nonce) = 12),
+  ciphertext  bytea NOT NULL CHECK (octet_length(ciphertext) BETWEEN 17 AND 10485776),   -- plaintext + 16-byte tag
+  PRIMARY KEY (tenant_id, evidence_id),
+  FOREIGN KEY (tenant_id, evidence_id) REFERENCES evidence (tenant_id, id)
+);
+
+CREATE TABLE risk_acceptances (
+  id                   uuid PRIMARY KEY,
+  tenant_id            uuid NOT NULL DEFAULT aegis_current_tenant() REFERENCES tenants (id),
+  asset_id             uuid NOT NULL,
+  technique_id         text NOT NULL CHECK (technique_id ~ '^AML\.T[0-9]{4}(\.[0-9]{3})?$'),
+  reason               text NOT NULL CHECK (char_length(reason) BETWEEN 20 AND 2000),
+  expires_on           date NOT NULL,
+  status               text NOT NULL DEFAULT 'requested'
+                         CHECK (status IN ('requested','approved','rejected','revoked')),
+  requested_by_user_id uuid NOT NULL,     -- provenance only, no foreign key
+  requested_at         timestamptz NOT NULL DEFAULT now(),
+  decided_by_user_id   uuid NULL,
+  decided_at           timestamptz NULL,
+  decision_note        text NULL CHECK (char_length(decision_note) <= 2000),
+  revoked_by_user_id   uuid NULL,
+  revoked_at           timestamptz NULL,
+  revoke_note          text NULL CHECK (char_length(revoke_note) <= 2000),
+  UNIQUE (tenant_id, id),
+  FOREIGN KEY (tenant_id, asset_id) REFERENCES assets (tenant_id, id),
+  CHECK (expires_on >  (requested_at AT TIME ZONE 'UTC')::date
+     AND expires_on <= (requested_at AT TIME ZONE 'UTC')::date + 365),
+  CHECK (decided_by_user_id IS NULL OR decided_by_user_id <> requested_by_user_id),
+  CHECK (status <> 'requested' OR (decided_at IS NULL AND revoked_at IS NULL)),
+  CHECK (status NOT IN ('approved','rejected') OR (decided_at IS NOT NULL AND decided_by_user_id IS NOT NULL)),
+  CHECK (status <> 'revoked' OR (revoked_at IS NOT NULL AND revoked_by_user_id IS NOT NULL))
+);
+CREATE UNIQUE INDEX risk_acceptances_one_request ON risk_acceptances (tenant_id, asset_id, technique_id)
+  WHERE status = 'requested';
+CREATE INDEX risk_acceptances_by_target ON risk_acceptances (tenant_id, asset_id, technique_id);
+CREATE INDEX risk_acceptances_by_expiry ON risk_acceptances (tenant_id, status, expires_on);
+
+DO $$ DECLARE t text; BEGIN
+  FOREACH t IN ARRAY ARRAY['controls','evidence','evidence_blobs','risk_acceptances'] LOOP
+    EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
+    EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', t);
+    EXECUTE format('CREATE POLICY tenant_isolation ON %I USING (tenant_id = aegis_current_tenant())
+                    WITH CHECK (tenant_id = aegis_current_tenant())', t);
+  END LOOP;
+END $$;
+
+GRANT SELECT, INSERT, UPDATE (status, relevant, owner_user_id, due_on, note, implemented_at, implemented_by_user_id,
+  verified_at, verified_by_user_id, status_changed_at, status_changed_by_user_id, updated_at) ON controls TO aegis_app;
+GRANT SELECT, INSERT, UPDATE (withdrawn_at, withdrawn_by_user_id, withdraw_reason, purged_at) ON evidence TO aegis_app;
+GRANT SELECT, INSERT, DELETE ON evidence_blobs TO aegis_app;
+GRANT SELECT, INSERT, UPDATE (status, decided_by_user_id, decided_at, decision_note, revoked_by_user_id,
+  revoked_at, revoke_note) ON risk_acceptances TO aegis_app;
+```
+
+### M3. `0010_assessment_review.sql`
+
+```sql
+ALTER TABLE assessments
+  ADD COLUMN control_states jsonb NOT NULL DEFAULT '{}'::jsonb
+    CHECK (jsonb_typeof(control_states) = 'object' AND octet_length(control_states::text) <= 16384);
+ALTER TABLE assessments DROP CONSTRAINT assessments_trigger_check;
+ALTER TABLE assessments ADD CONSTRAINT assessments_trigger_check
+  CHECK (trigger IN ('manual','api','control_change'));
+
+CREATE TABLE assessment_techniques (
+  tenant_id     uuid NOT NULL DEFAULT aegis_current_tenant() REFERENCES tenants (id),
+  assessment_id uuid NOT NULL,
+  asset_id      uuid NOT NULL,
+  technique_id  text NOT NULL CHECK (technique_id ~ '^AML\.T[0-9]{4}(\.[0-9]{3})?$'),
+  family        text NOT NULL CHECK (family ~ '^AML\.T[0-9]{4}$'),
+  status        text NOT NULL CHECK (status IN ('applies','undetermined')),
+  severity      text NOT NULL CHECK (severity IN ('info','low','medium','high','critical')),
+  inherent      int  NOT NULL CHECK (inherent BETWEEN 1 AND 60),
+  f             int  NOT NULL CHECK (f IN (1, 2, 4)),
+  residual      int  NOT NULL CHECK (residual BETWEEN 1 AND 60),
+  counted       boolean NOT NULL,
+  d_assumed     boolean NOT NULL,
+  atlas_release text NOT NULL,
+  PRIMARY KEY (tenant_id, assessment_id, technique_id),
+  FOREIGN KEY (tenant_id, assessment_id) REFERENCES assessments (tenant_id, id),
+  FOREIGN KEY (tenant_id, asset_id)      REFERENCES assets (tenant_id, id),
+  FOREIGN KEY (atlas_release, technique_id) REFERENCES atlas_techniques (release, id)
+);
+CREATE INDEX assessment_techniques_by_technique ON assessment_techniques (tenant_id, technique_id);
+CREATE INDEX assessment_techniques_by_asset     ON assessment_techniques (tenant_id, asset_id);
+CREATE TRIGGER assessment_techniques_append_only BEFORE UPDATE OR DELETE ON assessment_techniques
+  FOR EACH ROW EXECUTE FUNCTION aegis_reject_change();
+CREATE TRIGGER assessment_techniques_no_truncate BEFORE TRUNCATE ON assessment_techniques
+  FOR EACH STATEMENT EXECUTE FUNCTION aegis_reject_change();
+ALTER TABLE assessment_techniques ENABLE ROW LEVEL SECURITY;
+ALTER TABLE assessment_techniques FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON assessment_techniques
+  USING (tenant_id = aegis_current_tenant()) WITH CHECK (tenant_id = aegis_current_tenant());
+GRANT SELECT, INSERT ON assessment_techniques TO aegis_app;
+
+-- Backfill from phase 1 assessments (runs as aegis_owner, which bypasses RLS).
+INSERT INTO assessment_techniques (tenant_id, assessment_id, asset_id, technique_id, family, status, severity,
+                                   inherent, f, residual, counted, d_assumed, atlas_release)
+SELECT a.tenant_id, a.id, a.asset_id, t->>'technique_id', t->'score'->>'family', t->>'status', t->>'severity',
+       (t->'score'->>'inherent')::int, (t->'score'->>'f')::int, (t->'score'->>'residual')::int,
+       (t->'score'->>'counted')::boolean, (t->'score'->>'d_assumed')::boolean, a.atlas_release
+FROM assessments a CROSS JOIN LATERAL jsonb_array_elements(a.output->'techniques') AS t;
+
+-- NULL on rows written before phase 2 means "not recorded"; run_assessment always fills them.
+ALTER TABLE assessment_snapshots
+  ADD COLUMN blockers                int NULL CHECK (blockers >= 0),
+  ADD COLUMN controls_relevant       int NULL CHECK (controls_relevant >= 0),
+  ADD COLUMN controls_implemented    int NULL CHECK (controls_implemented >= 0),
+  ADD COLUMN controls_verified       int NULL CHECK (controls_verified >= 0),
+  ADD COLUMN controls_not_applicable int NULL CHECK (controls_not_applicable >= 0),
+  ADD COLUMN acceptances_active      int NULL CHECK (acceptances_active >= 0);
+```
+
+### M4. `0011_signoff_kinds.sql`
+
+```sql
+ALTER TABLE signoffs DROP CONSTRAINT signoffs_content_kind_check;
+ALTER TABLE signoffs ADD CONSTRAINT signoffs_content_kind_check CHECK (content_kind IN ('rule_set','crosswalk'));
+```
+
+### M5. Changes to phase 1 code in `aegis-db`
+
+- `rls_coverage_problems()` and B14 test 1: the new tables are per tenant and must pass; no new global or pre-sign-in table.
+- `aegis_db::engine::Engine::assess` takes `&ControlStates` (K4); `run_assessment` gains steps 5a to 5c (K5) and the snapshot columns.
+- Snapshot columns, computed over live assets in the same step 6: `blockers` = count of (asset, technique) with status `applies` and `residual >= 40` in each asset's latest assessment; `controls_*` = counts of the live assets' `relevant` controls by status (`controls_implemented` counts status `implemented` only); `acceptances_active` = effective status `active`.
+- `AuditAction` gains `asset.confirm`, `evidence.withdraw`, `evidence.purge`, `risk.revoke`, `audit.export` (and `risk.expire`, reserved). ADR 0013's catalogue already has `control.update`, `evidence.upload`, `evidence.download`, `risk.request`, `risk.approve`, `risk.reject`, `report.export`.
+- `authz`: `Permission` gains `ControlsImplement` (`controls:implement`) and `RiskRequest` (`risk:request`); `Scope` gains `controls:implement` only. `role_allows`: `controls:implement` for admin, security analyst, developer; `risk:request` for admin, security analyst, developer.
+- Quotas added: 20 live evidence items per control, 2 GiB evidence per tenant.
+
+### M6. Tests added to B14
+
+1. Isolation (tests 2 to 5) for every new table, including inserting a control for another tenant's asset, evidence for another tenant's control, a blob for another tenant's evidence, an acceptance for another tenant's asset (all fail).
+2. Append-only for `assessment_techniques` (test 7).
+3. Checks: `verified` with `verified_by_user_id = implemented_by_user_id` fails; `not_applicable` with a 19-character note fails; acceptance approved by its requester fails; two `requested` rows for the same target fail; `expires_on` 366 days ahead fails; a link evidence row with `sha256` fails.
+4. Backfill: a database with phase 1 assessments migrates, and `assessment_techniques` has one row per `output.techniques` entry with equal `residual`.
+5. `run_assessment` creates controls once (a second run creates none), flips `relevant` when a technique leaves the profile, stores `control_states`, and re-running stored input plus stored control states reproduces `output_sha256`.
+6. `set_control_status` triggers exactly one `control_change` assessment when the engine state changes and none otherwise; aged verification produces `controls_changed` in `get_profile` with no write.
+
+---
+
+## Part A: API changes (builder C)
+
+In plain words: every new address the API answers in phase 2, who may call it, and what changes in the phase 1 addresses. The conventions of phase 1 C6 apply unchanged (64 KiB bodies, `deny_unknown_fields`, cursor pagination, Problem Details, `404` for other tenants' records).
+
+### A1. Shared types (additions)
+
+```
+Control        { id, asset: AssetRef, mitigation: { id, name }, status, engine_state, relevant,
+                 owner: { id, display_name }|null, due_on|null, overdue, note, implemented_at|null,
+                 implemented_by_user_id|null, verified_at|null, verified_by_user_id|null, reverify_due,
+                 status_changed_at, evidence_count, created_at, updated_at,
+                 techniques?: [{ technique_id, name, status, residual }] }   // techniques only on GET /controls/{id}
+Evidence       { id, control_id, kind, title, url|null, file_name|null, content_type|null, size_bytes|null,
+                 sha256|null, created_at, created_by_user_id|null, created_by_token_id|null,
+                 withdrawn_at|null, withdrawn_by_user_id|null, withdraw_reason|null, purged }
+RiskAcceptance { id, asset: AssetRef, technique_id, technique_name, reason, expires_on,
+                 status: requested|active|expired|rejected|revoked, expiring_soon,
+                 requested_by: { id, display_name|null }, requested_at, decided_by: {...}|null, decided_at|null,
+                 decision_note|null, revoked_by: {...}|null, revoked_at|null, revoke_note|null }
+Decision, Fix, OrgFix, ClearingFact, FactAge   // Part S
+Heatmap, TrendPoint, Comparison, AssetChange   // Part T
+Crosswalk types                                // A2
+```
+
+`display_name` is `null` when the person has left the tenant ("former member" on screen). `engine_state` is the K4 mapping now; `reverify_due` is true when `verified` has aged out.
+
+### A2. New operations
+
+| Method and path | Perm | Request | Response | Extra errors |
+|---|---|---|---|---|
+| `GET /api/v1/controls` | `controls:read` | `?asset_id&status&owner_user_id&mitigation_id&overdue&relevant&cursor&limit` | `200 Page<Control>`; with `asset_id`: that asset's fix-first order, then the rest by mitigation ID; otherwise by due date (none last), asset name, mitigation ID | — |
+| `GET /api/v1/controls/{id}` | `controls:read` | — | `200 Control` with `techniques` | `404` |
+| `POST /api/v1/controls/{id}/progress` | `controls:implement` | `{ status: open\|in_progress\|implemented }` | `200 Control` | `404`, `409 invalid_transition`, `409 evidence_required` |
+| `PATCH /api/v1/controls/{id}` | `controls:write` | any of `{ status, note, owner_user_id (nullable), due_on (nullable) }` | `200 Control` | `404`, `403 person_required`, `409 invalid_transition`, `409 evidence_required`, `409 same_person` |
+| `GET /api/v1/controls/{id}/evidence` | `controls:read` | `?include_withdrawn&cursor&limit` | `200 Page<Evidence>` oldest first | `404` |
+| `POST /api/v1/controls/{id}/evidence/link` | `controls:implement` | `{ title, url }` | `201 Evidence` | `404`, `409 quota_exceeded` |
+| `POST /api/v1/controls/{id}/evidence/file` | `controls:implement` | multipart (E2), body up to 10 MiB + 64 KiB | `201 Evidence` | `404`, `409 quota_exceeded`, `413`, `415` |
+| `GET /api/v1/evidence/{id}/content` | `controls:read` | — | `200` file (E4) | `404` |
+| `POST /api/v1/evidence/{id}/withdraw` | `controls:write` | `{ reason }` | `200 Evidence` | `404`, `409 already_withdrawn`, `409 evidence_required` |
+| `DELETE /api/v1/evidence/{id}/content` | `tenant:configure` | — | `204` | `404`, `409 not_withdrawn` |
+| `GET /api/v1/risk-acceptances` | `controls:read` | `?status&asset_id&technique_id&expiring_within_days&cursor&limit` | `200 Page<RiskAcceptance>`; newest request first, or by `expires_on` when `expiring_within_days` (1 to 90) is given | — |
+| `POST /api/v1/risk-acceptances` | `risk:request` | `{ asset_id, technique_id, reason, expires_on }` | `201 RiskAcceptance` | `404`, `409 already_active`, `422 not_in_profile` |
+| `POST /api/v1/risk-acceptances/{id}/approve` | `risk:approve` | `{ note? }` | `200 RiskAcceptance` | `404`, `409 not_open`, `409 self_approval` |
+| `POST /api/v1/risk-acceptances/{id}/reject` | `risk:approve` | `{ note }` | `200 RiskAcceptance` | `404`, `409 not_open` |
+| `POST /api/v1/risk-acceptances/{id}/revoke` | `risk:request` | `{ note }` | `200 RiskAcceptance` | `404`, `403 forbidden` (R2 rule 6), `409 not_open` |
+| `POST /api/v1/assets/{id}/attributes/confirm` | `assets:write` | `{ names: [..] }` or `{ all: true }` | `200 { confirmed }` | `404`, `422` |
+| `GET /api/v1/assets/{id}/review` | `assessments:read` | `?fixes_limit` | `200 AssetReview` (S4) | `404` |
+| `GET /api/v1/review` | `assessments:read` | `?verdict&fixes_limit&cursor&limit` | `200` (S4) | — |
+| `GET /api/v1/heatmap` | `assessments:read` | `?asset_id` | `200 Heatmap` (T1) | `404` asset |
+| `GET /api/v1/trends` | `assessments:read` | `?from&to&bucket` | `200 { items: TrendPoint[] }` (T2) | — |
+| `GET /api/v1/compare` | `assessments:read` | `?from&to&asset_id&changed_only&cursor&limit` | `200 Comparison` (T3) | `404` asset |
+| `GET /api/v1/crosswalks` | `controls:read` | — | `200 { items: [{ id, version, title, framework, licence, signed, fingerprint, items_count, entries_count, summary: { covered, partial, gap, not_relevant } }] }` | — |
+| `GET /api/v1/crosswalks/{id}` | `controls:read` | — | `200` the crosswalk: header, sources, items, entries (with ATLAS names), unmapped | `404` (also for unsigned in production) |
+| `GET /api/v1/crosswalks/{id}/coverage` | `controls:read` | — | `200 { items: [{ item_id, title, group, status, exposures, defended, controls_relevant, controls_in_place, technique_ids[], mitigation_ids[] }] }` (X6) | `404` |
+| `GET /api/v1/reports/organisation.pdf` and the other four export routes | P2 | P2 | P2 | P2 |
+
+### A3. Changed phase 1 operations
+
+- `GET /tenant` adds `fact_review_days`, `verification_valid_days`; `PATCH /tenant` accepts them (bounds in Part M).
+- `Attribute` adds `confirmed_at|null`, `confirmed_by_user_id|null`; `PATCH /assets/{id}/attributes` clears them for changed values.
+- `Profile.stale_reasons` may contain `controls_changed`; `TechniqueResult.mitigations[].control_state` now reflects K4.
+- `AssessmentSummary.trigger` may be `control_change`; `GET /assessments/{id}` adds `control_states`.
+- `Snapshot` adds the six Part M columns (nullable).
+- `POST /tokens` accepts the scope `controls:implement`; `GET /session` lists the new permissions.
+
+### A4. Authorisation matrix additions (phase 1 C8 extended; the matrix test covers every new operation)
+
+| Route group | Permission | admin | security analyst | developer | auditor | API token |
+|---|---|---|---|---|---|---|
+| `GET /controls...`, `GET .../evidence`, `GET /evidence/{id}/content`, `GET /risk-acceptances`, `GET /crosswalks...` | `controls:read` | ✓ | ✓ | ✓ | ✓ | `controls:read` |
+| `POST /controls/{id}/progress`, `POST .../evidence/link`, `POST .../evidence/file` | `controls:implement` | ✓ | ✓ | ✓ | – | `controls:implement` |
+| `PATCH /controls/{id}`, `POST /evidence/{id}/withdraw` | `controls:write` | ✓ | ✓ | – | – | `controls:write` (but `verified` needs a person, K3 rule 3) |
+| `DELETE /evidence/{id}/content` | `tenant:configure` | ✓ | – | – | – | – never |
+| `POST /risk-acceptances`, `POST .../revoke` | `risk:request` | ✓ | ✓ | ✓ | – | – never |
+| `POST .../approve`, `POST .../reject` | `risk:approve` | ✓ | ✓ | – | – | – never |
+| `POST /assets/{id}/attributes/confirm` | `assets:write` | ✓ | ✓ | ✓ | – | `assets:write` |
+| `GET /assets/{id}/review`, `GET /review`, `GET /heatmap`, `GET /trends`, `GET /compare` | `assessments:read` | ✓ | ✓ | ✓ | ✓ | `assessments:read` |
+| `GET /reports/...`, `GET /exports/...` | `reports:export` | ✓ | ✓ | – | ✓ | `reports:export` |
+| `GET /audit-log/export.csv` | `audit:read` | ✓ | – | – | ✓ | `audit:read` |
+| `PATCH /tenant` (new fields) | `tenant:configure` | ✓ | – | – | – | – never |
+
+### A5. Limits and rate limits (additions to C6)
+
+| What | Limit |
+|---|---|
+| Body of `POST .../evidence/file` | 10 MiB + 64 KiB (all other routes stay at 64 KiB) |
+| `note`, `reason` fields | as Part K, E and R |
+| `names` in confirm | 1 to 100 attribute names, no duplicates |
+| Evidence uploads | 60 per minute per tenant |
+| Report and export routes together | 10 per minute per tenant |
+| `GET /compare` | `limit` at most 50 |
+
+### A6. Start-up (C3 additions)
+
+`AEGIS_EVIDENCE_KEYS` valid (E3); `aegis_engine::crosswalk::bundled_crosswalks()` validates (invalid files stop start-up, unsigned ones do not, ADR 0028).
+
+---
+
+## Part Z: Phase 2 exit test
+
+In plain words: the plan's exit test, written twice: once against the API so it runs in CI on every change, and once in a real browser against the development stack so the gate sees the screens work.
+
+### Z1. API form: `crates/aegis-api/tests/phase2_exit.rs` (builder C, testcontainers)
+
+Setup as phase 1 C11: tenants A and B, and in A one member per role (admin, security analyst, developer, auditor) with sessions. Then, in A:
+1. Register the RA-1 case (phase 1 D5) through the API and assess `ra1-agent`. `GET /assets/{id}/review`: verdict and the top fix match the builder A golden review snapshot for RA-1.
+2. Take the top fix's control `c` and a technique `t` it covers. `GET /heatmap`: cell `t` has `applies = 1`, `defended = 0`.
+3. Developer: `POST /controls/{c}/progress { implemented }` without evidence is `409 evidence_required`; add a file evidence (a small PDF) and a link; `implemented` is `200`. One new assessment exists with trigger `control_change`; `GET /heatmap` cell `t` now has `defended = 1`, and its residual halved (rounded up). A new snapshot has `controls_implemented = 1`.
+4. Developer: `PATCH /controls/{c} { verified }` is `403`. Analyst: verify is `200`; the profile's `t` now has `f = 1`.
+5. If RA-1 has a blocker left: developer requests an acceptance for it, developer cannot approve (`403`), the analyst who did not request approves, and the verdict changes from `no_go` to `conditional` with an `accepted_blocker` reason.
+6. Auditor: `GET /reports/organisation.pdf` is `200`, starts with `%PDF-`, and one `report.export` audit row exists; `GET /exports/controls.csv` lists `c` as `verified`. Developer: same routes `403`.
+7. Download the evidence file as the auditor: bytes equal the upload; headers as E4; one `evidence.download` row.
+8. As tenant B (session and token): every new route with A's IDs is `404`; lists, heatmap, trends, compare, review and exports contain nothing of A's.
+
+### Z2. Browser form: `web/e2e/phase2-exit.spec.ts` (F1, Playwright, development stack)
+
+Runs against `deploy/docker-compose.yml`, the API and the built web app, signing in through the Keycloak development realm users (`analyst@aegis.test` and others). Setup through the API with a token: the RA-1 model, tools and knowledge base (not the agent). Then in the browser as the analyst:
+1. Sign in; dashboard loads.
+2. Inventory → new agent: type, name and the RA-1 agent's facts through the form; add the four links; "Assess now".
+3. Profile shows the verdict, the fix-first list and the techniques; expand one technique and see its rule's rationale.
+4. Open the top fix control; add a link evidence; mark implemented.
+5. Heatmap shows the covered technique's cell as defended (count 1).
+6. Reports → organisation PDF; the download is a file starting with `%PDF-`.
+
+Runs in CI as a separate job once the orchestrator adds the stack to CI; until then the gate runs it locally.
+
+---
+
+## How the phase 2 gate checks the promises
+
+| Promise | How it is achieved | Gate test |
+|---|---|---|
+| One tenant never sees another's controls, evidence, acceptances or exports | RLS on every new table, composite keys, `404` for foreign IDs, AEAD binding to tenant and row | M6 test 1; Z1 step 8; blob-swap test (E6) |
+| A score cannot be lowered without proof | Evidence required for `implemented`; second person for `verified`; verification ages out | K3 rules tested one by one; Z1 steps 3 and 4 |
+| Verdicts and rankings are the documented formulas | Pure functions with golden snapshots; `REVIEW_VERSION` | S1 tests; owner review of the RA-1 to RA-5 review snapshots |
+| Uploads cannot attack AEGIS or its users | Type from extension and magic bytes, size before parsing, never opened or rendered, attachment with sandbox CSP | E6, gate upload abuse tests |
+| Evidence at rest is unreadable without the key | AES-256-GCM before insert, key only in the environment | E6 ciphertext test; review of key handling and logs |
+| Exports cannot carry spreadsheet formulas or another tenant's data | CSV prefix rule; one `TenantTx` | P5 |
+| Every change and every sensitive read is audited | `Actor` on every write; downloads and exports audited | phase 1 audit completeness test extended to every new route |
+| No XSS from any user field, ATLAS or crosswalk text | Plain text rendering, no `dangerouslySetInnerHTML`, CSP | Gate XSS tests on every new field (control note, evidence title and file name, acceptance reason, asset names in reports) |
+| Screens are usable without a mouse and without colour | U1 accessibility rules | Gate accessibility check with a permissively licensed checker, and a keyboard-only walk of Z2 |
+| Nothing in phase 2 uses an LLM | No LLM dependency | `cargo tree` and `package.json` review |
+
+## Done when, per builder
+
+- **Builder A**: S1 and X7 implemented with their tests, fuzz target added; `aegis-cli assess` shows the review; clippy, fmt, purity check pass. Report: anything in ADR 0026 or 0027 that could not be built as written.
+- **Builder B**: Part M applied and tested (M6), K3 to K6, S2 and the T queries implemented; B14 extended and passing. Report: DDL changes PostgreSQL required, query counts for `review_inputs` and `run_assessment`.
+- **Builder C**: Part A, E, P, R routes implemented; Z1 passes; `docs/api/openapi.json` regenerated; authz matrix and audit completeness tests cover every new route. Report: library versions (`aes-gcm`, `printpdf`, multipart), the Navigator format version and domain used, and every difference between the generated OpenAPI and this document.
+- **F1 and F2**: every screen in U2 with its states; component tests; Z2 passes locally; `npm run lint`, `typecheck`, `test`, `build` and `npm audit` clean. Report: anything in U1 to U5 that could not be done as written.
+- **Curator**: X8.
+
+## Notes for later phases
+
+- Phase 3 (MCP): `get_threat_profile` and `list_gaps` should return the Part S review (verdict, fixes) and use the ADR 0026 technique order, so AI clients see the same short list as people.
+- Phase 4: the worker takes over `risk.expire` audit rows and email reminders (ADR 0025).
+- WP 8.1: evidence volume and blob storage, `AEGIS_EVIDENCE_KEYS` backup and rotation (ADR 0024); cached review status above about 2,000 assets (S2).
