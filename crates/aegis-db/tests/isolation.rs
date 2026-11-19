@@ -20,7 +20,8 @@ fn q(s: String) -> AssertSqlSafe<String> {
 fn key_col(t: &str) -> &'static str {
     match t {
         "asset_attributes" => "asset_id",
-        "assessment_findings" => "assessment_id",
+        "assessment_findings" | "assessment_techniques" => "assessment_id",
+        "evidence_blobs" => "evidence_id",
         _ => "id",
     }
 }
@@ -35,7 +36,10 @@ fn a_key(fx: &Fx, t: &str) -> Uuid {
         "api_tokens" => a.token.0,
         "assets" | "asset_attributes" => a.agent,
         "asset_links" => a.link,
-        "assessments" | "assessment_findings" => a.assessment,
+        "assessments" | "assessment_findings" | "assessment_techniques" => a.assessment,
+        "controls" => a.control,
+        "evidence" | "evidence_blobs" => a.evidence,
+        "risk_acceptances" => a.acceptance,
         "assessment_snapshots" => a.snapshot,
         "audit_log" => a.audit,
         _ => unreachable!(),
@@ -181,6 +185,26 @@ fn inserts_with_default_tenant() -> Vec<(&'static str, &'static str)> {
         (
             "audit_log",
             "INSERT INTO audit_log (id, actor_type, action, outcome) SELECT gen_random_uuid(), 'system', 'tenant.update', 'success' WHERE $1::uuid IS NOT NULL AND $2::uuid IS NOT NULL AND $3::uuid IS NOT NULL",
+        ),
+        (
+            "controls",
+            "INSERT INTO controls (id, asset_id, mitigation_id) SELECT gen_random_uuid(), $1, 'AML.M0001' WHERE $2::uuid IS NOT NULL AND $3::uuid IS NOT NULL",
+        ),
+        (
+            "evidence",
+            "INSERT INTO evidence (id, control_id, kind, title, url) SELECT gen_random_uuid(), gen_random_uuid(), 'link', 't', 'https://x.test' WHERE $1::uuid IS NOT NULL AND $2::uuid IS NOT NULL AND $3::uuid IS NOT NULL",
+        ),
+        (
+            "evidence_blobs",
+            "INSERT INTO evidence_blobs (evidence_id, key_id, nonce, ciphertext) SELECT gen_random_uuid(), 'k', '\\x000000000000000000000000'::bytea, repeat('a', 17)::bytea WHERE $1::uuid IS NOT NULL AND $2::uuid IS NOT NULL AND $3::uuid IS NOT NULL",
+        ),
+        (
+            "risk_acceptances",
+            "INSERT INTO risk_acceptances (id, asset_id, technique_id, reason, expires_on, requested_by_user_id) SELECT gen_random_uuid(), $1, 'AML.T0051', repeat('r', 20), current_date + 1, $2 WHERE $3::uuid IS NOT NULL",
+        ),
+        (
+            "assessment_techniques",
+            "INSERT INTO assessment_techniques (assessment_id, asset_id, technique_id, family, status, severity, inherent, f, residual, counted, d_assumed, atlas_release) SELECT $3, $1, 'AML.T0051', 'AML.T0051', 'applies', 'low', 1, 4, 1, true, false, '2026.10' WHERE $2::uuid IS NOT NULL",
         ),
     ]
 }
@@ -358,6 +382,16 @@ fn writes_against_a() -> Vec<(&'static str, &'static str, Result<(), &'static st
             "DELETE FROM audit_log WHERE id = $1",
             Err("42501"),
         ),
+        ("controls", "UPDATE controls SET note = 'x' WHERE id = $1", Ok(())),
+        ("controls", "DELETE FROM controls WHERE id = $1", Err("42501")),
+        ("evidence", "UPDATE evidence SET purged_at = now() WHERE id = $1", Ok(())),
+        ("evidence", "DELETE FROM evidence WHERE id = $1", Err("42501")),
+        ("evidence_blobs", "UPDATE evidence_blobs SET key_id = 'x' WHERE evidence_id = $1", Err("42501")),
+        ("evidence_blobs", "DELETE FROM evidence_blobs WHERE evidence_id = $1", Ok(())),
+        ("risk_acceptances", "UPDATE risk_acceptances SET decision_note = 'x' WHERE id = $1", Ok(())),
+        ("risk_acceptances", "DELETE FROM risk_acceptances WHERE id = $1", Err("42501")),
+        ("assessment_techniques", "UPDATE assessment_techniques SET f = 1 WHERE assessment_id = $1", Err("42501")),
+        ("assessment_techniques", "DELETE FROM assessment_techniques WHERE assessment_id = $1", Err("42501")),
     ]
 }
 
@@ -384,6 +418,11 @@ fn inserts_as_a() -> Vec<(&'static str, &'static str)> {
             SELECT gen_random_uuid(), $1, $4, 'assessment', (SELECT bundle_sha256 FROM rule_sets LIMIT 1), '2026.10', 1, 0, 0, 0, 0, 0, '{}', '{}'
             WHERE $2::uuid IS NOT NULL AND $3::uuid IS NOT NULL"),
         ("audit_log", "INSERT INTO audit_log (id, tenant_id, actor_type, action, outcome) SELECT gen_random_uuid(), $1, 'system', 'tenant.update', 'success' WHERE $2::uuid IS NOT NULL AND $3::uuid IS NOT NULL AND $4::uuid IS NOT NULL"),
+        ("controls", "INSERT INTO controls (id, tenant_id, asset_id, mitigation_id) SELECT gen_random_uuid(), $1, $2, 'AML.M0001' WHERE $3::uuid IS NOT NULL AND $4::uuid IS NOT NULL"),
+        ("evidence", "INSERT INTO evidence (id, tenant_id, control_id, kind, title, url) SELECT gen_random_uuid(), $1, gen_random_uuid(), 'link', 't', 'https://x.test' WHERE $2::uuid IS NOT NULL AND $3::uuid IS NOT NULL AND $4::uuid IS NOT NULL"),
+        ("evidence_blobs", "INSERT INTO evidence_blobs (tenant_id, evidence_id, key_id, nonce, ciphertext) SELECT $1, gen_random_uuid(), 'k', '\\x000000000000000000000000'::bytea, repeat('a', 17)::bytea WHERE $2::uuid IS NOT NULL AND $3::uuid IS NOT NULL AND $4::uuid IS NOT NULL"),
+        ("risk_acceptances", "INSERT INTO risk_acceptances (id, tenant_id, asset_id, technique_id, reason, expires_on, requested_by_user_id) SELECT gen_random_uuid(), $1, $2, 'AML.T0051', repeat('r', 20), current_date + 1, $3 WHERE $4::uuid IS NOT NULL"),
+        ("assessment_techniques", "INSERT INTO assessment_techniques (tenant_id, assessment_id, asset_id, technique_id, family, status, severity, inherent, f, residual, counted, d_assumed, atlas_release) SELECT $1, $4, $2, 'AML.T0051', 'AML.T0051', 'applies', 'low', 1, 4, 1, true, false, '2026.10' WHERE $3::uuid IS NOT NULL"),
     ]
 }
 
@@ -527,6 +566,7 @@ const APPEND_ONLY: &[&str] = &[
     "assessments",
     "assessment_findings",
     "assessment_snapshots",
+    "assessment_techniques",
 ];
 
 #[tokio::test]
@@ -618,6 +658,8 @@ async fn t08_privileges_match_b2_exactly() {
         "tenants SELECT",
         "tenants.name UPDATE",
         "tenants.updated_at UPDATE",
+        "tenants.fact_review_days UPDATE",
+        "tenants.verification_valid_days UPDATE",
         "users SELECT",
         "users DELETE",
         "users.email UPDATE",
@@ -661,6 +703,40 @@ async fn t08_privileges_match_b2_exactly() {
         "assessment_snapshots INSERT",
         "audit_log SELECT",
         "audit_log INSERT",
+        "assessment_techniques SELECT",
+        "assessment_techniques INSERT",
+        "controls SELECT",
+        "controls INSERT",
+        "controls.status UPDATE",
+        "controls.relevant UPDATE",
+        "controls.owner_user_id UPDATE",
+        "controls.due_on UPDATE",
+        "controls.note UPDATE",
+        "controls.implemented_at UPDATE",
+        "controls.implemented_by_user_id UPDATE",
+        "controls.verified_at UPDATE",
+        "controls.verified_by_user_id UPDATE",
+        "controls.status_changed_at UPDATE",
+        "controls.status_changed_by_user_id UPDATE",
+        "controls.updated_at UPDATE",
+        "evidence SELECT",
+        "evidence INSERT",
+        "evidence.withdrawn_at UPDATE",
+        "evidence.withdrawn_by_user_id UPDATE",
+        "evidence.withdraw_reason UPDATE",
+        "evidence.purged_at UPDATE",
+        "evidence_blobs SELECT",
+        "evidence_blobs INSERT",
+        "evidence_blobs DELETE",
+        "risk_acceptances SELECT",
+        "risk_acceptances INSERT",
+        "risk_acceptances.status UPDATE",
+        "risk_acceptances.decided_by_user_id UPDATE",
+        "risk_acceptances.decided_at UPDATE",
+        "risk_acceptances.decision_note UPDATE",
+        "risk_acceptances.revoked_by_user_id UPDATE",
+        "risk_acceptances.revoked_at UPDATE",
+        "risk_acceptances.revoke_note UPDATE",
         "login_attempts SELECT",
         "login_attempts INSERT",
         "login_attempts UPDATE",

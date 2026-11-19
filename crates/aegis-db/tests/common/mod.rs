@@ -10,6 +10,7 @@ use std::time::Duration;
 use aegis_db::assessments::{self, Trigger};
 use aegis_db::assets::{self, NewAsset, Source};
 use aegis_db::authz::{Role, Scope};
+use aegis_db::{evidence, risk};
 use aegis_db::engine::{ControlStates, Engine, EngineRun, EngineState, FindingRow, RuleSetInfo};
 use aegis_db::pre_auth::{Identity, RequestInfo};
 use aegis_db::sessions::{self, NewSession};
@@ -171,6 +172,9 @@ pub struct TenantFx {
     pub link: Uuid,
     pub assessment: Uuid,
     pub snapshot: Uuid,
+    pub control: Uuid,
+    pub evidence: Uuid,
+    pub acceptance: Uuid,
     pub token: TokenId,
     pub session: Uuid,
     pub invitation: Uuid,
@@ -332,6 +336,9 @@ async fn seed_tenant(owner: &OwnerDb, db: &Db, engine: &FakeEngine, k: &str) -> 
         link: Uuid::nil(),
         assessment: Uuid::nil(),
         snapshot: Uuid::nil(),
+        control: Uuid::nil(),
+        evidence: Uuid::nil(),
+        acceptance: Uuid::nil(),
         token: TokenId(Uuid::nil()),
         session: Uuid::nil(),
         invitation: created.invitation_id,
@@ -380,6 +387,26 @@ async fn seed_tenant(owner: &OwnerDb, db: &Db, engine: &FakeEngine, k: &str) -> 
     let summary = assessments::run_assessment(&mut tx, engine, agent.id, Trigger::Manual, &actor)
         .await
         .unwrap();
+    let control: Uuid =
+        sqlx::query_scalar("SELECT id FROM controls WHERE mitigation_id = 'AML.M0020'")
+            .fetch_one(tx.raw())
+            .await
+            .unwrap();
+    let ev = evidence::add_file(&mut tx, &actor, control, &sealed(&format!("proof {k}")))
+        .await
+        .unwrap();
+    let acc = risk::request_acceptance(
+        &mut tx,
+        &actor,
+        &risk::NewAcceptance {
+            asset_id: agent.id,
+            technique_id: "AML.T0051".into(),
+            reason: "x".repeat(25),
+            expires_on: chrono::Utc::now().date_naive() + chrono::Duration::days(30),
+        },
+    )
+    .await
+    .unwrap();
     let (token, _secret) = tokens::create_token(
         &mut tx,
         &actor,
@@ -430,10 +457,28 @@ async fn seed_tenant(owner: &OwnerDb, db: &Db, engine: &FakeEngine, k: &str) -> 
     fx.link = link.id;
     fx.assessment = summary.id;
     fx.snapshot = snapshot;
+    fx.control = control;
+    fx.evidence = ev.id;
+    fx.acceptance = acc.id;
     fx.token = token.id;
     fx.session = session.id;
     fx.audit = audit;
     fx
+}
+
+/// A fake "encrypted" file: the database never decrypts, so any bytes with the right sizes do.
+pub fn sealed(title: &str) -> evidence::SealedFile {
+    evidence::SealedFile {
+        evidence_id: evidence::new_evidence_id(),
+        title: title.into(),
+        file_name: "proof.pdf".into(),
+        content_type: "application/pdf".into(),
+        size_bytes: 100,
+        sha256: [9; 32],
+        key_id: "dev-only".into(),
+        nonce: [1; 12],
+        ciphertext: vec![2; 116],
+    }
 }
 
 /// SQLSTATE of a failed query.

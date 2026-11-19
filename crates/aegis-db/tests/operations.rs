@@ -281,7 +281,8 @@ async fn t12_assessment_storage_reproduces_and_profile_goes_stale() {
     let stored = assessments::get_assessment(&mut tx, fx.a.assessment)
         .await
         .unwrap();
-    let rerun = e.assess(&stored.input_graph).unwrap();
+    let states = serde_json::from_value(stored.control_states.clone()).unwrap();
+    let rerun = e.assess(&stored.input_graph, &states).unwrap();
     assert_eq!(aegis_db::hex(&rerun.output_sha256), stored.output_sha256);
     assert_eq!(aegis_db::hex(&rerun.input_sha256), stored.input_sha256);
     // The stored graph is the two-step outgoing neighbourhood.
