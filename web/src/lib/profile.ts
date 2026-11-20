@@ -18,13 +18,19 @@ export interface EvidenceEntry {
   result: Tri;
 }
 export interface TechniqueScore {
+  severity: string;
+  s: number;
+  maturity: string;
+  l: number;
+  data_sensitivity: string;
+  d: number;
+  d_assumed: boolean;
   inherent: number;
-  defence_factor?: number;
-  f?: number;
+  defence: string;
+  f: number;
   residual: number;
-  family?: string;
-  counted?: boolean;
-  [k: string]: unknown;
+  family: string;
+  counted: boolean;
 }
 export interface TechniqueMitigation {
   id: string;
@@ -43,12 +49,18 @@ export interface TechniqueResult {
   mitigations: TechniqueMitigation[];
 }
 export interface Question {
-  attribute?: string;
-  asset_id?: string;
-  asset_name?: string;
-  question?: string;
-  techniques?: string[];
-  [k: string]: unknown;
+  subject: { asset_id: string; type: string; name: string };
+  attribute: string;
+  label: string;
+  question: string;
+  techniques: string[];
+  rules: string[];
+  used_by_score: boolean;
+}
+export interface RuleReference {
+  atlas?: string;
+  url?: string;
+  title?: string;
 }
 export interface AssetScore {
   total: number;
@@ -56,4 +68,11 @@ export interface AssetScore {
   rating: string;
   potential_rating: string;
   assumptions: { attribute: string; assumed: string; reason: string }[];
+}
+
+/** ADR 0026 technique order: applies first, then residual (high to low), then ID. */
+export function techniqueOrder(a: TechniqueResult, b: TechniqueResult): number {
+  if (a.status !== b.status) return a.status === "applies" ? -1 : 1;
+  if (a.score.residual !== b.score.residual) return b.score.residual - a.score.residual;
+  return a.technique_id < b.technique_id ? -1 : a.technique_id > b.technique_id ? 1 : 0;
 }

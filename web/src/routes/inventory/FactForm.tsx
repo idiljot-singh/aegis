@@ -65,6 +65,7 @@ export function FactForm({
         .sort(([x], [y]) => x.localeCompare(y)),
     [vocab, type],
   );
+  const [now] = useState(() => Date.now());
   const [raw, setRaw] = useState<Record<string, Raw>>(() =>
     Object.fromEntries(attrs.map(([n, a]) => [n, toRaw(a, initial[n]?.value)])),
   );
@@ -143,7 +144,7 @@ export function FactForm({
               <div id={`${id}-meta`} className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <ProvenanceBadge source={stored.source} />
                 <AgeBadge
-                  days={age?.age_days ?? Math.max(0, Math.floor((Date.now() - Date.parse(stored.confirmed_at ?? stored.set_at)) / 86_400_000))}
+                  days={age?.age_days ?? Math.max(0, Math.floor((now - Date.parse(stored.confirmed_at ?? stored.set_at)) / 86_400_000))}
                   stale={age?.stale}
                 />
                 <span>Set {formatDate(stored.set_at)}</span>

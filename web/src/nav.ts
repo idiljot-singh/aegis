@@ -17,7 +17,7 @@ export interface NavItem {
   title: string;
   icon: LucideIcon;
   /** Permission needed to see the entry (from GET /session; ADR 0005). Omitted: always shown. */
-  perm?: string;
+  perm?: string | string[];
 }
 
 // Phase 3 to 8 sections (Intelligence, Validation, Training, Assistant, Integrations) come back with their phase.
@@ -31,5 +31,5 @@ export const NAV: NavItem[] = [
   { path: "/trends", title: "Trends", icon: LineChart, perm: "assessments:read" },
   { path: "/frameworks", title: "Frameworks", icon: Library, perm: "controls:read" },
   { path: "/reports", title: "Reports", icon: FileText, perm: "reports:export" },
-  { path: "/settings", title: "Settings", icon: Settings },
+  { path: "/settings", title: "Settings", icon: Settings, perm: ["tenant:configure", "members:manage", "audit:read"] },
 ];
