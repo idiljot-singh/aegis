@@ -247,11 +247,11 @@ pub struct Profile {
     pub is_current: bool,
     pub stale_reasons: Vec<String>,
     /// `AssetScore` (engine, A8).
-    pub score: Value,
+    pub score: AssetScore,
     /// `TechniqueResult[]` (engine, A8).
-    pub techniques: Vec<Value>,
+    pub techniques: Vec<TechniqueResult>,
     /// `Question[]` (engine, A8).
-    pub questions: Vec<Value>,
+    pub questions: Vec<Question>,
     /// Only for technique IDs not current in the pinned release.
     pub current_ids: std::collections::BTreeMap<String, Resolution>,
 }
@@ -282,10 +282,10 @@ pub struct Finding {
     pub status: String,
     pub severity: String,
     pub rationale: String,
-    pub references: Vec<Value>,
+    pub references: Vec<RuleReference>,
     pub missing_attributes: Vec<String>,
     /// `Evidence[]` (engine, A8).
-    pub evidence: Vec<Value>,
+    pub evidence: Vec<RuleEvidence>,
 }
 
 #[derive(ToSchema)]
@@ -335,7 +335,7 @@ pub struct Rule {
     pub techniques: Vec<String>,
     pub severity: String,
     pub rationale: String,
-    pub references: Vec<Value>,
+    pub references: Vec<RuleReference>,
 }
 
 #[derive(ToSchema)]
@@ -432,6 +432,107 @@ pub struct CaseStudyDetail {
     pub technique_ids: Vec<String>,
     pub created: NaiveDate,
     pub modified: NaiveDate,
+}
+
+// ---- Engine output (A8), mirrored for the client; the handlers pass the stored JSON through ----
+
+#[derive(ToSchema)]
+pub struct EngineMitigation {
+    pub id: String,
+    pub name: String,
+    pub description: String,
+    /// `not_recorded`, `implemented` or `verified`.
+    pub control_state: String,
+}
+
+#[derive(ToSchema)]
+pub struct TechniqueScore {
+    pub severity: String,
+    pub s: i32,
+    pub maturity: String,
+    pub l: i32,
+    pub data_sensitivity: String,
+    pub d: i32,
+    pub d_assumed: bool,
+    pub inherent: i32,
+    /// `not_recorded`, `implemented` or `verified`.
+    pub defence: String,
+    pub f: i32,
+    pub residual: i32,
+    pub family: String,
+    pub counted: bool,
+}
+
+#[derive(ToSchema)]
+pub struct TechniqueResult {
+    pub technique_id: String,
+    pub name: String,
+    pub tactic_ids: Vec<String>,
+    pub maturity: String,
+    /// `applies` or `undetermined`.
+    pub status: String,
+    pub severity: String,
+    pub rule_ids: Vec<String>,
+    pub score: TechniqueScore,
+    pub mitigations: Vec<EngineMitigation>,
+}
+
+#[derive(ToSchema)]
+pub struct Assumption {
+    pub attribute: String,
+    pub assumed: String,
+    pub reason: String,
+}
+
+#[derive(ToSchema)]
+pub struct AssetScore {
+    pub total: i32,
+    pub potential: i32,
+    pub rating: String,
+    pub potential_rating: String,
+    pub assumptions: Vec<Assumption>,
+}
+
+#[derive(ToSchema)]
+pub struct QuestionSubject {
+    pub asset_id: String,
+    #[schema(rename = "type")]
+    pub asset_type: String,
+    pub name: String,
+}
+
+#[derive(ToSchema)]
+pub struct Question {
+    pub subject: QuestionSubject,
+    pub attribute: String,
+    pub label: String,
+    pub question: String,
+    pub techniques: Vec<String>,
+    pub rules: Vec<String>,
+    pub used_by_score: bool,
+}
+
+#[derive(ToSchema)]
+pub struct RuleReference {
+    pub atlas: Option<String>,
+    pub url: Option<String>,
+    pub title: Option<String>,
+}
+
+/// One tested fact of a rule (engine `Evidence`). `expected`, `actual` and `provenance` keep
+/// the engine's shapes.
+#[derive(ToSchema)]
+pub struct RuleEvidence {
+    pub path: String,
+    pub subject: String,
+    pub node: String,
+    pub attribute: Option<String>,
+    pub operator: Option<String>,
+    pub expected: Option<Value>,
+    pub actual: Option<Value>,
+    pub provenance: Option<Value>,
+    /// `true`, `false` or `unknown`.
+    pub result: String,
 }
 
 // ---- Phase 2 (handoff Part A1, S, T, X) ----
