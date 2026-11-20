@@ -12,7 +12,7 @@ use utoipa::IntoParams;
 use uuid::Uuid;
 
 use super::tenant::AuditQ;
-use super::{Check, Id, Key, Q, attachment, sha256_hex, tx};
+use super::{Check, Key, Q, attachment, sha256_hex, tx};
 use crate::auth::Ctx;
 use crate::error::{ApiError, ApiResult};
 use crate::report::{self, pdf};
@@ -119,7 +119,11 @@ pub async fn organisation_pdf(State(st): State<AppState>, ctx: Ctx) -> ApiResult
     params(("id" = Uuid, Path)),
     responses((status = 200, description = "PDF report", content_type = "application/pdf"),
         (status = 404)))]
-pub async fn asset_pdf(State(st): State<AppState>, ctx: Ctx, Id(id): Id) -> ApiResult<Response> {
+pub async fn asset_pdf(State(st): State<AppState>, ctx: Ctx, Key(file): Key) -> ApiResult<Response> {
+    let id = file
+        .strip_suffix(".pdf")
+        .and_then(|s| s.parse::<Uuid>().ok())
+        .ok_or_else(ApiError::not_found)?;
     pdf_report(&st, &ctx, Some(id)).await
 }
 
@@ -128,7 +132,8 @@ pub async fn asset_pdf(State(st): State<AppState>, ctx: Ctx, Id(id): Id) -> ApiR
         description = "`assets`, `findings`, `controls`, `risk_acceptances` or `framework_coverage`")),
     responses((status = 200, description = "CSV, UTF-8 with BOM", content_type = "text/csv"),
         (status = 404)))]
-pub async fn export_csv(State(st): State<AppState>, ctx: Ctx, Key(kind): Key) -> ApiResult<Response> {
+pub async fn export_csv(State(st): State<AppState>, ctx: Ctx, Key(file): Key) -> ApiResult<Response> {
+    let kind = file.strip_suffix(".csv").ok_or_else(ApiError::not_found)?;
     let Some((kind, cols)) = CSV_KINDS.iter().find(|(k, _)| *k == kind) else {
         return Err(ApiError::not_found());
     };

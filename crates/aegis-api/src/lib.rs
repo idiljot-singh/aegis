@@ -219,6 +219,16 @@ pub fn routes() -> Vec<Route> {
     ]
 }
 
+/// The route table's (and OpenAPI's) template for an axum template: the two `{file}` routes
+/// stand for `{id}.pdf` and `{kind}.csv`, which the router cannot express.
+pub(crate) fn table_path(axum_template: &str) -> &str {
+    match axum_template {
+        "/api/v1/reports/assets/{file}" => "/api/v1/reports/assets/{id}.pdf",
+        "/api/v1/exports/{file}" => "/api/v1/exports/{kind}.csv",
+        t => t,
+    }
+}
+
 /// The route for a method and matched template.
 pub fn find_route(method: &Method, path: &str) -> Option<Route> {
     routes()
@@ -334,8 +344,9 @@ pub fn router(state: AppState) -> Router {
         .route("/api/v1/crosswalks/{id}", get(rv::crosswalk))
         .route("/api/v1/crosswalks/{id}/coverage", get(rv::coverage))
         .route("/api/v1/reports/organisation.pdf", get(rp::organisation_pdf))
-        .route("/api/v1/reports/assets/{id}.pdf", get(rp::asset_pdf))
-        .route("/api/v1/exports/{kind}.csv", get(rp::export_csv))
+        // matchit 0.8.4 has no suffix parameters: the handlers strip `.pdf` and `.csv`.
+        .route("/api/v1/reports/assets/{file}", get(rp::asset_pdf))
+        .route("/api/v1/exports/{file}", get(rp::export_csv))
         .route("/api/v1/exports/navigator-layer.json", get(rp::navigator))
         .route("/api/v1/audit-log/export.csv", get(rp::audit_csv))
         .route_layer(axum::middleware::from_fn_with_state(

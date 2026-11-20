@@ -215,7 +215,7 @@ async fn guard_inner(st: &AppState, req: &mut Request) -> Result<(), Response> {
         req.method().clone()
     };
     tracing::Span::current().record("route", template.as_str());
-    let route = find_route(&method, &template)
+    let route = find_route(&method, crate::table_path(&template))
         .ok_or_else(|| ApiError::internal(&"route missing from the table").into_response())?;
     if !route.body && has_body(req.headers()) {
         return Err(ApiError::too_large()
