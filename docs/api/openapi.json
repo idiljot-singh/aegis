@@ -367,6 +367,21 @@
       },
       "Attribute": {
         "properties": {
+          "confirmed_at": {
+            "description": "Last re-confirmation (ADR 0027); cleared when the value changes.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "confirmed_by_user_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "name": {
             "type": "string"
           },
@@ -4813,18 +4828,30 @@
             "format": "date-time",
             "type": "string"
           },
+          "fact_review_days": {
+            "description": "Facts older than this many days are listed to re-check (30 to 730, ADR 0027).",
+            "format": "int32",
+            "type": "integer"
+          },
           "id": {
             "format": "uuid",
             "type": "string"
           },
           "name": {
             "type": "string"
+          },
+          "verification_valid_days": {
+            "description": "A verification counts for this many days (30 to 730, ADR 0023).",
+            "format": "int32",
+            "type": "integer"
           }
         },
         "required": [
           "id",
           "name",
-          "created_at"
+          "created_at",
+          "fact_review_days",
+          "verification_valid_days"
         ],
         "type": "object"
       },
@@ -4852,14 +4879,30 @@
         "additionalProperties": false,
         "description": "`PATCH /tenant`.",
         "properties": {
+          "fact_review_days": {
+            "description": "30 to 730 days.",
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "name": {
             "description": "1 to 200 characters.",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verification_valid_days": {
+            "description": "30 to 730 days.",
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
-        "required": [
-          "name"
-        ],
         "type": "object"
       },
       "TenantRef": {
