@@ -206,12 +206,31 @@ fn main() -> ExitCode {
                     "none (unsigned)"
                 },
             );
-            // ponytail: recording each signed crosswalk in `signoffs` (X7) needs an `OwnerDb`
-            // function that aegis-db does not have yet (builder B); until then only report them.
+            // X7: record each signed crosswalk in `signoffs` (idempotent; a changed fingerprint is refused).
+            let rows: Vec<_> = cw
+                .iter()
+                .filter_map(|c| {
+                    let s = c.signoff.as_ref()?;
+                    Some(aegis_db::owner::CrosswalkSignoffRow {
+                        content_id: c.id.clone(),
+                        version: c.version.clone(),
+                        bundle_sha256: hex32(&c.fingerprint_hex)?,
+                        atlas_release: s.atlas_release.clone(),
+                        approved_by: s.approved_by.clone(),
+                        approved_on: s.approved_on,
+                        review_sheet: s.review_sheet.clone(),
+                    })
+                })
+                .collect();
+            let inserted = db
+                .load_crosswalk_signoffs(&rows)
+                .await
+                .map_err(Fail::runtime)?;
             println!(
-                "crosswalks: {} compiled, {} signed",
+                "crosswalks: {} compiled, {} signed, {} sign-offs recorded",
                 cw.len(),
-                cw.iter().filter(|c| c.signoff.is_some()).count()
+                rows.len(),
+                inserted
             );
             Ok(())
         }),
@@ -236,6 +255,18 @@ fn main() -> ExitCode {
             ExitCode::from(code)
         }
     }
+}
+
+/// Lowercase or uppercase 64-char hex to 32 bytes.
+fn hex32(h: &str) -> Option<[u8; 32]> {
+    let mut out = [0u8; 32];
+    if h.len() != 64 || !h.is_ascii() {
+        return None;
+    }
+    for (i, b) in out.iter_mut().enumerate() {
+        *b = u8::from_str_radix(&h[2 * i..2 * i + 2], 16).ok()?;
+    }
+    Some(out)
 }
 
 fn compiled() -> Result<&'static Bundle, Fail> {
@@ -609,4 +640,17 @@ where
             .map_err(|e| Fail::runtime(format!("cannot connect to the database: {}", e.code())))?;
         f(db).await
     })
+}
+
+#[cfg(test)]
+mod hex_tests {
+    #[test]
+    fn hex32_round_trip_and_rejects() {
+        let h = "00ff".repeat(16);
+        let b = super::hex32(&h).unwrap();
+        assert_eq!((b[0], b[1], b[31]), (0x00, 0xff, 0xff));
+        assert!(super::hex32(&h.to_uppercase()).is_some());
+        assert!(super::hex32(&h[..62]).is_none());
+        assert!(super::hex32(&"zz".repeat(32)).is_none());
+    }
 }
