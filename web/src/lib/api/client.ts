@@ -22,7 +22,13 @@ type Success<O> = O extends { responses: infer R }
   : never;
 type Q<O> = O extends { parameters: { query?: infer X } } ? NonNullable<X> : never;
 type PP<O> = O extends { parameters: { path: infer X } } ? X : never;
-type Body<O> = O extends { requestBody?: { content: { "application/json": infer B } } } ? B : never;
+type Body<O> = O extends { requestBody?: infer R }
+  ? [NonNullable<R>] extends [never]
+    ? never
+    : NonNullable<R> extends { content: { "application/json": infer B } }
+    ? B
+    : never
+  : never;
 type Opts<O> = ([PP<O>] extends [never] ? { params?: undefined } : { params: PP<O> }) &
   ([Q<O>] extends [never] ? { query?: undefined } : { query?: Q<O> }) &
   ([Body<O>] extends [never] ? { body?: undefined } : { body: Body<O> });

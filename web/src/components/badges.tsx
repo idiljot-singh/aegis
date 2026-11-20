@@ -20,9 +20,10 @@ const TONES: Record<Tone, string> = {
   info: "border-blue-700/40 bg-blue-100 text-blue-950 dark:bg-blue-950 dark:text-blue-100",
 };
 
-export function Pill({ tone = "neutral", children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
+export function Pill({ tone = "neutral", children, className, title }: { tone?: Tone; children: ReactNode; className?: string; title?: string }) {
   return (
     <span
+      title={title}
       className={cn(
         "inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium",
         TONES[tone],
