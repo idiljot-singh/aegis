@@ -313,6 +313,38 @@
         ],
         "type": "object"
       },
+      "AssetScore": {
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "type": "array"
+          },
+          "potential": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "potential_rating": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "string"
+          },
+          "total": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "potential",
+          "rating",
+          "potential_rating",
+          "assumptions"
+        ],
+        "type": "object"
+      },
       "AssetSummary": {
         "properties": {
           "created_at": {
@@ -362,6 +394,25 @@
           "origin",
           "created_at",
           "updated_at"
+        ],
+        "type": "object"
+      },
+      "Assumption": {
+        "properties": {
+          "assumed": {
+            "type": "string"
+          },
+          "attribute": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "attribute",
+          "assumed",
+          "reason"
         ],
         "type": "object"
       },
@@ -1279,6 +1330,30 @@
         ],
         "type": "string"
       },
+      "EngineMitigation": {
+        "properties": {
+          "control_state": {
+            "description": "`not_recorded`, `implemented` or `verified`.",
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "control_state"
+        ],
+        "type": "object"
+      },
       "EntrySource": {
         "properties": {
           "kind": {
@@ -1522,7 +1597,9 @@
           },
           "evidence": {
             "description": "`Evidence[]` (engine, A8).",
-            "items": {},
+            "items": {
+              "$ref": "#/components/schemas/RuleEvidence"
+            },
             "type": "array"
           },
           "missing_attributes": {
@@ -1535,7 +1612,9 @@
             "type": "string"
           },
           "references": {
-            "items": {},
+            "items": {
+              "$ref": "#/components/schemas/RuleReference"
+            },
             "type": "array"
           },
           "rule_id": {
@@ -3238,7 +3317,9 @@
                 },
                 "evidence": {
                   "description": "`Evidence[]` (engine, A8).",
-                  "items": {},
+                  "items": {
+                    "$ref": "#/components/schemas/RuleEvidence"
+                  },
                   "type": "array"
                 },
                 "missing_attributes": {
@@ -3251,7 +3332,9 @@
                   "type": "string"
                 },
                 "references": {
-                  "items": {},
+                  "items": {
+                    "$ref": "#/components/schemas/RuleReference"
+                  },
                   "type": "array"
                 },
                 "rule_id": {
@@ -3673,7 +3756,9 @@
                   "type": "string"
                 },
                 "references": {
-                  "items": {},
+                  "items": {
+                    "$ref": "#/components/schemas/RuleReference"
+                  },
                   "type": "array"
                 },
                 "severity": {
@@ -4027,10 +4112,13 @@
           },
           "questions": {
             "description": "`Question[]` (engine, A8).",
-            "items": {},
+            "items": {
+              "$ref": "#/components/schemas/Question"
+            },
             "type": "array"
           },
           "score": {
+            "$ref": "#/components/schemas/AssetScore",
             "description": "`AssetScore` (engine, A8)."
           },
           "stale_reasons": {
@@ -4041,7 +4129,9 @@
           },
           "techniques": {
             "description": "`TechniqueResult[]` (engine, A8).",
-            "items": {},
+            "items": {
+              "$ref": "#/components/schemas/TechniqueResult"
+            },
             "type": "array"
           }
         },
@@ -4068,6 +4158,66 @@
         },
         "required": [
           "status"
+        ],
+        "type": "object"
+      },
+      "Question": {
+        "properties": {
+          "attribute": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "rules": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/QuestionSubject"
+          },
+          "techniques": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "used_by_score": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "subject",
+          "attribute",
+          "label",
+          "question",
+          "techniques",
+          "rules",
+          "used_by_score"
+        ],
+        "type": "object"
+      },
+      "QuestionSubject": {
+        "properties": {
+          "asset_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "asset_id",
+          "type",
+          "name"
         ],
         "type": "object"
       },
@@ -4341,7 +4491,9 @@
             "type": "string"
           },
           "references": {
-            "items": {},
+            "items": {
+              "$ref": "#/components/schemas/RuleReference"
+            },
             "type": "array"
           },
           "severity": {
@@ -4372,6 +4524,69 @@
           "rationale",
           "references"
         ],
+        "type": "object"
+      },
+      "RuleEvidence": {
+        "description": "One tested fact of a rule (engine `Evidence`). `expected`, `actual` and `provenance` keep\nthe engine's shapes.",
+        "properties": {
+          "actual": {},
+          "attribute": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "expected": {},
+          "node": {
+            "type": "string"
+          },
+          "operator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "provenance": {},
+          "result": {
+            "description": "`true`, `false` or `unknown`.",
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "subject",
+          "node",
+          "result"
+        ],
+        "type": "object"
+      },
+      "RuleReference": {
+        "properties": {
+          "atlas": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
         "type": "object"
       },
       "RuleSet": {
@@ -4783,6 +4998,59 @@
         ],
         "type": "object"
       },
+      "TechniqueResult": {
+        "properties": {
+          "maturity": {
+            "type": "string"
+          },
+          "mitigations": {
+            "items": {
+              "$ref": "#/components/schemas/EngineMitigation"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          },
+          "rule_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "score": {
+            "$ref": "#/components/schemas/TechniqueScore"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "status": {
+            "description": "`applies` or `undetermined`.",
+            "type": "string"
+          },
+          "tactic_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "technique_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "technique_id",
+          "name",
+          "tactic_ids",
+          "maturity",
+          "status",
+          "severity",
+          "rule_ids",
+          "score",
+          "mitigations"
+        ],
+        "type": "object"
+      },
       "TechniqueRow": {
         "properties": {
           "id": {
@@ -4819,6 +5087,72 @@
           "maturity",
           "platforms",
           "tactic_ids"
+        ],
+        "type": "object"
+      },
+      "TechniqueScore": {
+        "properties": {
+          "counted": {
+            "type": "boolean"
+          },
+          "d": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "d_assumed": {
+            "type": "boolean"
+          },
+          "data_sensitivity": {
+            "type": "string"
+          },
+          "defence": {
+            "description": "`not_recorded`, `implemented` or `verified`.",
+            "type": "string"
+          },
+          "f": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "family": {
+            "type": "string"
+          },
+          "inherent": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "l": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "maturity": {
+            "type": "string"
+          },
+          "residual": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "s": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "severity": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "severity",
+          "s",
+          "maturity",
+          "l",
+          "data_sensitivity",
+          "d",
+          "d_assumed",
+          "inherent",
+          "defence",
+          "f",
+          "residual",
+          "family",
+          "counted"
         ],
         "type": "object"
       },

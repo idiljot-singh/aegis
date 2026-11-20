@@ -24,8 +24,9 @@ fn body(r: &common::Resp) -> String {
 
 /// Register RA-1 and assess its agent; returns the agent's ID.
 async fn register_ra1(fx: &Fx, s: &Cred) -> String {
-    let text = std::fs::read_to_string("../../rules/reference-agents/ra-1-support-inbox/input.yaml")
-        .unwrap();
+    let text =
+        std::fs::read_to_string("../../rules/reference-agents/ra-1-support-inbox/input.yaml")
+            .unwrap();
     let doc: Value = serde_saphyr::from_str(&text).unwrap();
     let mut ids = std::collections::BTreeMap::new();
     let mut agent = None;
@@ -56,11 +57,15 @@ async fn register_ra1(fx: &Fx, s: &Cred) -> String {
     }
     for l in doc["links"].as_array().into_iter().flatten() {
         let r = fx
-            .send(Req::new("POST", "/api/v1/asset-links").cred(s).json(&json!({
-                "from_asset_id": ids[l["from"].as_str().unwrap()],
-                "rel": l["rel"],
-                "to_asset_id": ids[l["to"].as_str().unwrap()],
-            })))
+            .send(
+                Req::new("POST", "/api/v1/asset-links")
+                    .cred(s)
+                    .json(&json!({
+                        "from_asset_id": ids[l["from"].as_str().unwrap()],
+                        "rel": l["rel"],
+                        "to_asset_id": ids[l["to"].as_str().unwrap()],
+                    })),
+            )
             .await;
         assert_eq!(r.status, 201, "{}", body(&r));
     }
@@ -112,25 +117,36 @@ async fn phase2_exit() {
 
     // 1. RA-1 and its review.
     let agent = register_ra1(&fx, &adm).await;
-    let r = fx.send(get(&format!("/api/v1/assets/{agent}/review"), &an)).await;
+    let r = fx
+        .send(get(&format!("/api/v1/assets/{agent}/review"), &an))
+        .await;
     assert_eq!(r.status, 200, "{}", body(&r));
     let rv = r.json();
     let verdict0 = rv["decision"]["verdict"].as_str().unwrap().to_owned();
     assert_ne!(verdict0, "not_assessed");
     let fix = rv["fixes"][0].clone();
     let m = fix["mitigation_id"].as_str().unwrap().to_owned();
-    let t = fix["effects"][0]["technique_id"].as_str().unwrap().to_owned();
+    let t = fix["effects"][0]["technique_id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
 
     // 2. The control for the top fix; the technique is exposed and undefended.
     let r = fx
-        .send(get(&format!("/api/v1/controls?asset_id={agent}&mitigation_id={m}"), &de))
+        .send(get(
+            &format!("/api/v1/controls?asset_id={agent}&mitigation_id={m}"),
+            &de,
+        ))
         .await;
     assert_eq!(r.status, 200, "{}", body(&r));
     let c = r.json()["items"][0]["id"].as_str().unwrap().to_owned();
     let h = fx.send(get("/api/v1/heatmap", &an)).await.json();
     assert!(cell(&h, &t)["applies"].as_i64().unwrap() >= 1);
     let defended0 = cell(&h, &t)["defended"].as_i64().unwrap();
-    let ha = fx.send(get(&format!("/api/v1/heatmap?asset_id={agent}"), &an)).await.json();
+    let ha = fx
+        .send(get(&format!("/api/v1/heatmap?asset_id={agent}"), &an))
+        .await
+        .json();
     assert_eq!(cell(&ha, &t)["f"], 4);
     let residual0 = cell(&ha, &t)["residual"].as_i64().unwrap();
 
@@ -144,7 +160,11 @@ async fn phase2_exit() {
     assert_eq!((r.status, r.code().as_str()), (409, "evidence_required"));
     let pdf = b"%PDF-1.4\n% z1 evidence\n%%EOF\n".to_vec();
     let r = fx
-        .send(pdf_upload(&format!("/api/v1/controls/{c}/evidence/file"), &de, &pdf))
+        .send(pdf_upload(
+            &format!("/api/v1/controls/{c}/evidence/file"),
+            &de,
+            &pdf,
+        ))
         .await;
     assert_eq!(r.status, 201, "{}", body(&r));
     let ev = r.json()["id"].as_str().unwrap().to_owned();
@@ -163,12 +183,19 @@ async fn phase2_exit() {
         .await
         .json();
     assert!(
-        r["items"].as_array().unwrap().iter().any(|x| x["trigger"] == "control_change"),
+        r["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|x| x["trigger"] == "control_change"),
         "a control_change assessment"
     );
     let h = fx.send(get("/api/v1/heatmap", &an)).await.json();
     assert_eq!(cell(&h, &t)["defended"].as_i64().unwrap(), defended0 + 1);
-    let ha = fx.send(get(&format!("/api/v1/heatmap?asset_id={agent}"), &an)).await.json();
+    let ha = fx
+        .send(get(&format!("/api/v1/heatmap?asset_id={agent}"), &an))
+        .await
+        .json();
     assert_eq!(cell(&ha, &t)["f"], 2);
     assert!(cell(&ha, &t)["residual"].as_i64().unwrap() < residual0);
     let s = fx.send(get("/api/v1/snapshots?limit=1", &an)).await.json();
@@ -183,7 +210,10 @@ async fn phase2_exit() {
     assert_eq!(fx.send(verify(&de)).await.status, 403);
     let r = fx.send(verify(&an)).await;
     assert_eq!(r.status, 200, "{}", body(&r));
-    let ha = fx.send(get(&format!("/api/v1/heatmap?asset_id={agent}"), &an)).await.json();
+    let ha = fx
+        .send(get(&format!("/api/v1/heatmap?asset_id={agent}"), &an))
+        .await
+        .json();
     assert_eq!(cell(&ha, &t)["f"], 1);
 
     // 5. A remaining blocker is accepted: developer requests, analyst approves.
@@ -200,10 +230,14 @@ async fn phase2_exit() {
         let tech = bl["technique_id"].as_str().unwrap();
         let exp = (chrono::Utc::now().date_naive() + chrono::Duration::days(30)).to_string();
         let r = fx
-            .send(Req::new("POST", "/api/v1/risk-acceptances").cred(&de).json(&json!({
-                "asset_id": agent, "technique_id": tech, "expires_on": exp,
-                "reason": "Compensating manual review until the fix ships.",
-            })))
+            .send(
+                Req::new("POST", "/api/v1/risk-acceptances")
+                    .cred(&de)
+                    .json(&json!({
+                        "asset_id": agent, "technique_id": tech, "expires_on": exp,
+                        "reason": "Compensating manual review until the fix ships.",
+                    })),
+            )
             .await;
         assert_eq!(r.status, 201, "{}", body(&r));
         let ra = r.json()["id"].as_str().unwrap().to_owned();
@@ -234,12 +268,27 @@ async fn phase2_exit() {
     let r = fx.send(get("/api/v1/exports/controls.csv", &au)).await;
     assert_eq!(r.status, 200);
     let csv = body(&r);
-    assert!(csv.lines().any(|l| l.starts_with(&c) && l.contains(",verified,")));
-    assert_eq!(fx.send(get("/api/v1/reports/organisation.pdf", &de)).await.status, 403);
-    assert_eq!(fx.send(get("/api/v1/exports/controls.csv", &de)).await.status, 403);
+    assert!(
+        csv.lines()
+            .any(|l| l.starts_with(&c) && l.contains(",verified,"))
+    );
+    assert_eq!(
+        fx.send(get("/api/v1/reports/organisation.pdf", &de))
+            .await
+            .status,
+        403
+    );
+    assert_eq!(
+        fx.send(get("/api/v1/exports/controls.csv", &de))
+            .await
+            .status,
+        403
+    );
 
     // 7. Auditor downloads the evidence.
-    let r = fx.send(get(&format!("/api/v1/evidence/{ev}/content"), &au)).await;
+    let r = fx
+        .send(get(&format!("/api/v1/evidence/{ev}/content"), &au))
+        .await;
     assert_eq!(r.status, 200);
     assert_eq!(r.body, pdf);
     assert_eq!(r.header("content-type").as_deref(), Some("application/pdf"));
@@ -247,13 +296,19 @@ async fn phase2_exit() {
         r.header("content-disposition").as_deref(),
         Some("attachment; filename=\"policy.pdf\"; filename*=UTF-8''policy.pdf")
     );
-    assert_eq!(r.header("x-content-type-options").as_deref(), Some("nosniff"));
+    assert_eq!(
+        r.header("x-content-type-options").as_deref(),
+        Some("nosniff")
+    );
     assert_eq!(
         r.header("content-security-policy").as_deref(),
         Some("sandbox; default-src 'none'")
     );
     assert_eq!(r.header("cache-control").as_deref(), Some("no-store"));
-    assert_eq!(common::audit_count(&fx.db, a.id, "evidence.download").await, 1);
+    assert_eq!(
+        common::audit_count(&fx.db, a.id, "evidence.download").await,
+        1
+    );
 
     // 8. Tenant B (session and token) sees nothing of A's.
     let bs = fx.session(b.id, &admin(&b)).await;
