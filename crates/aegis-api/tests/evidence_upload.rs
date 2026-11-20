@@ -53,9 +53,10 @@ fn body(parts: &[Part]) -> Vec<u8> {
 }
 
 fn upload(path: &str, c: &Cred, parts: &[Part]) -> Req {
-    Req::new("POST", path)
-        .cred(c)
-        .raw(&format!("multipart/form-data; boundary={BOUNDARY}"), body(parts))
+    Req::new("POST", path).cred(c).raw(
+        &format!("multipart/form-data; boundary={BOUNDARY}"),
+        body(parts),
+    )
 }
 
 #[tokio::test]
@@ -109,19 +110,35 @@ async fn upload_abuse() {
     }
     // Path traversal and control characters are reduced to a clean last segment (accepted).
     for name in ["../../x.pdf", "C:\\\\x.pdf", "a\u{202E}fdp.pdf"] {
-        let r = send(&[Part::Text("title", "t"), Part::File("file", name, b"%PDF-1")]).await;
+        let r = send(&[
+            Part::Text("title", "t"),
+            Part::File("file", name, b"%PDF-1"),
+        ])
+        .await;
         assert_eq!(r.status, PASSED, "{name}");
     }
     // Size: 10 MiB exactly passes, one more byte is 413; an oversized body is 413 before parsing.
     let mut big = b"%PDF-".to_vec();
     big.resize(10 * 1024 * 1024, b'a');
-    let r = send(&[Part::Text("title", "t"), Part::File("file", "big.pdf", &big)]).await;
+    let r = send(&[
+        Part::Text("title", "t"),
+        Part::File("file", "big.pdf", &big),
+    ])
+    .await;
     assert_eq!(r.status, PASSED);
     big.push(b'a');
-    let r = send(&[Part::Text("title", "t"), Part::File("file", "big.pdf", &big)]).await;
+    let r = send(&[
+        Part::Text("title", "t"),
+        Part::File("file", "big.pdf", &big),
+    ])
+    .await;
     assert_eq!(r.status, 413);
     big.resize(11 * 1024 * 1024, b'a');
-    let r = send(&[Part::Text("title", "t"), Part::File("file", "big.pdf", &big)]).await;
+    let r = send(&[
+        Part::Text("title", "t"),
+        Part::File("file", "big.pdf", &big),
+    ])
+    .await;
     assert_eq!(r.status, 413);
     let r = send(&[Part::Text("title", "t"), Part::File("file", "e.pdf", b"")]).await;
     assert_eq!(r.status, 422);
@@ -130,7 +147,11 @@ async fn upload_abuse() {
     for (what, parts) in [
         (
             "three parts",
-            vec![Part::Text("title", "t"), Part::Text("x", "y"), Part::File("file", "a.pdf", b"%PDF-1")],
+            vec![
+                Part::Text("title", "t"),
+                Part::Text("x", "y"),
+                Part::File("file", "a.pdf", b"%PDF-1"),
+            ],
         ),
         (
             "two files",
@@ -148,11 +169,18 @@ async fn upload_abuse() {
         ),
         (
             "empty title",
-            vec![Part::Text("title", ""), Part::File("file", "a.pdf", b"%PDF-1")],
+            vec![
+                Part::Text("title", ""),
+                Part::File("file", "a.pdf", b"%PDF-1"),
+            ],
         ),
     ] {
         let r = send(&parts).await;
-        assert_eq!((r.status, r.code().as_str()), (422, "validation_failed"), "{what}");
+        assert_eq!(
+            (r.status, r.code().as_str()),
+            (422, "validation_failed"),
+            "{what}"
+        );
     }
     // Not multipart.
     let r = fx
@@ -167,20 +195,38 @@ async fn upload_abuse() {
     // Authorisation: auditors and tokens cannot upload (controls:implement).
     let au = Cred::Session(fx.session(t.id, &aud).await);
     let r = fx
-        .send(upload(&path, &au, &[Part::Text("title", "t"), Part::File("file", "a.pdf", b"%PDF-1")]))
+        .send(upload(
+            &path,
+            &au,
+            &[
+                Part::Text("title", "t"),
+                Part::File("file", "a.pdf", b"%PDF-1"),
+            ],
+        ))
         .await;
     assert_eq!(r.status, 403);
     let s = fx.session(t.id, &admin).await;
     let tok = Cred::Token(fx.token(&s, &["controls:read", "controls:write"]).await);
     let r = fx
-        .send(upload(&path, &tok, &[Part::Text("title", "t"), Part::File("file", "a.pdf", b"%PDF-1")]))
+        .send(upload(
+            &path,
+            &tok,
+            &[
+                Part::Text("title", "t"),
+                Part::File("file", "a.pdf", b"%PDF-1"),
+            ],
+        ))
         .await;
     assert_eq!(r.status, 403);
 
     // No file name or content in the logs, even at trace level.
     let r = send(&[
         Part::Text("title", "t"),
-        Part::File("file", "zz-secret-name-7731.pdf", b"%PDF-zz-secret-content-9912"),
+        Part::File(
+            "file",
+            "zz-secret-name-7731.pdf",
+            b"%PDF-zz-secret-content-9912",
+        ),
     ])
     .await;
     assert_eq!(r.status, PASSED);

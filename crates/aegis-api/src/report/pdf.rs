@@ -32,10 +32,33 @@ fn cp1252(c: char) -> Option<u8> {
         return u8::try_from(u).ok();
     }
     const HIGH: [(char, u8); 27] = [
-        ('€', 0x80), ('‚', 0x82), ('ƒ', 0x83), ('„', 0x84), ('…', 0x85), ('†', 0x86), ('‡', 0x87),
-        ('ˆ', 0x88), ('‰', 0x89), ('Š', 0x8A), ('‹', 0x8B), ('Œ', 0x8C), ('Ž', 0x8E), ('‘', 0x91),
-        ('’', 0x92), ('“', 0x93), ('”', 0x94), ('•', 0x95), ('–', 0x96), ('—', 0x97), ('˜', 0x98),
-        ('™', 0x99), ('š', 0x9A), ('›', 0x9B), ('œ', 0x9C), ('ž', 0x9E), ('Ÿ', 0x9F),
+        ('€', 0x80),
+        ('‚', 0x82),
+        ('ƒ', 0x83),
+        ('„', 0x84),
+        ('…', 0x85),
+        ('†', 0x86),
+        ('‡', 0x87),
+        ('ˆ', 0x88),
+        ('‰', 0x89),
+        ('Š', 0x8A),
+        ('‹', 0x8B),
+        ('Œ', 0x8C),
+        ('Ž', 0x8E),
+        ('‘', 0x91),
+        ('’', 0x92),
+        ('“', 0x93),
+        ('”', 0x94),
+        ('•', 0x95),
+        ('–', 0x96),
+        ('—', 0x97),
+        ('˜', 0x98),
+        ('™', 0x99),
+        ('š', 0x9A),
+        ('›', 0x9B),
+        ('œ', 0x9C),
+        ('ž', 0x9E),
+        ('Ÿ', 0x9F),
     ];
     HIGH.iter().find(|(h, _)| *h == c).map(|(_, b)| *b)
 }
@@ -259,10 +282,7 @@ fn write(pages: &[String]) -> Vec<u8> {
             "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {W} {H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents {} 0 R >>",
             page_no + 1
         ));
-        objs.push(format!(
-            "<< /Length {} >>\nstream\n{c}endstream",
-            c.len()
-        ));
+        objs.push(format!("<< /Length {} >>\nstream\n{c}endstream", c.len()));
     }
     objs[1] = format!(
         "<< /Type /Pages /Kids [{}] /Count {} >>",
@@ -330,7 +350,13 @@ mod tests {
         assert!(s.contains(&format!("page {pages} of {pages}")));
         // Header repeated on every page with table rows.
         assert!(s.matches(&pdf_str(b"Greek")).count() >= pages - 1);
-        for bad in ["/JavaScript", "/URI", "/AcroForm", "/EmbeddedFile", "/Image"] {
+        for bad in [
+            "/JavaScript",
+            "/URI",
+            "/AcroForm",
+            "/EmbeddedFile",
+            "/Image",
+        ] {
             assert!(!s.contains(bad), "{bad}");
         }
     }

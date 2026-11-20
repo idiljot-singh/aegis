@@ -136,7 +136,10 @@ pub async fn list_controls(
     if let Some(s) = &q.status {
         one_of("status", s, &STATUSES)?;
     }
-    if q.mitigation_id.as_deref().is_some_and(|m| !mitigation_id_ok(m)) {
+    if q.mitigation_id
+        .as_deref()
+        .is_some_and(|m| !mitigation_id_ok(m))
+    {
         return Err(ApiError::field(
             "mitigation_id",
             "format",
@@ -218,8 +221,7 @@ pub async fn patch_control(
     if let Some(s) = &b.status {
         one_of("status", s, &STATUSES)?;
     }
-    if b.status.is_none() && b.note.is_none() && b.owner_user_id.is_none() && b.due_on.is_none()
-    {
+    if b.status.is_none() && b.note.is_none() && b.owner_user_id.is_none() && b.due_on.is_none() {
         return Err(ApiError::field("body", "empty", "nothing to change"));
     }
     let ch = pending::ControlChange {
@@ -319,10 +321,7 @@ pub async fn download(State(st): State<AppState>, ctx: Ctx, Id(id): Id) -> ApiRe
     };
     let Some(bytes) = st.keys.open(ctx.caller.tenant.0, id, &blob.sealed) else {
         tracing::error!(evidence_id = %id, "evidence decryption failed");
-        return Err(ApiError::new(
-            StatusCode::INTERNAL_SERVER_ERROR,
-            "internal",
-        ));
+        return Err(ApiError::new(StatusCode::INTERNAL_SERVER_ERROR, "internal"));
     };
     let resp = attachment(&blob.content_type, &blob.file_name, bytes)?;
     let mut tx = tx(&st, &ctx).await?;

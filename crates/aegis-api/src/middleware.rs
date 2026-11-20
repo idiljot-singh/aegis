@@ -321,7 +321,11 @@ async fn guard_inner(st: &AppState, req: &mut Request) -> Result<(), Response> {
 /// security analyst, developer; tokens never (no scope exists yet).
 fn pending_allows(c: &Caller) -> bool {
     use aegis_db::authz::Role;
-    !c.is_token() && matches!(c.role, Role::Admin | Role::SecurityAnalyst | Role::Developer)
+    !c.is_token()
+        && matches!(
+            c.role,
+            Role::Admin | Role::SecurityAnalyst | Role::Developer
+        )
 }
 
 /// Unmatched paths: the web app for `GET`, problem JSON otherwise.

@@ -8,7 +8,8 @@
 //!
 //! The audit writes are here too: `AuditAction` gains the phase 2 actions with builder B, and an
 //! export or download must never succeed unaudited, so these stay 501 rather than no-ops.
-#![allow(clippy::too_many_arguments, missing_docs)]
+// dead_code: the stand-ins ignore their inputs until the real calls replace them.
+#![allow(clippy::too_many_arguments, missing_docs, dead_code)]
 
 use aegis_db::audit::Target;
 use aegis_db::{Actor, Page, PageReq, TenantTx};
@@ -312,11 +313,7 @@ pub async fn coverage_inputs(_tx: &mut TenantTx<'_>) -> ApiResult<CoverageInputs
 // ---- Reports (P1) ----
 
 /// The report (P1 sections 1 to 9 and appendix) for the organisation or one asset (`404`).
-pub async fn report(
-    _tx: &mut TenantTx<'_>,
-    _asset: Option<Uuid>,
-    _by: &str,
-) -> ApiResult<Report> {
+pub async fn report(_tx: &mut TenantTx<'_>, _asset: Option<Uuid>, _by: &str) -> ApiResult<Report> {
     waiting()
 }
 

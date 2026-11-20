@@ -77,7 +77,11 @@ fn check_technique(field: &str, s: &str) -> ApiResult<()> {
     if technique_id_ok(s) {
         Ok(())
     } else {
-        Err(ApiError::field(field, "format", format!("{field} must look like AML.T0000 or AML.T0000.000")))
+        Err(ApiError::field(
+            field,
+            "format",
+            format!("{field} must look like AML.T0000 or AML.T0000.000"),
+        ))
     }
 }
 
@@ -85,12 +89,18 @@ fn check_technique(field: &str, s: &str) -> ApiResult<()> {
     responses((status = 200, body = s::Page<s::RiskAcceptance>)))]
 pub async fn list(State(st): State<AppState>, ctx: Ctx, Q(q): Q<RiskQ>) -> ApiResult<Response> {
     if let Some(s) = &q.status {
-        one_of("status", s, &["requested", "active", "expired", "rejected", "revoked"])?;
+        one_of(
+            "status",
+            s,
+            &["requested", "active", "expired", "rejected", "revoked"],
+        )?;
     }
     if let Some(t) = &q.technique_id {
         check_technique("technique_id", t)?;
     }
-    if q.expiring_within_days.is_some_and(|d| !(1..=90).contains(&d)) {
+    if q.expiring_within_days
+        .is_some_and(|d| !(1..=90).contains(&d))
+    {
         return Err(ApiError::field(
             "expiring_within_days",
             "out_of_range",
@@ -216,7 +226,13 @@ mod tests {
         for ok in ["AML.T0051", "AML.T0051.000"] {
             assert!(super::technique_id_ok(ok), "{ok}");
         }
-        for bad in ["AML.T051", "AML.T0051.00", "AML.M0001", "AML.T0051x000", "aml.t0051"] {
+        for bad in [
+            "AML.T051",
+            "AML.T0051.00",
+            "AML.M0001",
+            "AML.T0051x000",
+            "aml.t0051",
+        ] {
             assert!(!super::technique_id_ok(bad), "{bad}");
         }
     }

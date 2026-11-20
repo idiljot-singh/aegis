@@ -327,10 +327,7 @@ pub fn router(state: AppState) -> Router {
             get(co::download).delete(co::purge),
         )
         .route("/api/v1/evidence/{id}/withdraw", post(co::withdraw))
-        .route(
-            "/api/v1/risk-acceptances",
-            get(rk::list).post(rk::request),
-        )
+        .route("/api/v1/risk-acceptances", get(rk::list).post(rk::request))
         .route("/api/v1/risk-acceptances/{id}/approve", post(rk::approve))
         .route("/api/v1/risk-acceptances/{id}/reject", post(rk::reject))
         .route("/api/v1/risk-acceptances/{id}/revoke", post(rk::revoke))
@@ -343,7 +340,10 @@ pub fn router(state: AppState) -> Router {
         .route("/api/v1/crosswalks", get(rv::crosswalks))
         .route("/api/v1/crosswalks/{id}", get(rv::crosswalk))
         .route("/api/v1/crosswalks/{id}/coverage", get(rv::coverage))
-        .route("/api/v1/reports/organisation.pdf", get(rp::organisation_pdf))
+        .route(
+            "/api/v1/reports/organisation.pdf",
+            get(rp::organisation_pdf),
+        )
         // matchit 0.8.4 has no suffix parameters: the handlers strip `.pdf` and `.csv`.
         .route("/api/v1/reports/assets/{file}", get(rp::asset_pdf))
         .route("/api/v1/exports/{file}", get(rp::export_csv))

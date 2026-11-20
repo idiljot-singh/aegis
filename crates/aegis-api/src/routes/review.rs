@@ -114,7 +114,11 @@ pub async fn confirm(
     let names = match (&b.names, b.all) {
         (Some(n), None) => {
             if n.is_empty() {
-                return Err(ApiError::field("names", "length", "names needs 1 to 100 entries"));
+                return Err(ApiError::field(
+                    "names",
+                    "length",
+                    "names needs 1 to 100 entries",
+                ));
             }
             let mut c = Check::default();
             c.tags("names", n, 100, 64);
@@ -178,9 +182,18 @@ fn review_one(inp: &pending::ReviewInputs) -> ApiResult<Reviewed> {
             });
             let mut v = serde_json::to_value(&f).map_err(|e| ApiError::internal(&e))?;
             if let Some(o) = v.as_object_mut() {
-                o.insert("asset_name".into(), age.map_or(Value::Null, |a| a["asset_name"].clone()));
-                o.insert("age_days".into(), age.map_or(Value::Null, |a| a["age_days"].clone()));
-                o.insert("stale".into(), Value::Bool(age.is_some_and(|a| a["stale"] == true)));
+                o.insert(
+                    "asset_name".into(),
+                    age.map_or(Value::Null, |a| a["asset_name"].clone()),
+                );
+                o.insert(
+                    "age_days".into(),
+                    age.map_or(Value::Null, |a| a["age_days"].clone()),
+                );
+                o.insert(
+                    "stale".into(),
+                    Value::Bool(age.is_some_and(|a| a["stale"] == true)),
+                );
             }
             clearing.push(v);
         }
@@ -217,7 +230,12 @@ fn org_review_json(
     n: u32,
     p: aegis_db::PageReq,
 ) -> ApiResult<Value> {
-    let mut counts = BTreeMap::from([("go", 0u32), ("conditional", 0), ("no_go", 0), ("not_assessed", 0)]);
+    let mut counts = BTreeMap::from([
+        ("go", 0u32),
+        ("conditional", 0),
+        ("no_go", 0),
+        ("not_assessed", 0),
+    ]);
     let mut all_fixes = Vec::new();
     let mut items = Vec::new();
     for (id, inp) in inputs {
@@ -234,7 +252,11 @@ fn org_review_json(
             Some((s, r, p, pr)) => (json!(s), json!(r), json!(p), json!(pr)),
             None => (Value::Null, Value::Null, Value::Null, Value::Null),
         };
-        let sort = (verdict_rank(v), std::cmp::Reverse(inp.score.as_ref().map_or(0, |s| s.0)), *id);
+        let sort = (
+            verdict_rank(v),
+            std::cmp::Reverse(inp.score.as_ref().map_or(0, |s| s.0)),
+            *id,
+        );
         items.push((sort, verdict_str(v), json!({
             "asset": inp.asset, "verdict": verdict_str(v), "reasons_count": r.decision.reasons.len(),
             "blockers": blockers, "score": score, "rating": rating, "potential": potential,
@@ -243,7 +265,7 @@ fn org_review_json(
         })));
         all_fixes.push(r.fixes);
     }
-    items.sort_by(|a, b| a.0.cmp(&b.0));
+    items.sort_by_key(|a| a.0);
     let items: Vec<(Uuid, Value)> = items
         .into_iter()
         .filter(|(_, v, _)| verdict.is_none_or(|f| f == *v))
@@ -251,7 +273,10 @@ fn org_review_json(
         .collect();
     let start = match p.after {
         None => 0,
-        Some(a) => items.iter().position(|(id, _)| *id == a).map_or(items.len(), |i| i + 1),
+        Some(a) => items
+            .iter()
+            .position(|(id, _)| *id == a)
+            .map_or(items.len(), |i| i + 1),
     };
     let limit = if p.limit == 0 { 50 } else { p.limit as usize };
     let page: Vec<&(Uuid, Value)> = items.iter().skip(start).take(limit).collect();
@@ -274,7 +299,11 @@ pub async fn org_review(
     Q(q): Q<ReviewQ>,
 ) -> ApiResult<Response> {
     if let Some(v) = &q.verdict {
-        one_of("verdict", v, &["go", "conditional", "no_go", "not_assessed"])?;
+        one_of(
+            "verdict",
+            v,
+            &["go", "conditional", "no_go", "not_assessed"],
+        )?;
     }
     let n = fixes_limit(q.fixes_limit)?;
     let p = page(q.cursor.as_deref(), q.limit)?;
@@ -310,7 +339,9 @@ fn heatmap_json(
                 "parent_id": t.parent.as_ref().map(|p| p.as_str()),
                 "tactic_ids": t.tactics.iter().map(|x| x.as_str()).collect::<Vec<_>>(),
             });
-            let f = fields.remove(t.id.as_str()).unwrap_or_else(|| empty.clone());
+            let f = fields
+                .remove(t.id.as_str())
+                .unwrap_or_else(|| empty.clone());
             if let (Some(o), Value::Object(f)) = (c.as_object_mut(), f) {
                 o.extend(f);
             }
@@ -430,10 +461,18 @@ pub async fn compare(
     Q(q): Q<CompareQ>,
 ) -> ApiResult<Response> {
     if q.from >= q.to {
-        return Err(ApiError::field("from", "out_of_range", "from must be before to"));
+        return Err(ApiError::field(
+            "from",
+            "out_of_range",
+            "from must be before to",
+        ));
     }
     if q.limit.is_some_and(|l| !(1..=50).contains(&l)) {
-        return Err(ApiError::field("limit", "out_of_range", "limit must be 1 to 50"));
+        return Err(ApiError::field(
+            "limit",
+            "out_of_range",
+            "limit must be 1 to 50",
+        ));
     }
     let mut p = page(q.cursor.as_deref(), None)?;
     p.limit = q.limit.unwrap_or(20);
@@ -448,7 +487,11 @@ fn crosswalk_id(id: &str) -> ApiResult<&str> {
         && id
             .bytes()
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-');
-    if ok { Ok(id) } else { Err(ApiError::not_found()) }
+    if ok {
+        Ok(id)
+    } else {
+        Err(ApiError::not_found())
+    }
 }
 
 /// The bundled crosswalks the caller may see: signed ones, plus unsigned ones in development
@@ -588,8 +631,15 @@ mod tests {
     #[test]
     fn crosswalk_coverage_statuses() {
         let all = crosswalk::bundled_crosswalks().unwrap();
-        let c = all.iter().find(|c| c.id == "mitre-attack").unwrap_or(&all[0]);
-        let e = c.entries.iter().find(|e| e.relation != Relation::Supports).unwrap();
+        let c = all
+            .iter()
+            .find(|c| c.id == "mitre-attack")
+            .unwrap_or(&all[0]);
+        let e = c
+            .entries
+            .iter()
+            .find(|e| e.relation != Relation::Supports)
+            .unwrap();
         let none = coverage_items(c, &pending::CoverageInputs::default());
         assert!(none.iter().all(|i| i["status"] == "not_relevant"));
         assert_eq!(none.len(), c.items.len());
@@ -597,7 +647,12 @@ mod tests {
             exposures: vec![(e.atlas.clone(), 4)],
             controls: vec![],
         };
-        let item = |v: &[Value]| v.iter().find(|i| i["item_id"] == e.item.as_str()).cloned().unwrap();
+        let item = |v: &[Value]| {
+            v.iter()
+                .find(|i| i["item_id"] == e.item.as_str())
+                .cloned()
+                .unwrap()
+        };
         assert_eq!(item(&coverage_items(c, &gap))["status"], "gap");
         let mixed = pending::CoverageInputs {
             exposures: vec![(e.atlas.clone(), 4), (e.atlas.clone(), 2)],
@@ -609,8 +664,13 @@ mod tests {
             controls: vec![],
         };
         let i = item(&coverage_items(c, &covered));
-        assert_eq!((i["status"].as_str(), i["exposures"].as_u64()), (Some("covered"), Some(1)));
-        assert!(visible_crosswalks(true).unwrap().len() >= visible_crosswalks(false).unwrap().len());
+        assert_eq!(
+            (i["status"].as_str(), i["exposures"].as_u64()),
+            (Some("covered"), Some(1))
+        );
+        assert!(
+            visible_crosswalks(true).unwrap().len() >= visible_crosswalks(false).unwrap().len()
+        );
     }
 
     #[test]
@@ -624,7 +684,10 @@ mod tests {
         let h = heatmap_json(atlas, None, f);
         let cells = h["cells"].as_array().unwrap();
         assert_eq!(cells.len(), atlas.techniques().count());
-        let c = cells.iter().find(|c| c["technique_id"] == "AML.T0051").unwrap();
+        let c = cells
+            .iter()
+            .find(|c| c["technique_id"] == "AML.T0051")
+            .unwrap();
         assert_eq!(c["defended"], 1);
         assert!(cells.iter().all(|c| c.get("status").is_none()));
         assert_eq!(h["scope"], "organisation");

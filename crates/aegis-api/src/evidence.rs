@@ -129,7 +129,10 @@ fn bidi(c: char) -> bool {
 /// E2 step 3: final path segment, no control or bidi characters, trimmed, 1 to 255 characters.
 pub fn clean_file_name(raw: &str) -> Option<String> {
     let last = raw.rsplit(['/', '\\']).next().unwrap_or("");
-    let s: String = last.chars().filter(|c| !c.is_control() && !bidi(*c)).collect();
+    let s: String = last
+        .chars()
+        .filter(|c| !c.is_control() && !bidi(*c))
+        .collect();
     let s = s.trim();
     (1..=255).contains(&s.chars().count()).then(|| s.to_owned())
 }
@@ -257,8 +260,9 @@ pub async fn parse_upload(req: Request) -> ApiResult<Upload> {
     let mut c = crate::routes::Check::default();
     c.text("title", &title, 1, 200, false);
     c.done()?;
-    let file_name = clean_file_name(&raw_name)
-        .ok_or_else(|| ApiError::field("file", "file_name", "file name must be 1 to 255 characters"))?;
+    let file_name = clean_file_name(&raw_name).ok_or_else(|| {
+        ApiError::field("file", "file_name", "file name must be 1 to 255 characters")
+    })?;
     if data.len() > MAX_FILE {
         return Err(ApiError::too_large().detail("files are limited to 10 MiB"));
     }
@@ -266,8 +270,9 @@ pub async fn parse_upload(req: Request) -> ApiResult<Upload> {
         return Err(ApiError::field("file", "length", "the file is empty"));
     }
     let ct = content_type(&file_name, &data).ok_or_else(|| {
-        ApiError::new(StatusCode::UNSUPPORTED_MEDIA_TYPE, "unsupported_media_type")
-            .detail("accepted: .pdf, .png, .jpg, .jpeg, .txt, .csv, .json, .md with matching content")
+        ApiError::new(StatusCode::UNSUPPORTED_MEDIA_TYPE, "unsupported_media_type").detail(
+            "accepted: .pdf, .png, .jpg, .jpeg, .txt, .csv, .json, .md with matching content",
+        )
     })?;
     Ok(Upload {
         title,
@@ -303,7 +308,10 @@ mod tests {
     #[test]
     fn key_list() {
         assert!(keys(K1).is_ok());
-        let two = format!("{K1},old-2:{}", base64::engine::general_purpose::STANDARD.encode([7u8; 32]));
+        let two = format!(
+            "{K1},old-2:{}",
+            base64::engine::general_purpose::STANDARD.encode([7u8; 32])
+        );
         assert_eq!(keys(&two).unwrap().current, "k1");
         for bad in [
             "",
@@ -325,7 +333,11 @@ mod tests {
         let plain = b"0123456789abcdef0123456789abcdef secret evidence".to_vec();
         let s = k.seal(t, e, &plain).unwrap();
         assert_eq!(s.ciphertext.len(), plain.len() + 16);
-        assert!(s.ciphertext.windows(16).all(|w| !plain.windows(16).any(|p| p == w)));
+        assert!(
+            s.ciphertext
+                .windows(16)
+                .all(|w| !plain.windows(16).any(|p| p == w))
+        );
         assert_eq!(k.open(t, e, &s).unwrap(), plain);
         assert!(k.open(t, Uuid::now_v7(), &s).is_none());
         assert!(k.open(Uuid::now_v7(), e, &s).is_none());
@@ -339,14 +351,23 @@ mod tests {
     fn names_and_types() {
         assert_eq!(clean_file_name("../../x.pdf").unwrap(), "x.pdf");
         assert_eq!(clean_file_name("C:\\x.pdf").unwrap(), "x.pdf");
-        assert_eq!(clean_file_name("a\u{202E}fdp.exe\u{0007}.txt").unwrap(), "afdp.exe.txt");
+        assert_eq!(
+            clean_file_name("a\u{202E}fdp.exe\u{0007}.txt").unwrap(),
+            "afdp.exe.txt"
+        );
         assert!(clean_file_name("dir/").is_none());
         assert!(clean_file_name(&"a".repeat(256)).is_none());
         let png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0];
         assert_eq!(content_type("a.PDF", b"%PDF-1.7"), Some("application/pdf"));
         assert_eq!(content_type("a.png", &png), Some("image/png"));
-        assert_eq!(content_type("a.jpeg", &[0xFF, 0xD8, 0xFF, 0]), Some("image/jpeg"));
-        assert_eq!(content_type("a.md", "# é".as_bytes()), Some("text/markdown"));
+        assert_eq!(
+            content_type("a.jpeg", &[0xFF, 0xD8, 0xFF, 0]),
+            Some("image/jpeg")
+        );
+        assert_eq!(
+            content_type("a.md", "# é".as_bytes()),
+            Some("text/markdown")
+        );
         assert_eq!(content_type("a.pdf", &png), None);
         assert_eq!(content_type("a.txt", b"a\0b"), None);
         assert_eq!(content_type("a.csv", &[0xFF, 0xFE]), None);

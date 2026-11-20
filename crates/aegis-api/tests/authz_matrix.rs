@@ -64,20 +64,52 @@ const C8: &[(&str, &str, &str)] = &[
     // Phase 2 (handoff A4).
     ("GET", "/api/v1/controls", "controls:read"),
     ("GET", "/api/v1/controls/{id}", "controls:read"),
-    ("POST", "/api/v1/controls/{id}/progress", "controls:implement"),
+    (
+        "POST",
+        "/api/v1/controls/{id}/progress",
+        "controls:implement",
+    ),
     ("PATCH", "/api/v1/controls/{id}", "controls:write"),
     ("GET", "/api/v1/controls/{id}/evidence", "controls:read"),
-    ("POST", "/api/v1/controls/{id}/evidence/link", "controls:implement"),
-    ("POST", "/api/v1/controls/{id}/evidence/file", "controls:implement"),
+    (
+        "POST",
+        "/api/v1/controls/{id}/evidence/link",
+        "controls:implement",
+    ),
+    (
+        "POST",
+        "/api/v1/controls/{id}/evidence/file",
+        "controls:implement",
+    ),
     ("GET", "/api/v1/evidence/{id}/content", "controls:read"),
     ("POST", "/api/v1/evidence/{id}/withdraw", "controls:write"),
-    ("DELETE", "/api/v1/evidence/{id}/content", "tenant:configure"),
+    (
+        "DELETE",
+        "/api/v1/evidence/{id}/content",
+        "tenant:configure",
+    ),
     ("GET", "/api/v1/risk-acceptances", "controls:read"),
     ("POST", "/api/v1/risk-acceptances", "risk:request"),
-    ("POST", "/api/v1/risk-acceptances/{id}/approve", "risk:approve"),
-    ("POST", "/api/v1/risk-acceptances/{id}/reject", "risk:approve"),
-    ("POST", "/api/v1/risk-acceptances/{id}/revoke", "risk:request"),
-    ("POST", "/api/v1/assets/{id}/attributes/confirm", "assets:write"),
+    (
+        "POST",
+        "/api/v1/risk-acceptances/{id}/approve",
+        "risk:approve",
+    ),
+    (
+        "POST",
+        "/api/v1/risk-acceptances/{id}/reject",
+        "risk:approve",
+    ),
+    (
+        "POST",
+        "/api/v1/risk-acceptances/{id}/revoke",
+        "risk:request",
+    ),
+    (
+        "POST",
+        "/api/v1/assets/{id}/attributes/confirm",
+        "assets:write",
+    ),
     ("GET", "/api/v1/assets/{id}/review", "assessments:read"),
     ("GET", "/api/v1/review", "assessments:read"),
     ("GET", "/api/v1/heatmap", "assessments:read"),
@@ -89,7 +121,11 @@ const C8: &[(&str, &str, &str)] = &[
     ("GET", "/api/v1/reports/organisation.pdf", "reports:export"),
     ("GET", "/api/v1/reports/assets/{id}.pdf", "reports:export"),
     ("GET", "/api/v1/exports/{kind}.csv", "reports:export"),
-    ("GET", "/api/v1/exports/navigator-layer.json", "reports:export"),
+    (
+        "GET",
+        "/api/v1/exports/navigator-layer.json",
+        "reports:export",
+    ),
     ("GET", "/api/v1/audit-log/export.csv", "audit:read"),
 ];
 
