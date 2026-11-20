@@ -10,11 +10,12 @@ use std::time::Duration;
 use aegis_db::assessments::{self, Trigger};
 use aegis_db::assets::{self, NewAsset, Source};
 use aegis_db::authz::{Role, Scope};
-use aegis_db::engine::{Engine, EngineRun, FindingRow, RuleSetInfo};
+use aegis_db::engine::{ControlStates, Engine, EngineRun, EngineState, FindingRow, RuleSetInfo};
 use aegis_db::pre_auth::{Identity, RequestInfo};
 use aegis_db::sessions::{self, NewSession};
 use aegis_db::tokens::{self, NewToken};
 use aegis_db::{Actor, ActorKind, Db, DbOptions, OwnerDb, TenantId, TokenId, UserId};
+use aegis_db::{evidence, risk};
 use secrecy::SecretString;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -38,6 +39,11 @@ pub const PER_TENANT: &[&str] = &[
     "assessment_findings",
     "assessment_snapshots",
     "audit_log",
+    "controls",
+    "evidence",
+    "evidence_blobs",
+    "risk_acceptances",
+    "assessment_techniques",
 ];
 
 /// A stand-in for `aegis-engine` (builder A): deterministic, tiny vocabulary, one rule.
@@ -93,7 +99,7 @@ impl Engine for FakeEngine {
     fn input_sha256(&self, g: &Value) -> Result<[u8; 32], String> {
         Ok(sha(g))
     }
-    fn assess(&self, g: &Value) -> Result<EngineRun, String> {
+    fn assess(&self, g: &Value, controls: &ControlStates) -> Result<EngineRun, String> {
         let focus = g["focus"].as_str().ok_or("no focus")?;
         let asset = g["assets"]
             .as_array()
@@ -116,10 +122,30 @@ impl Engine for FakeEngine {
             .into_iter()
             .collect();
         let applies = u32::from(status == Some("applies"));
+        // Best state among the two linked mitigations, as the real engine does (ADR 0017).
+        let f = ["AML.M0019", "AML.M0020"]
+            .iter()
+            .filter_map(|m| controls.get(*m))
+            .map(|s| if *s == EngineState::Verified { 1 } else { 2 })
+            .min()
+            .unwrap_or(4u32);
+        let techniques: Vec<Value> = status
+            .map(|s| {
+                json!({
+                    "technique_id": "AML.T0051", "status": s, "severity": "high",
+                    "score": { "family": "AML.T0051", "inherent": 40, "f": f, "residual": (40 * f).div_ceil(4),
+                               "counted": true, "d_assumed": false },
+                    "mitigations": [{ "id": "AML.M0019" }, { "id": "AML.M0020" }],
+                })
+            })
+            .into_iter()
+            .collect();
         let output = json!({
             "asset": focus,
             "input": aegis_db::hex(&sha(g)),
             "findings": findings.iter().map(|f| json!([f.technique_id, f.rule_id, f.status])).collect::<Vec<_>>(),
+            "techniques": techniques,
+            "controls": controls,
         });
         Ok(EngineRun {
             input_sha256: sha(g),
@@ -146,6 +172,9 @@ pub struct TenantFx {
     pub link: Uuid,
     pub assessment: Uuid,
     pub snapshot: Uuid,
+    pub control: Uuid,
+    pub evidence: Uuid,
+    pub acceptance: Uuid,
     pub token: TokenId,
     pub session: Uuid,
     pub invitation: Uuid,
@@ -307,6 +336,9 @@ async fn seed_tenant(owner: &OwnerDb, db: &Db, engine: &FakeEngine, k: &str) -> 
         link: Uuid::nil(),
         assessment: Uuid::nil(),
         snapshot: Uuid::nil(),
+        control: Uuid::nil(),
+        evidence: Uuid::nil(),
+        acceptance: Uuid::nil(),
         token: TokenId(Uuid::nil()),
         session: Uuid::nil(),
         invitation: created.invitation_id,
@@ -355,6 +387,26 @@ async fn seed_tenant(owner: &OwnerDb, db: &Db, engine: &FakeEngine, k: &str) -> 
     let summary = assessments::run_assessment(&mut tx, engine, agent.id, Trigger::Manual, &actor)
         .await
         .unwrap();
+    let control: Uuid =
+        sqlx::query_scalar("SELECT id FROM controls WHERE mitigation_id = 'AML.M0020'")
+            .fetch_one(tx.raw())
+            .await
+            .unwrap();
+    let ev = evidence::add_file(&mut tx, &actor, control, &sealed(&format!("proof {k}")))
+        .await
+        .unwrap();
+    let acc = risk::request_acceptance(
+        &mut tx,
+        &actor,
+        &risk::NewAcceptance {
+            asset_id: agent.id,
+            technique_id: "AML.T0051".into(),
+            reason: "x".repeat(25),
+            expires_on: chrono::Utc::now().date_naive() + chrono::Duration::days(30),
+        },
+    )
+    .await
+    .unwrap();
     let (token, _secret) = tokens::create_token(
         &mut tx,
         &actor,
@@ -405,10 +457,28 @@ async fn seed_tenant(owner: &OwnerDb, db: &Db, engine: &FakeEngine, k: &str) -> 
     fx.link = link.id;
     fx.assessment = summary.id;
     fx.snapshot = snapshot;
+    fx.control = control;
+    fx.evidence = ev.id;
+    fx.acceptance = acc.id;
     fx.token = token.id;
     fx.session = session.id;
     fx.audit = audit;
     fx
+}
+
+/// A fake "encrypted" file: the database never decrypts, so any bytes with the right sizes do.
+pub fn sealed(title: &str) -> evidence::SealedFile {
+    evidence::SealedFile {
+        evidence_id: evidence::new_evidence_id(),
+        title: title.into(),
+        file_name: "proof.pdf".into(),
+        content_type: "application/pdf".into(),
+        size_bytes: 100,
+        sha256: [9; 32],
+        key_id: "dev-only".into(),
+        nonce: [1; 12],
+        ciphertext: vec![2; 116],
+    }
 }
 
 /// SQLSTATE of a failed query.

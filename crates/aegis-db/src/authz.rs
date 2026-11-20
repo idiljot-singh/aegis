@@ -37,7 +37,9 @@ str_enum!(
         AssessmentsRead = "assessments:read",
         AssessmentsRun = "assessments:run",
         ControlsRead = "controls:read",
+        ControlsImplement = "controls:implement",
         ControlsWrite = "controls:write",
+        RiskRequest = "risk:request",
         RiskApprove = "risk:approve",
         IntelRead = "intel:read",
         IntelReview = "intel:review",
@@ -61,6 +63,7 @@ str_enum!(
         AssessmentsRead = "assessments:read",
         AssessmentsRun = "assessments:run",
         ControlsRead = "controls:read",
+        ControlsImplement = "controls:implement",
         ControlsWrite = "controls:write",
         IntelRead = "intel:read",
         ScansImport = "scans:import",
@@ -81,7 +84,11 @@ pub fn role_allows(role: Role, p: Permission) -> bool {
         | P::IntelRead
         | P::TokensOwn
         | P::AssistantUse => true,
-        P::AssetsWrite | P::AssessmentsRun | P::ScansImport => {
+        P::AssetsWrite
+        | P::AssessmentsRun
+        | P::ScansImport
+        | P::ControlsImplement
+        | P::RiskRequest => {
             matches!(role, Admin | SecurityAnalyst | Developer)
         }
         P::ControlsWrite | P::RiskApprove | P::IntelReview => {
@@ -102,6 +109,7 @@ pub fn scope_permission(s: Scope) -> Permission {
         Scope::AssessmentsRead => Permission::AssessmentsRead,
         Scope::AssessmentsRun => Permission::AssessmentsRun,
         Scope::ControlsRead => Permission::ControlsRead,
+        Scope::ControlsImplement => Permission::ControlsImplement,
         Scope::ControlsWrite => Permission::ControlsWrite,
         Scope::IntelRead => Permission::IntelRead,
         Scope::ScansImport => Permission::ScansImport,
@@ -134,8 +142,8 @@ mod tests {
     fn table_matches_adr_0005() {
         let count = |r| effective(r, None).len();
         assert_eq!(count(Role::Admin), Permission::ALL.len());
-        assert_eq!(count(Role::SecurityAnalyst), 14);
-        assert_eq!(count(Role::Developer), 10);
+        assert_eq!(count(Role::SecurityAnalyst), 16);
+        assert_eq!(count(Role::Developer), 12);
         assert_eq!(count(Role::Auditor), 9);
         assert!(!role_allows(Role::Auditor, Permission::AssetsWrite));
         assert!(role_allows(Role::Auditor, Permission::AuditRead));
