@@ -1082,7 +1082,7 @@ export interface components {
     schemas: {
         /** @description `POST /risk-acceptances/{id}/approve`. */
         ApproveReq: {
-            /** @description Optional, 10 to 2,000 characters. */
+            /** @description Optional, up to 2,000 characters. */
             note?: string | null;
         };
         AssessmentDetail: {
@@ -1173,6 +1173,15 @@ export interface components {
             facts: components["schemas"]["FactAge"][];
             fixes: components["schemas"]["Fix"][];
         };
+        AssetScore: {
+            assumptions: components["schemas"]["Assumption"][];
+            /** Format: int32 */
+            potential: number;
+            potential_rating: string;
+            rating: string;
+            /** Format: int32 */
+            total: number;
+        };
         AssetSummary: {
             /** Format: date-time */
             created_at: string;
@@ -1188,7 +1197,19 @@ export interface components {
             /** Format: date-time */
             updated_at: string;
         };
+        Assumption: {
+            assumed: string;
+            attribute: string;
+            reason: string;
+        };
         Attribute: {
+            /**
+             * Format: date-time
+             * @description Last re-confirmation (ADR 0027); cleared when the value changes.
+             */
+            confirmed_at?: string | null;
+            /** Format: uuid */
+            confirmed_by_user_id?: string | null;
             name: string;
             /** Format: date-time */
             set_at: string;
@@ -1445,6 +1466,13 @@ export interface components {
          * @enum {string}
          */
         Edition: "saas" | "self_hosted";
+        EngineMitigation: {
+            /** @description `not_recorded`, `implemented` or `verified`. */
+            control_state: string;
+            description: string;
+            id: string;
+            name: string;
+        };
         EntrySource: {
             /** @description `published` or `curator`. */
             kind: string;
@@ -1525,10 +1553,10 @@ export interface components {
             assessment_id: string;
             asset: components["schemas"]["AssetRef"];
             /** @description `Evidence[]` (engine, A8). */
-            evidence: unknown[];
+            evidence: components["schemas"]["RuleEvidence"][];
             missing_attributes: string[];
             rationale: string;
-            references: unknown[];
+            references: components["schemas"]["RuleReference"][];
             rule_id: string;
             rule_title: string;
             severity: string;
@@ -2011,10 +2039,10 @@ export interface components {
                 assessment_id: string;
                 asset: components["schemas"]["AssetRef"];
                 /** @description `Evidence[]` (engine, A8). */
-                evidence: unknown[];
+                evidence: components["schemas"]["RuleEvidence"][];
                 missing_attributes: string[];
                 rationale: string;
-                references: unknown[];
+                references: components["schemas"]["RuleReference"][];
                 rule_id: string;
                 rule_title: string;
                 severity: string;
@@ -2117,7 +2145,7 @@ export interface components {
                 applies_to: string[];
                 id: string;
                 rationale: string;
-                references: unknown[];
+                references: components["schemas"]["RuleReference"][];
                 severity: string;
                 status: string;
                 techniques: string[];
@@ -2222,17 +2250,31 @@ export interface components {
             };
             is_current: boolean;
             /** @description `Question[]` (engine, A8). */
-            questions: unknown[];
+            questions: components["schemas"]["Question"][];
             /** @description `AssetScore` (engine, A8). */
-            score: unknown;
+            score: components["schemas"]["AssetScore"];
             stale_reasons: string[];
             /** @description `TechniqueResult[]` (engine, A8). */
-            techniques: unknown[];
+            techniques: components["schemas"]["TechniqueResult"][];
         };
         /** @description `POST /controls/{id}/progress`. */
         ProgressReq: {
             /** @description `open`, `in_progress` or `implemented`. */
             status: string;
+        };
+        Question: {
+            attribute: string;
+            label: string;
+            question: string;
+            rules: string[];
+            subject: components["schemas"]["QuestionSubject"];
+            techniques: string[];
+            used_by_score: boolean;
+        };
+        QuestionSubject: {
+            asset_id: string;
+            name: string;
+            type: string;
         };
         Reason: {
             acceptance_id?: string | null;
@@ -2307,12 +2349,33 @@ export interface components {
             applies_to: string[];
             id: string;
             rationale: string;
-            references: unknown[];
+            references: components["schemas"]["RuleReference"][];
             severity: string;
             status: string;
             techniques: string[];
             title: string;
             when: unknown;
+        };
+        /**
+         * @description One tested fact of a rule (engine `Evidence`). `expected`, `actual` and `provenance` keep
+         *     the engine's shapes.
+         */
+        RuleEvidence: {
+            actual?: unknown;
+            attribute?: string | null;
+            expected?: unknown;
+            node: string;
+            operator?: string | null;
+            path: string;
+            provenance?: unknown;
+            /** @description `true`, `false` or `unknown`. */
+            result: string;
+            subject: string;
+        };
+        RuleReference: {
+            atlas?: string | null;
+            title?: string | null;
+            url?: string | null;
         };
         RuleSet: {
             atlas_release: string;
@@ -2426,6 +2489,18 @@ export interface components {
             subtechnique_ids: string[];
             tactic_ids: string[];
         };
+        TechniqueResult: {
+            maturity: string;
+            mitigations: components["schemas"]["EngineMitigation"][];
+            name: string;
+            rule_ids: string[];
+            score: components["schemas"]["TechniqueScore"];
+            severity: string;
+            /** @description `applies` or `undetermined`. */
+            status: string;
+            tactic_ids: string[];
+            technique_id: string;
+        };
         TechniqueRow: {
             id: string;
             maturity: string;
@@ -2434,12 +2509,44 @@ export interface components {
             platforms: string[];
             tactic_ids: string[];
         };
+        TechniqueScore: {
+            counted: boolean;
+            /** Format: int32 */
+            d: number;
+            d_assumed: boolean;
+            data_sensitivity: string;
+            /** @description `not_recorded`, `implemented` or `verified`. */
+            defence: string;
+            /** Format: int32 */
+            f: number;
+            family: string;
+            /** Format: int32 */
+            inherent: number;
+            /** Format: int32 */
+            l: number;
+            maturity: string;
+            /** Format: int32 */
+            residual: number;
+            /** Format: int32 */
+            s: number;
+            severity: string;
+        };
         Tenant: {
             /** Format: date-time */
             created_at: string;
+            /**
+             * Format: int32
+             * @description Facts older than this many days are listed to re-check (30 to 730, ADR 0027).
+             */
+            fact_review_days: number;
             /** Format: uuid */
             id: string;
             name: string;
+            /**
+             * Format: int32
+             * @description A verification counts for this many days (30 to 730, ADR 0023).
+             */
+            verification_valid_days: number;
         };
         TenantChoice: {
             role: string;
@@ -2449,8 +2556,18 @@ export interface components {
         };
         /** @description `PATCH /tenant`. */
         TenantPatch: {
+            /**
+             * Format: int32
+             * @description 30 to 730 days.
+             */
+            fact_review_days?: number | null;
             /** @description 1 to 200 characters. */
-            name: string;
+            name?: string | null;
+            /**
+             * Format: int32
+             * @description 30 to 730 days.
+             */
+            verification_valid_days?: number | null;
         };
         TenantRef: {
             /** Format: uuid */
