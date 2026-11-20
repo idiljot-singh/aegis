@@ -33,6 +33,20 @@ pub enum AuditAction {
     AssetLinkCreate,
     AssetLinkDelete,
     AssessmentRun,
+    AssetConfirm,
+    ControlUpdate,
+    EvidenceUpload,
+    EvidenceDownload,
+    EvidenceWithdraw,
+    EvidencePurge,
+    RiskRequest,
+    RiskApprove,
+    RiskReject,
+    RiskRevoke,
+    /// Reserved for the phase 4 worker.
+    RiskExpire,
+    ReportExport,
+    AuditExport,
 }
 
 impl AuditAction {
@@ -58,6 +72,19 @@ impl AuditAction {
             Self::AssetLinkCreate => "asset_link.create",
             Self::AssetLinkDelete => "asset_link.delete",
             Self::AssessmentRun => "assessment.run",
+            Self::AssetConfirm => "asset.confirm",
+            Self::ControlUpdate => "control.update",
+            Self::EvidenceUpload => "evidence.upload",
+            Self::EvidenceDownload => "evidence.download",
+            Self::EvidenceWithdraw => "evidence.withdraw",
+            Self::EvidencePurge => "evidence.purge",
+            Self::RiskRequest => "risk.request",
+            Self::RiskApprove => "risk.approve",
+            Self::RiskReject => "risk.reject",
+            Self::RiskRevoke => "risk.revoke",
+            Self::RiskExpire => "risk.expire",
+            Self::ReportExport => "report.export",
+            Self::AuditExport => "audit.export",
         }
     }
 }

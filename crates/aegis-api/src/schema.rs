@@ -9,7 +9,10 @@ use serde_json::Value;
 use utoipa::{OpenApi, ToSchema};
 use uuid::Uuid;
 
-use crate::routes::{assets as a, auth_routes as au, catalog as c, tenant as t};
+use crate::routes::{
+    assets as a, auth_routes as au, catalog as c, controls as co, reports as rp, review as rv,
+    risk as rk, tenant as t,
+};
 
 #[derive(ToSchema)]
 pub struct Page<T: ToSchema> {
@@ -80,6 +83,10 @@ pub struct Tenant {
     pub id: Uuid,
     pub name: String,
     pub created_at: DateTime<Utc>,
+    /// Facts older than this many days are listed to re-check (30 to 730, ADR 0027).
+    pub fact_review_days: i32,
+    /// A verification counts for this many days (30 to 730, ADR 0023).
+    pub verification_valid_days: i32,
 }
 
 #[derive(ToSchema)]
@@ -164,6 +171,9 @@ pub struct Attribute {
     pub set_by_user_id: Option<Uuid>,
     pub set_by_token_id: Option<Uuid>,
     pub set_at: DateTime<Utc>,
+    /// Last re-confirmation (ADR 0027); cleared when the value changes.
+    pub confirmed_at: Option<DateTime<Utc>>,
+    pub confirmed_by_user_id: Option<Uuid>,
 }
 
 #[derive(ToSchema)]
@@ -237,11 +247,11 @@ pub struct Profile {
     pub is_current: bool,
     pub stale_reasons: Vec<String>,
     /// `AssetScore` (engine, A8).
-    pub score: Value,
+    pub score: AssetScore,
     /// `TechniqueResult[]` (engine, A8).
-    pub techniques: Vec<Value>,
+    pub techniques: Vec<TechniqueResult>,
     /// `Question[]` (engine, A8).
-    pub questions: Vec<Value>,
+    pub questions: Vec<Question>,
     /// Only for technique IDs not current in the pinned release.
     pub current_ids: std::collections::BTreeMap<String, Resolution>,
 }
@@ -272,10 +282,10 @@ pub struct Finding {
     pub status: String,
     pub severity: String,
     pub rationale: String,
-    pub references: Vec<Value>,
+    pub references: Vec<RuleReference>,
     pub missing_attributes: Vec<String>,
     /// `Evidence[]` (engine, A8).
-    pub evidence: Vec<Value>,
+    pub evidence: Vec<RuleEvidence>,
 }
 
 #[derive(ToSchema)]
@@ -325,7 +335,7 @@ pub struct Rule {
     pub techniques: Vec<String>,
     pub severity: String,
     pub rationale: String,
-    pub references: Vec<Value>,
+    pub references: Vec<RuleReference>,
 }
 
 #[derive(ToSchema)]
@@ -424,13 +434,564 @@ pub struct CaseStudyDetail {
     pub modified: NaiveDate,
 }
 
+// ---- Engine output (A8), mirrored for the client; the handlers pass the stored JSON through ----
+
+#[derive(ToSchema)]
+pub struct EngineMitigation {
+    pub id: String,
+    pub name: String,
+    pub description: String,
+    /// `not_recorded`, `implemented` or `verified`.
+    pub control_state: String,
+}
+
+#[derive(ToSchema)]
+pub struct TechniqueScore {
+    pub severity: String,
+    pub s: i32,
+    pub maturity: String,
+    pub l: i32,
+    pub data_sensitivity: String,
+    pub d: i32,
+    pub d_assumed: bool,
+    pub inherent: i32,
+    /// `not_recorded`, `implemented` or `verified`.
+    pub defence: String,
+    pub f: i32,
+    pub residual: i32,
+    pub family: String,
+    pub counted: bool,
+}
+
+#[derive(ToSchema)]
+pub struct TechniqueResult {
+    pub technique_id: String,
+    pub name: String,
+    pub tactic_ids: Vec<String>,
+    pub maturity: String,
+    /// `applies` or `undetermined`.
+    pub status: String,
+    pub severity: String,
+    pub rule_ids: Vec<String>,
+    pub score: TechniqueScore,
+    pub mitigations: Vec<EngineMitigation>,
+}
+
+#[derive(ToSchema)]
+pub struct Assumption {
+    pub attribute: String,
+    pub assumed: String,
+    pub reason: String,
+}
+
+#[derive(ToSchema)]
+pub struct AssetScore {
+    pub total: i32,
+    pub potential: i32,
+    pub rating: String,
+    pub potential_rating: String,
+    pub assumptions: Vec<Assumption>,
+}
+
+#[derive(ToSchema)]
+pub struct QuestionSubject {
+    pub asset_id: String,
+    #[schema(rename = "type")]
+    pub asset_type: String,
+    pub name: String,
+}
+
+#[derive(ToSchema)]
+pub struct Question {
+    pub subject: QuestionSubject,
+    pub attribute: String,
+    pub label: String,
+    pub question: String,
+    pub techniques: Vec<String>,
+    pub rules: Vec<String>,
+    pub used_by_score: bool,
+}
+
+#[derive(ToSchema)]
+pub struct RuleReference {
+    pub atlas: Option<String>,
+    pub url: Option<String>,
+    pub title: Option<String>,
+}
+
+/// One tested fact of a rule (engine `Evidence`). `expected`, `actual` and `provenance` keep
+/// the engine's shapes.
+#[derive(ToSchema)]
+pub struct RuleEvidence {
+    pub path: String,
+    pub subject: String,
+    pub node: String,
+    pub attribute: Option<String>,
+    pub operator: Option<String>,
+    pub expected: Option<Value>,
+    pub actual: Option<Value>,
+    pub provenance: Option<Value>,
+    /// `true`, `false` or `unknown`.
+    pub result: String,
+}
+
+// ---- Phase 2 (handoff Part A1, S, T, X) ----
+
+#[derive(ToSchema)]
+pub struct MitigationRef {
+    pub id: String,
+    pub name: String,
+}
+
+#[derive(ToSchema)]
+pub struct PersonRef {
+    pub id: Uuid,
+    /// `null` when the person has left the tenant.
+    pub display_name: Option<String>,
+}
+
+#[derive(ToSchema)]
+pub struct ControlTechnique {
+    pub technique_id: String,
+    pub name: String,
+    pub status: String,
+    pub residual: i32,
+}
+
+#[derive(ToSchema)]
+pub struct Control {
+    pub id: Uuid,
+    pub asset: AssetRef,
+    pub mitigation: MitigationRef,
+    /// `open`, `in_progress`, `implemented`, `verified` or `not_applicable`.
+    pub status: String,
+    /// `not_recorded`, `implemented` or `verified` (K4).
+    pub engine_state: String,
+    pub relevant: bool,
+    pub owner: Option<PersonRef>,
+    pub due_on: Option<NaiveDate>,
+    pub overdue: bool,
+    pub note: String,
+    pub implemented_at: Option<DateTime<Utc>>,
+    pub implemented_by_user_id: Option<Uuid>,
+    pub verified_at: Option<DateTime<Utc>>,
+    pub verified_by_user_id: Option<Uuid>,
+    pub reverify_due: bool,
+    pub status_changed_at: DateTime<Utc>,
+    pub evidence_count: i32,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+    /// Only on `GET /controls/{id}`.
+    pub techniques: Option<Vec<ControlTechnique>>,
+}
+
+#[derive(ToSchema)]
+pub struct Evidence {
+    pub id: Uuid,
+    pub control_id: Uuid,
+    /// `file` or `link`.
+    pub kind: String,
+    pub title: String,
+    pub url: Option<String>,
+    pub file_name: Option<String>,
+    pub content_type: Option<String>,
+    pub size_bytes: Option<i32>,
+    /// Hex SHA-256 of the file.
+    pub sha256: Option<String>,
+    pub created_at: DateTime<Utc>,
+    pub created_by_user_id: Option<Uuid>,
+    pub created_by_token_id: Option<Uuid>,
+    pub withdrawn_at: Option<DateTime<Utc>>,
+    pub withdrawn_by_user_id: Option<Uuid>,
+    pub withdraw_reason: Option<String>,
+    pub purged: bool,
+}
+
+/// `multipart/form-data` with exactly these two parts.
+#[derive(ToSchema)]
+pub struct EvidenceUpload {
+    /// 1 to 200 characters.
+    pub title: String,
+    /// `.pdf`, `.png`, `.jpg`, `.jpeg`, `.txt`, `.csv`, `.json` or `.md`, 1 byte to 10 MiB.
+    #[schema(value_type = String, format = Binary)]
+    pub file: Vec<u8>,
+}
+
+#[derive(ToSchema)]
+pub struct RiskAcceptance {
+    pub id: Uuid,
+    pub asset: AssetRef,
+    pub technique_id: String,
+    pub technique_name: String,
+    pub reason: String,
+    pub expires_on: NaiveDate,
+    /// `requested`, `active`, `expired`, `rejected` or `revoked`.
+    pub status: String,
+    pub expiring_soon: bool,
+    pub requested_by: PersonRef,
+    pub requested_at: DateTime<Utc>,
+    pub decided_by: Option<PersonRef>,
+    pub decided_at: Option<DateTime<Utc>>,
+    pub decision_note: Option<String>,
+    pub revoked_by: Option<PersonRef>,
+    pub revoked_at: Option<DateTime<Utc>>,
+    pub revoke_note: Option<String>,
+}
+
+#[derive(ToSchema)]
+pub struct Reason {
+    /// `blocker`, `accepted_blocker`, `possible_blocker`, `assumed_sensitivity`,
+    /// `stale_profile`, `rules_unsigned` or `stale_facts`; other fields by code (handoff S1).
+    pub code: String,
+    pub technique_id: Option<String>,
+    pub residual: Option<i32>,
+    pub acceptance_id: Option<String>,
+    pub expires_on: Option<NaiveDate>,
+    pub reasons: Option<Vec<String>>,
+    pub count: Option<i32>,
+    pub oldest_days: Option<i32>,
+}
+
+#[derive(ToSchema)]
+pub struct Decision {
+    pub review_version: i32,
+    /// `go`, `conditional`, `no_go` or `not_assessed`.
+    pub verdict: String,
+    pub reasons: Vec<Reason>,
+}
+
+#[derive(ToSchema)]
+pub struct FixEffect {
+    pub technique_id: String,
+    pub residual_before: i32,
+    pub residual_after: i32,
+}
+
+#[derive(ToSchema)]
+pub struct Fix {
+    pub mitigation_id: String,
+    pub name: String,
+    pub blockers_cleared: i32,
+    pub gain: i32,
+    pub covers: i32,
+    pub effects: Vec<FixEffect>,
+}
+
+#[derive(ToSchema)]
+pub struct OrgFix {
+    pub mitigation_id: String,
+    pub name: String,
+    pub blockers_cleared: i32,
+    pub gain: i32,
+    pub covers: i32,
+    pub assets: i32,
+}
+
+#[derive(ToSchema)]
+pub struct ClearingFact {
+    pub asset_id: String,
+    pub asset_type: String,
+    pub asset_name: Option<String>,
+    pub attribute: String,
+    pub value: Value,
+    /// Engine `Provenance` (A8), when recorded.
+    pub provenance: Option<Value>,
+    pub rules: Vec<String>,
+    pub techniques: Vec<String>,
+    pub age_days: Option<i32>,
+    pub stale: bool,
+}
+
+#[derive(ToSchema)]
+pub struct FactAge {
+    pub asset_id: Uuid,
+    pub asset_name: String,
+    pub attribute: String,
+    pub source: String,
+    pub set_at: DateTime<Utc>,
+    pub confirmed_at: Option<DateTime<Utc>>,
+    pub confirmed_by_user_id: Option<Uuid>,
+    pub age_days: i32,
+    pub stale: bool,
+}
+
+#[derive(ToSchema)]
+pub struct AssetReview {
+    pub asset: AssetRef,
+    pub assessment_id: Option<Uuid>,
+    pub decision: Decision,
+    pub fixes: Vec<Fix>,
+    pub clearing_facts: Vec<ClearingFact>,
+    pub facts: Vec<FactAge>,
+}
+
+#[derive(ToSchema)]
+pub struct VerdictCounts {
+    pub go: i32,
+    pub conditional: i32,
+    pub no_go: i32,
+    pub not_assessed: i32,
+}
+
+#[derive(ToSchema)]
+pub struct ReviewItem {
+    pub asset: AssetRef,
+    pub verdict: String,
+    pub reasons_count: i32,
+    pub blockers: i32,
+    pub score: Option<i32>,
+    pub rating: Option<String>,
+    pub potential: Option<i32>,
+    pub potential_rating: Option<String>,
+    pub stale_facts: i32,
+    pub assessed_at: Option<DateTime<Utc>>,
+}
+
+#[derive(ToSchema)]
+pub struct OrgReview {
+    pub counts: VerdictCounts,
+    pub fixes: Vec<OrgFix>,
+    pub items: Page<ReviewItem>,
+}
+
+#[derive(ToSchema)]
+pub struct Confirmed {
+    pub confirmed: i32,
+}
+
+#[derive(ToSchema)]
+pub struct HeatmapTactic {
+    pub id: String,
+    pub name: String,
+    pub position: i32,
+}
+
+/// Organisation scope fills `applies`, `undetermined`, `defended`, `max_residual`; asset scope
+/// fills `status`, `residual`, `f`, `counted`. The other scope's fields are omitted.
+#[derive(ToSchema)]
+pub struct HeatmapCell {
+    pub technique_id: String,
+    pub name: String,
+    pub parent_id: Option<String>,
+    pub tactic_ids: Vec<String>,
+    pub applies: Option<i32>,
+    pub undetermined: Option<i32>,
+    pub defended: Option<i32>,
+    pub max_residual: Option<i32>,
+    pub status: Option<String>,
+    pub residual: Option<i32>,
+    pub f: Option<i32>,
+    pub counted: Option<bool>,
+}
+
+#[derive(ToSchema)]
+pub struct Heatmap {
+    /// `organisation` or `asset`.
+    pub scope: String,
+    pub asset: Option<AssetRef>,
+    pub atlas_release: String,
+    pub tactics: Vec<HeatmapTactic>,
+    pub cells: Vec<HeatmapCell>,
+}
+
+#[derive(ToSchema)]
+pub struct TrendPoint {
+    pub bucket_start: NaiveDate,
+    pub snapshot_id: Uuid,
+    pub created_at: DateTime<Utc>,
+    pub assets_total: i32,
+    pub assets_assessed: i32,
+    pub score_total: i32,
+    pub potential_score_total: i32,
+    pub rating_counts: Value,
+    pub blockers: Option<i32>,
+    pub controls_relevant: Option<i32>,
+    pub controls_implemented: Option<i32>,
+    pub controls_verified: Option<i32>,
+    pub controls_not_applicable: Option<i32>,
+    pub acceptances_active: Option<i32>,
+    pub scoring_version: i32,
+    pub rule_set: RuleSetRef,
+    pub scoring_changed: bool,
+    pub rules_changed: bool,
+}
+
+#[derive(ToSchema)]
+pub struct CompareEnd {
+    pub date: NaiveDate,
+    pub snapshot: Option<Snapshot>,
+}
+
+#[derive(ToSchema)]
+pub struct StatusResidual {
+    pub status: String,
+    pub residual: i32,
+}
+
+#[derive(ToSchema)]
+pub struct TechniqueChange {
+    pub technique_id: String,
+    pub name: String,
+    /// `added`, `removed` or `changed`.
+    pub change: String,
+    pub from: Option<StatusResidual>,
+    pub to: Option<StatusResidual>,
+}
+
+#[derive(ToSchema)]
+pub struct FactChange {
+    pub asset_id: String,
+    pub attribute: String,
+    pub from: Option<Value>,
+    pub to: Option<Value>,
+}
+
+#[derive(ToSchema)]
+pub struct LinkChange {
+    pub from_asset_id: String,
+    pub rel: String,
+    pub to_asset_id: String,
+    /// `added` or `removed`.
+    pub change: String,
+}
+
+#[derive(ToSchema)]
+pub struct ControlChange {
+    pub mitigation_id: String,
+    pub from: Option<String>,
+    pub to: Option<String>,
+}
+
+#[derive(ToSchema)]
+pub struct AssetChange {
+    pub asset: AssetRef,
+    pub deleted: bool,
+    pub from: Option<AssessmentSummary>,
+    pub to: Option<AssessmentSummary>,
+    pub techniques: Vec<TechniqueChange>,
+    pub facts: Vec<FactChange>,
+    pub links: Vec<LinkChange>,
+    pub controls: Vec<ControlChange>,
+}
+
+#[derive(ToSchema)]
+pub struct Comparison {
+    pub from: CompareEnd,
+    pub to: CompareEnd,
+    pub scoring_changed: bool,
+    pub rules_changed: bool,
+    pub assets: Page<AssetChange>,
+}
+
+#[derive(ToSchema)]
+pub struct Framework {
+    pub name: String,
+    pub version: String,
+    pub url: String,
+}
+
+#[derive(ToSchema)]
+pub struct CoverageSummary {
+    pub covered: i32,
+    pub partial: i32,
+    pub gap: i32,
+    pub not_relevant: i32,
+}
+
+#[derive(ToSchema)]
+pub struct CrosswalkSummary {
+    pub id: String,
+    pub version: String,
+    pub title: String,
+    pub framework: Framework,
+    pub licence: String,
+    pub signed: bool,
+    pub fingerprint: String,
+    pub items_count: i32,
+    pub entries_count: i32,
+    pub summary: CoverageSummary,
+}
+
+#[derive(ToSchema)]
+pub struct CrosswalkSource {
+    pub id: String,
+    pub title: String,
+    pub url: String,
+}
+
+#[derive(ToSchema)]
+pub struct CrosswalkItem {
+    pub id: String,
+    pub title: String,
+    pub group: Option<String>,
+}
+
+#[derive(ToSchema)]
+pub struct EntrySource {
+    /// `published` or `curator`.
+    pub kind: String,
+    #[schema(rename = "ref")]
+    pub source_ref: String,
+    pub locator: String,
+}
+
+#[derive(ToSchema)]
+pub struct CrosswalkEntry {
+    pub atlas: String,
+    pub atlas_name: String,
+    pub item: String,
+    /// `equivalent`, `related` or `supports`.
+    pub relation: String,
+    /// `high`, `medium` or `low`.
+    pub confidence: String,
+    pub source: EntrySource,
+    pub note: String,
+}
+
+#[derive(ToSchema)]
+pub struct Unmapped {
+    pub item: String,
+    pub reason: String,
+}
+
+#[derive(ToSchema)]
+pub struct Crosswalk {
+    pub id: String,
+    pub version: String,
+    pub title: String,
+    pub atlas_release: String,
+    pub framework: Framework,
+    pub licence: String,
+    pub signed: bool,
+    pub fingerprint: String,
+    pub sources: Vec<CrosswalkSource>,
+    pub items: Vec<CrosswalkItem>,
+    pub entries: Vec<CrosswalkEntry>,
+    pub unmapped: Vec<Unmapped>,
+}
+
+#[derive(ToSchema)]
+pub struct CoverageItem {
+    pub item_id: String,
+    pub title: String,
+    pub group: Option<String>,
+    /// `covered`, `partial`, `gap` or `not_relevant`.
+    pub status: String,
+    pub exposures: i32,
+    pub defended: i32,
+    pub controls_relevant: i32,
+    pub controls_in_place: i32,
+    pub technique_ids: Vec<String>,
+    pub mitigation_ids: Vec<String>,
+}
+
 /// The document.
 #[derive(OpenApi)]
 #[openapi(
     info(
         title = "AEGIS API",
         version = "1.0.0",
-        description = "AEGIS phase 1 API (handoff C7)."
+        description = "AEGIS API (phase 1 handoff C7, phase 2 handoff Part A)."
     ),
     paths(
         au::healthz,
@@ -482,6 +1043,35 @@ pub struct CaseStudyDetail {
         a::get_assessment,
         a::findings,
         a::snapshots,
+        co::list_controls,
+        co::get_control,
+        co::progress,
+        co::patch_control,
+        co::list_evidence,
+        co::add_link,
+        co::upload_file,
+        co::download,
+        co::withdraw,
+        co::purge,
+        rk::list,
+        rk::request,
+        rk::approve,
+        rk::reject,
+        rk::revoke,
+        rv::confirm,
+        rv::asset_review,
+        rv::org_review,
+        rv::heatmap,
+        rv::trends,
+        rv::compare,
+        rv::crosswalks,
+        rv::crosswalk,
+        rv::coverage,
+        rp::organisation_pdf,
+        rp::asset_pdf,
+        rp::export_csv,
+        rp::navigator,
+        rp::audit_csv,
     ),
     components(schemas(crate::error::Problem, crate::error::FieldError))
 )]

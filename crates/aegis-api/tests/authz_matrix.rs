@@ -61,7 +61,88 @@ const C8: &[(&str, &str, &str)] = &[
     ("GET", "/api/v1/findings", "assessments:read"),
     ("GET", "/api/v1/snapshots", "assessments:read"),
     ("GET", "/api/v1/audit-log", "audit:read"),
+    // Phase 2 (handoff A4).
+    ("GET", "/api/v1/controls", "controls:read"),
+    ("GET", "/api/v1/controls/{id}", "controls:read"),
+    (
+        "POST",
+        "/api/v1/controls/{id}/progress",
+        "controls:implement",
+    ),
+    ("PATCH", "/api/v1/controls/{id}", "controls:write"),
+    ("GET", "/api/v1/controls/{id}/evidence", "controls:read"),
+    (
+        "POST",
+        "/api/v1/controls/{id}/evidence/link",
+        "controls:implement",
+    ),
+    (
+        "POST",
+        "/api/v1/controls/{id}/evidence/file",
+        "controls:implement",
+    ),
+    ("GET", "/api/v1/evidence/{id}/content", "controls:read"),
+    ("POST", "/api/v1/evidence/{id}/withdraw", "controls:write"),
+    (
+        "DELETE",
+        "/api/v1/evidence/{id}/content",
+        "tenant:configure",
+    ),
+    ("GET", "/api/v1/risk-acceptances", "controls:read"),
+    ("POST", "/api/v1/risk-acceptances", "risk:request"),
+    (
+        "POST",
+        "/api/v1/risk-acceptances/{id}/approve",
+        "risk:approve",
+    ),
+    (
+        "POST",
+        "/api/v1/risk-acceptances/{id}/reject",
+        "risk:approve",
+    ),
+    (
+        "POST",
+        "/api/v1/risk-acceptances/{id}/revoke",
+        "risk:request",
+    ),
+    (
+        "POST",
+        "/api/v1/assets/{id}/attributes/confirm",
+        "assets:write",
+    ),
+    ("GET", "/api/v1/assets/{id}/review", "assessments:read"),
+    ("GET", "/api/v1/review", "assessments:read"),
+    ("GET", "/api/v1/heatmap", "assessments:read"),
+    ("GET", "/api/v1/trends", "assessments:read"),
+    ("GET", "/api/v1/compare", "assessments:read"),
+    ("GET", "/api/v1/crosswalks", "controls:read"),
+    ("GET", "/api/v1/crosswalks/{id}", "controls:read"),
+    ("GET", "/api/v1/crosswalks/{id}/coverage", "controls:read"),
+    ("GET", "/api/v1/reports/organisation.pdf", "reports:export"),
+    ("GET", "/api/v1/reports/assets/{id}.pdf", "reports:export"),
+    ("GET", "/api/v1/exports/{kind}.csv", "reports:export"),
+    (
+        "GET",
+        "/api/v1/exports/navigator-layer.json",
+        "reports:export",
+    ),
+    ("GET", "/api/v1/audit-log/export.csv", "audit:read"),
 ];
+
+fn role_denies(role: Role, perm: &str) -> bool {
+    Permission::ALL
+        .iter()
+        .find(|p| p.as_str() == perm)
+        .is_some_and(|p| !role_allows(role, *p))
+}
+
+/// Export routes share a 10-per-minute tenant limit that runs after authorisation, so `429`
+/// there also proves the caller was let through.
+fn is_export(path: &str) -> bool {
+    path.starts_with("/api/v1/reports/")
+        || path.starts_with("/api/v1/exports/")
+        || path == "/api/v1/audit-log/export.csv"
+}
 
 fn openapi_ops() -> BTreeSet<(String, String, String)> {
     let doc: Value =
@@ -90,7 +171,10 @@ fn request(method: &str, path: &str) -> Req {
     } else {
         uuid().to_string()
     };
-    let p = path.replace("{id}", &id).replace("{user_id}", &id);
+    let p = path
+        .replace("{id}", &id)
+        .replace("{user_id}", &id)
+        .replace("{kind}", "assets");
     let body = match (method, path) {
         ("PATCH", "/api/v1/tenant") => Some(json!({ "name": "Tenant a" })),
         ("PATCH", "/api/v1/members/{user_id}") => Some(json!({ "role": "developer" })),
@@ -115,7 +199,8 @@ fn request(method: &str, path: &str) -> Req {
 }
 
 fn allowed(status: u16) -> bool {
-    status != 401 && status != 403 && status != 429 && status < 500
+    // 501: phase 2 operations whose aegis-db part has not merged yet (they pass authorisation).
+    status != 401 && status != 403 && status != 429 && (status < 500 || status == 501)
 }
 
 #[tokio::test]
@@ -171,6 +256,7 @@ async fn authorisation_matrix() {
 
     let mut forbidden = 0usize;
     for (method, path, perm) in C8 {
+        let allowed = |s: u16| allowed(s) || (s == 429 && is_export(path));
         let call = |c: Cred| {
             let fx = &fx;
             async move { fx.send(request(method, path).cred(&c)).await }
@@ -193,11 +279,7 @@ async fn authorisation_matrix() {
                 s.clone()
             };
             let r = call(Cred::Session(s)).await;
-            let deny = Permission::ALL
-                .iter()
-                .find(|p| p.as_str() == *perm)
-                .is_some_and(|p| !role_allows(*role, *p));
-            if deny {
+            if role_denies(*role, perm) {
                 assert_eq!(
                     (r.status, r.code().as_str()),
                     (403, "forbidden"),

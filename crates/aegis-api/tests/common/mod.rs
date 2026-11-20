@@ -106,7 +106,7 @@ impl Engine for StubEngine {
     fn input_sha256(&self, g: &Value) -> Result<[u8; 32], String> {
         Ok(sha(g))
     }
-    fn assess(&self, g: &Value) -> Result<EngineRun, String> {
+    fn assess(&self, g: &Value, _c: &aegis_db::engine::ControlStates) -> Result<EngineRun, String> {
         let focus = g["focus"].as_str().ok_or("no focus")?;
         let assets = g["assets"].as_array().ok_or("no assets")?;
         let me = assets
@@ -136,7 +136,10 @@ impl Engine for StubEngine {
                            "severity": "high", "rationale": "stub", "references": [],
                            "missing_attributes": findings[0].missing_attributes }],
             "techniques": [{ "technique_id": "AML.T0051", "name": "LLM Prompt Injection",
-                             "status": status, "rule_ids": ["R-0001"] }],
+                             "status": status, "severity": "high", "rule_ids": ["R-0001"],
+                             "score": { "family": "AML.T0051", "inherent": 24, "f": 4, "residual": 6,
+                                        "counted": true, "d_assumed": false },
+                             "mitigations": [] }],
             "questions": [],
             "score": { "total": score, "potential": score + 5, "rating": "high",
                        "potential_rating": "high", "assumptions": [] },
@@ -435,6 +438,10 @@ pub fn config(app_url: &str, issuer: &str, extra: &[(&str, &str)]) -> Config {
         ("AEGIS_ALLOW_UNSIGNED_RULES", "true"),
         ("AEGIS_TRUSTED_PROXIES", "127.0.0.1/32"),
         ("AEGIS_WEB_DIR", "tests/web"),
+        (
+            "AEGIS_EVIDENCE_KEYS",
+            "dev-only:AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+        ),
     ]
     .iter()
     .map(|(a, b)| (a.to_string(), b.to_string()))

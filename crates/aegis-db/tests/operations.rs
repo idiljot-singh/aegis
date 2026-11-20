@@ -281,7 +281,8 @@ async fn t12_assessment_storage_reproduces_and_profile_goes_stale() {
     let stored = assessments::get_assessment(&mut tx, fx.a.assessment)
         .await
         .unwrap();
-    let rerun = e.assess(&stored.input_graph).unwrap();
+    let states = serde_json::from_value(stored.control_states.clone()).unwrap();
+    let rerun = e.assess(&stored.input_graph, &states).unwrap();
     assert_eq!(aegis_db::hex(&rerun.output_sha256), stored.output_sha256);
     assert_eq!(aegis_db::hex(&rerun.input_sha256), stored.input_sha256);
     // The stored graph is the two-step outgoing neighbourhood.
@@ -388,7 +389,7 @@ async fn migrate_is_idempotent_and_refuses_conflicts() {
     let mut rs = fx.engine.rule_set();
     let r = fx.owner.migrate(atlas, Some(&rs)).await.unwrap();
     assert!(!r.atlas_loaded && !r.rule_set_loaded && !r.signoff_loaded);
-    assert_eq!(r.migrations_applied, 8);
+    assert_eq!(r.migrations_applied, 12);
     let counts: (i64, i64, i64, i64, i64) = sqlx::query_as(
         "SELECT (SELECT count(*) FROM atlas_tactics), (SELECT count(*) FROM atlas_techniques),
                 (SELECT count(*) FROM atlas_mitigations), (SELECT count(*) FROM atlas_mitigation_links),

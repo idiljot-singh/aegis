@@ -14,13 +14,18 @@ pub mod assets;
 pub mod atlas;
 pub mod audit;
 pub mod authz;
+pub mod controls;
 pub mod engine;
 mod error;
+pub mod evidence;
 pub mod owner;
 pub mod pre_auth;
+pub mod review;
+pub mod risk;
 pub mod sessions;
 pub mod tenancy;
 pub mod tokens;
+pub mod views;
 
 use std::marker::PhantomData;
 use std::net::IpAddr;

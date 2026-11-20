@@ -18,6 +18,10 @@ pub struct Tenant {
     pub name: String,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
+    /// Facts older than this many days (since set or confirmed) are listed to re-check (ADR 0027).
+    pub fact_review_days: i32,
+    /// A verification older than this many days no longer counts as `verified` (ADR 0023).
+    pub verification_valid_days: i32,
 }
 
 /// A member (a `users` row).
@@ -126,7 +130,9 @@ impl TryFrom<InvitationRow> for Invitation {
 /// The current tenant.
 pub async fn get_tenant(tx: &mut TenantTx<'_>) -> Result<Tenant, DbError> {
     Ok(
-        sqlx::query_as("SELECT id, name, created_at, updated_at FROM tenants")
+        sqlx::query_as(
+            "SELECT id, name, created_at, updated_at, fact_review_days, verification_valid_days FROM tenants",
+        )
             .fetch_one(tx.conn())
             .await?,
     )
@@ -138,20 +144,63 @@ pub async fn update_tenant(
     actor: &Actor,
     name: &str,
 ) -> Result<Tenant, DbError> {
+    update_tenant_settings(tx, actor, Some(name), None, None).await
+}
+
+/// Change any of name, `fact_review_days` (30 to 730) and `verification_valid_days` (30 to 730);
+/// `None` leaves a field alone. Audit `tenant.update` with `{ field: { old, new } }` for changes.
+pub async fn update_tenant_settings(
+    tx: &mut TenantTx<'_>,
+    actor: &Actor,
+    name: Option<&str>,
+    fact_review_days: Option<i32>,
+    verification_valid_days: Option<i32>,
+) -> Result<Tenant, DbError> {
+    for (field, v) in [
+        ("fact_review_days", fact_review_days),
+        ("verification_valid_days", verification_valid_days),
+    ] {
+        if v.is_some_and(|d| !(30..=730).contains(&d)) {
+            return Err(DbError::invalid(
+                "validation_failed",
+                format!("{field}: 30 to 730"),
+            ));
+        }
+    }
     let old = get_tenant(tx).await?;
     let t: Tenant = sqlx::query_as(
-        "UPDATE tenants SET name = $1, updated_at = now() RETURNING id, name, created_at, updated_at",
+        "UPDATE tenants SET name = coalesce($1, name), fact_review_days = coalesce($2, fact_review_days),
+           verification_valid_days = coalesce($3, verification_valid_days), updated_at = now()
+         RETURNING id, name, created_at, updated_at, fact_review_days, verification_valid_days",
     )
     .bind(name)
+    .bind(fact_review_days)
+    .bind(verification_valid_days)
     .fetch_one(tx.conn())
     .await?;
+    let mut details = serde_json::Map::new();
+    if t.name != old.name {
+        details.insert("name".into(), json!({ "old": old.name, "new": t.name }));
+    }
+    if t.fact_review_days != old.fact_review_days {
+        details.insert(
+            "fact_review_days".into(),
+            json!({ "old": old.fact_review_days, "new": t.fact_review_days }),
+        );
+    }
+    if t.verification_valid_days != old.verification_valid_days {
+        details.insert(
+            "verification_valid_days".into(),
+            json!({ "old": old.verification_valid_days, "new": t.verification_valid_days }),
+        );
+    }
     audit::record(
         tx,
         actor,
         AuditAction::TenantUpdate,
         Some(Target::new("tenant", t.id)),
         Outcome::Success,
-        json!({ "name": { "old": old.name, "new": t.name } }),
+        serde_json::Value::Object(details),
     )
     .await?;
     Ok(t)

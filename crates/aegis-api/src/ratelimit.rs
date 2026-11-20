@@ -27,6 +27,16 @@ pub(crate) const ASSESS_TENANT: Rate = Rate {
     per_minute: 60.0,
     burst: 60.0,
 };
+/// Evidence uploads per tenant (A5).
+pub(crate) const UPLOAD_TENANT: Rate = Rate {
+    per_minute: 60.0,
+    burst: 60.0,
+};
+/// Report and export routes together per tenant (A5).
+pub(crate) const EXPORT_TENANT: Rate = Rate {
+    per_minute: 10.0,
+    burst: 10.0,
+};
 /// 401 answers per client IP per minute before the IP is blocked for the rest of the minute.
 pub(crate) const MAX_401_PER_MINUTE: u32 = 30;
 

@@ -13,6 +13,9 @@ pub enum DbError {
     /// `quota_exceeded`, `link_exists`, `not_open`.
     #[error("conflict: {0}")]
     Conflict(&'static str),
+    /// The caller may not do this (`person_required`, `forbidden`).
+    #[error("forbidden: {0}")]
+    Forbidden(&'static str),
     /// Input failed validation. `code` is `validation_failed`, `link_not_allowed` or
     /// `scope_not_allowed`; `message` never contains secrets.
     #[error("{code}: {message}")]
@@ -49,7 +52,7 @@ impl DbError {
         match self {
             Self::NotFound => "not_found",
             Self::NotAssessed => "not_assessed",
-            Self::Conflict(c) => c,
+            Self::Conflict(c) | Self::Forbidden(c) => c,
             Self::Invalid { code, .. } => code,
             _ => "internal",
         }

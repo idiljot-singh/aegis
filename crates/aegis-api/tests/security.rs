@@ -492,7 +492,7 @@ async fn sessions_tokens_limits_headers_audit() {
             checked += 1;
         }
     }
-    assert_eq!(checked, 49);
+    assert_eq!(checked, 78);
     let html = fx.send(Req::new("GET", "/some/client/route")).await;
     assert_eq!(html.status, 200);
     check_headers(&html, true);

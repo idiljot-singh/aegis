@@ -38,6 +38,8 @@ pub struct Attribute {
     pub set_by_user_id: Option<Uuid>,
     pub set_by_token_id: Option<Uuid>,
     pub set_at: DateTime<Utc>,
+    pub confirmed_at: Option<DateTime<Utc>>,
+    pub confirmed_by_user_id: Option<Uuid>,
 }
 
 /// An asset. `attributes` is empty in list results.
@@ -221,7 +223,8 @@ async fn write_attributes(
                      ON CONFLICT (tenant_id, asset_id, name) DO UPDATE
                      SET value = EXCLUDED.value, source = EXCLUDED.source, source_ref = NULL,
                          set_by_user_id = EXCLUDED.set_by_user_id,
-                         set_by_token_id = EXCLUDED.set_by_token_id, set_at = now()",
+                         set_by_token_id = EXCLUDED.set_by_token_id, set_at = now(),
+                         confirmed_at = NULL, confirmed_by_user_id = NULL",
                 )
                 .bind(asset_id)
                 .bind(name)
@@ -312,7 +315,8 @@ pub async fn get_asset(tx: &mut TenantTx<'_>, id: Uuid) -> Result<Asset, DbError
     .fetch_one(tx.conn())
     .await?;
     a.attributes = sqlx::query_as(
-        "SELECT name, value, source, source_ref, set_by_user_id, set_by_token_id, set_at
+        "SELECT name, value, source, source_ref, set_by_user_id, set_by_token_id, set_at,
+                confirmed_at, confirmed_by_user_id
          FROM asset_attributes WHERE asset_id = $1 ORDER BY name",
     )
     .bind(id)

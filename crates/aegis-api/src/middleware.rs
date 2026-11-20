@@ -132,11 +132,14 @@ fn headers(st: &AppState, path: &str, resp: &mut Response, id: Uuid) {
     let set = |h: &mut HeaderMap, k: &'static str, v: &'static str| {
         h.insert(k, HeaderValue::from_static(v));
     };
-    set(
-        h,
-        "content-security-policy",
-        if html { CSP_HTML } else { CSP_OTHER },
-    );
+    // Evidence downloads set their own stricter `sandbox` policy (handoff E4).
+    if !h.contains_key("content-security-policy") {
+        set(
+            h,
+            "content-security-policy",
+            if html { CSP_HTML } else { CSP_OTHER },
+        );
+    }
     set(h, "x-content-type-options", "nosniff");
     set(h, "referrer-policy", "no-referrer");
     set(h, "x-frame-options", "DENY");
@@ -212,7 +215,7 @@ async fn guard_inner(st: &AppState, req: &mut Request) -> Result<(), Response> {
         req.method().clone()
     };
     tracing::Span::current().record("route", template.as_str());
-    let route = find_route(&method, &template)
+    let route = find_route(&method, crate::table_path(&template))
         .ok_or_else(|| ApiError::internal(&"route missing from the table").into_response())?;
     if !route.body && has_body(req.headers()) {
         return Err(ApiError::too_large()
@@ -280,12 +283,22 @@ async fn guard_inner(st: &AppState, req: &mut Request) -> Result<(), Response> {
         .await;
         return Err(ApiError::forbidden().into_response());
     }
-    if method == Method::POST && template == "/api/v1/assets/{id}/assessments" {
+    let tenant_limit = match template.as_str() {
+        "/api/v1/assets/{id}/assessments" if method == Method::POST => {
+            Some(("assess", ratelimit::ASSESS_TENANT))
+        }
+        "/api/v1/controls/{id}/evidence/file" => Some(("upload", ratelimit::UPLOAD_TENANT)),
+        t if t.starts_with("/api/v1/reports/")
+            || t.starts_with("/api/v1/exports/")
+            || t == "/api/v1/audit-log/export.csv" =>
+        {
+            Some(("export", ratelimit::EXPORT_TENANT))
+        }
+        _ => None,
+    };
+    if let Some((kind, rate)) = tenant_limit {
         st.limiter
-            .take(
-                &format!("tenant:{}", caller.tenant),
-                ratelimit::ASSESS_TENANT,
-            )
+            .take(&format!("tenant:{kind}:{}", caller.tenant), rate)
             .map_err(|s| ApiError::rate_limited(s).into_response())?;
     }
     req.extensions_mut().insert(caller);
