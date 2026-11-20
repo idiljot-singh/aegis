@@ -10,8 +10,10 @@ npm run lint       # ESLint
 npm run typecheck  # tsc
 npm run build      # typecheck + production build to dist/
 npm run format     # Prettier
+npm run gen:api    # regenerate src/lib/api/schema.d.ts
+npm run e2e        # Playwright exit test (needs the development stack, see the header of e2e/phase2-exit.spec.ts)
 ```
 
-- API base URL: `VITE_API_BASE_URL` (see `.env.example`), read in `src/lib/api.ts`, where the generated OpenAPI client will be plugged in.
-- CSP: set in `index.html` (`default-src 'none'`, self-only scripts, styles, fonts, images, connections). If the API lives on another origin, add it to `connect-src`. No inline scripts or styles, no CDN assets; the pre-paint theme script is `public/theme-init.js`.
-- Navigation and placeholder pages come from `src/nav.ts`.
+- API: same origin (ADR 0020). Code calls relative `/api/v1/...` through `src/lib/api/client.ts`; `npm run dev` proxies `/api` to `http://localhost:8080`. Types come from `docs/api/openapi.json`: run `npm run gen:api` after it changes and commit `src/lib/api/schema.d.ts`.
+- CSP: set in `index.html` (`default-src 'none'`, self-only scripts, styles, fonts, images, connections). No inline scripts or styles, no CDN assets; the pre-paint theme script is `public/theme-init.js`.
+- Navigation comes from `src/nav.ts` (phase 3 to 8 sections are added back with their phase). Each area has `src/routes/<area>/index.ts` exporting a route factory; `src/router.tsx` collects them.
