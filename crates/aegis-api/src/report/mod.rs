@@ -1,6 +1,7 @@
 //! Reports and exports (handoff Part P, ADR 0029). A report is a list of blocks rendered to PDF;
 //! CSV exports are single tables. Builders that read the database live in `routes::reports`.
 
+pub mod build;
 pub mod pdf;
 
 use serde_json::{Value, json};

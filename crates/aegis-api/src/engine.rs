@@ -4,8 +4,10 @@
 //! depend on each other (ADR 0002). Keep the two identical; move both into a shared library crate
 //! when a third program (MCP server, worker) needs them.
 
-use aegis_db::engine::{Engine, EngineRun, FindingRow, RuleSetInfo, SignoffInfo};
-use aegis_engine::{AssetGraphInput, Bundle, ControlStates, FindingStatus, canonical_json};
+use aegis_db::engine::{Engine, EngineRun, EngineState, FindingRow, RuleSetInfo, SignoffInfo};
+use aegis_engine::{
+    AssetGraphInput, Bundle, ControlState, ControlStates, FindingStatus, canonical_json,
+};
 use serde_json::Value;
 use sha2::Digest as _;
 
@@ -80,9 +82,23 @@ impl Engine for BundledEngine {
         Ok(sha256(&canonical_json(self.graph(input_graph)?.input())))
     }
 
-    fn assess(&self, input_graph: &Value) -> Result<EngineRun, String> {
+    fn assess(
+        &self,
+        input_graph: &Value,
+        controls: &aegis_db::engine::ControlStates,
+    ) -> Result<EngineRun, String> {
         let g = self.graph(input_graph)?;
-        let a = aegis_engine::assess(&g, self.bundle, self.atlas, &ControlStates::new());
+        let states: ControlStates = controls
+            .iter()
+            .map(|(m, s)| {
+                let s = match s {
+                    EngineState::Implemented => ControlState::Implemented,
+                    EngineState::Verified => ControlState::Verified,
+                };
+                (m.clone(), s)
+            })
+            .collect();
+        let a = aegis_engine::assess(&g, self.bundle, self.atlas, &states);
         let out = canonical_json(&a);
         let count = |s: FindingStatus| {
             u32::try_from(a.findings.iter().filter(|f| f.status == s).count()).unwrap_or(u32::MAX)

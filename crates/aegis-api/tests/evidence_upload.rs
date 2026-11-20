@@ -8,8 +8,8 @@ mod common;
 use aegis_db::authz::Role;
 use common::{Cred, Req};
 
-/// Passed every check (the database part is still a stand-in).
-const PASSED: u16 = 501;
+/// Passed every check and reached the database, which does not know the random control.
+const PASSED: u16 = 404;
 
 const BOUNDARY: &str = "aegis-test-boundary-5f1c";
 

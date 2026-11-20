@@ -283,18 +283,6 @@ async fn guard_inner(st: &AppState, req: &mut Request) -> Result<(), Response> {
         .await;
         return Err(ApiError::forbidden().into_response());
     }
-    if let Perm::Pending(perm) = route.perm
-        && !pending_allows(&caller)
-    {
-        deny(
-            st,
-            &caller,
-            &info,
-            json!({ "permission": perm, "method": method.as_str(), "route": template }),
-        )
-        .await;
-        return Err(ApiError::forbidden().into_response());
-    }
     let tenant_limit = match template.as_str() {
         "/api/v1/assets/{id}/assessments" if method == Method::POST => {
             Some(("assess", ratelimit::ASSESS_TENANT))
@@ -315,17 +303,6 @@ async fn guard_inner(st: &AppState, req: &mut Request) -> Result<(), Response> {
     }
     req.extensions_mut().insert(caller);
     Ok(())
-}
-
-/// `controls:implement` and `risk:request` until `aegis-db` has them (handoff M5): admin,
-/// security analyst, developer; tokens never (no scope exists yet).
-fn pending_allows(c: &Caller) -> bool {
-    use aegis_db::authz::Role;
-    !c.is_token()
-        && matches!(
-            c.role,
-            Role::Admin | Role::SecurityAnalyst | Role::Developer
-        )
 }
 
 /// Unmatched paths: the web app for `GET`, problem JSON otherwise.

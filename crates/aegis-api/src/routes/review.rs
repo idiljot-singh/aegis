@@ -2,11 +2,12 @@
 
 use std::collections::BTreeMap;
 
+use aegis_db::views::{self, Bucket};
 use aegis_engine::crosswalk::{self, Crosswalk, Relation};
 use aegis_engine::review::{self, Decision, Fix, Reason, Verdict};
 use axum::extract::State;
 use axum::response::Response;
-use chrono::{DateTime, Datelike, Days, NaiveDate, Utc};
+use chrono::{Days, NaiveDate, Utc};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use utoipa::{IntoParams, ToSchema};
@@ -18,7 +19,7 @@ use super::{Body, Check, Id, Key, Q, page, tx};
 use crate::auth::Ctx;
 use crate::error::{ApiError, ApiResult};
 use crate::schema as s;
-use crate::{AppState, pending};
+use crate::{AppState, data};
 
 /// `POST /assets/{id}/attributes/confirm`: either `names` or `all: true`.
 #[derive(Debug, Deserialize, ToSchema)]
@@ -135,7 +136,7 @@ pub async fn confirm(
         }
     };
     let mut tx = tx(&st, &ctx).await?;
-    let n = pending::confirm_facts(&mut tx, &ctx.actor(), id, names).await?;
+    let n = data::confirm_facts(&mut tx, &ctx.actor(), id, names).await?;
     tx.commit().await?;
     ok(json!({ "confirmed": n }))
 }
@@ -151,49 +152,46 @@ pub async fn asset_review(
 ) -> ApiResult<Response> {
     let n = fixes_limit(q.fixes_limit)?;
     let mut tx = tx(&st, &ctx).await?;
-    let mut inputs = pending::review_inputs(&mut tx, Some(id)).await?;
+    let mut inputs = data::review_inputs(&mut tx, st.eng.engine.as_ref(), Some(id)).await?;
     let inp = inputs.remove(&id).ok_or_else(ApiError::not_found)?;
-    let r = review_one(&inp)?;
+    let assessment_id = inp.db.assessment.as_ref().map(|a| a.id);
+    let output = match assessment_id {
+        Some(a) => Some(data::assessment_output(&mut tx, a).await?),
+        None => None,
+    };
+    let r = review_one(&inp, output.as_ref())?;
     let fixes: Vec<&Fix> = r.fixes.iter().take(n as usize).collect();
     ok(json!({
-        "asset": inp.asset, "assessment_id": inp.assessment_id, "decision": r.decision,
-        "fixes": fixes, "clearing_facts": r.clearing, "facts": inp.facts,
+        "asset": inp.db.asset, "assessment_id": assessment_id, "decision": r.decision,
+        "fixes": fixes, "clearing_facts": r.clearing, "facts": inp.db.facts,
     }))
 }
 
 /// The S1 calculations for one asset.
-struct Reviewed {
-    decision: Decision,
-    fixes: Vec<Fix>,
-    clearing: Vec<Value>,
+pub(crate) struct Reviewed {
+    pub decision: Decision,
+    pub fixes: Vec<Fix>,
+    pub clearing: Vec<Value>,
 }
 
-fn review_one(inp: &pending::ReviewInputs) -> ApiResult<Reviewed> {
+pub(crate) fn review_one(inp: &data::ReviewInputs, output: Option<&Value>) -> ApiResult<Reviewed> {
     let atlas = aegis_data::pinned().map_err(|e| ApiError::internal(e))?;
     let bundle = aegis_engine::bundled().map_err(|e| ApiError::internal(e))?;
     let decision = review::decide(&inp.rows, &inp.ctx);
     let fixes = review::rank_fixes(&inp.rows, atlas, &inp.controls);
     let mut clearing = Vec::new();
-    if let Some(out) = &inp.output {
+    if let Some(out) = output {
         for f in review::clearing_facts(out, bundle).map_err(|e| ApiError::internal(&e))? {
-            let age = inp.facts.iter().find(|a| {
-                a["asset_id"].as_str() == Some(f.asset_id.as_str())
-                    && a["attribute"].as_str() == Some(f.attribute.as_str())
-            });
+            let age = inp
+                .db
+                .facts
+                .iter()
+                .find(|a| a.asset_id.to_string() == f.asset_id && a.attribute == f.attribute);
             let mut v = serde_json::to_value(&f).map_err(|e| ApiError::internal(&e))?;
             if let Some(o) = v.as_object_mut() {
-                o.insert(
-                    "asset_name".into(),
-                    age.map_or(Value::Null, |a| a["asset_name"].clone()),
-                );
-                o.insert(
-                    "age_days".into(),
-                    age.map_or(Value::Null, |a| a["age_days"].clone()),
-                );
-                o.insert(
-                    "stale".into(),
-                    Value::Bool(age.is_some_and(|a| a["stale"] == true)),
-                );
+                o.insert("asset_name".into(), json!(age.map(|a| &a.asset_name)));
+                o.insert("age_days".into(), json!(age.map(|a| a.age_days)));
+                o.insert("stale".into(), json!(age.is_some_and(|a| a.stale)));
             }
             clearing.push(v);
         }
@@ -225,7 +223,7 @@ fn verdict_str(v: Verdict) -> &'static str {
 
 /// `GET /review` from per-asset inputs (S4). `counts` and `fixes` cover every asset.
 fn org_review_json(
-    inputs: &BTreeMap<Uuid, pending::ReviewInputs>,
+    inputs: &BTreeMap<Uuid, data::ReviewInputs>,
     verdict: Option<&str>,
     n: u32,
     p: aegis_db::PageReq,
@@ -239,7 +237,7 @@ fn org_review_json(
     let mut all_fixes = Vec::new();
     let mut items = Vec::new();
     for (id, inp) in inputs {
-        let r = review_one(inp)?;
+        let r = review_one(inp, None)?;
         let v = r.decision.verdict;
         *counts.entry(verdict_str(v)).or_default() += 1;
         let blockers = r
@@ -248,20 +246,18 @@ fn org_review_json(
             .iter()
             .filter(|x| matches!(x, Reason::Blocker { .. } | Reason::AcceptedBlocker { .. }))
             .count();
-        let (score, rating, potential, potential_rating) = match &inp.score {
-            Some((s, r, p, pr)) => (json!(s), json!(r), json!(p), json!(pr)),
-            None => (Value::Null, Value::Null, Value::Null, Value::Null),
-        };
+        let a = inp.db.assessment.as_ref();
         let sort = (
             verdict_rank(v),
-            std::cmp::Reverse(inp.score.as_ref().map_or(0, |s| s.0)),
+            std::cmp::Reverse(a.map_or(0, |s| s.score)),
             *id,
         );
         items.push((sort, verdict_str(v), json!({
-            "asset": inp.asset, "verdict": verdict_str(v), "reasons_count": r.decision.reasons.len(),
-            "blockers": blockers, "score": score, "rating": rating, "potential": potential,
-            "potential_rating": potential_rating, "stale_facts": inp.ctx.stale_facts,
-            "assessed_at": inp.assessed_at,
+            "asset": inp.db.asset, "verdict": verdict_str(v),
+            "reasons_count": r.decision.reasons.len(), "blockers": blockers,
+            "score": a.map(|a| a.score), "rating": a.map(|a| &a.rating),
+            "potential": a.map(|a| a.potential_score), "potential_rating": a.map(|a| &a.potential_rating),
+            "stale_facts": inp.ctx.stale_facts, "assessed_at": a.map(|a| a.created_at),
         })));
         all_fixes.push(r.fixes);
     }
@@ -308,50 +304,8 @@ pub async fn org_review(
     let n = fixes_limit(q.fixes_limit)?;
     let p = page(q.cursor.as_deref(), q.limit)?;
     let mut tx = tx(&st, &ctx).await?;
-    let inputs = pending::review_inputs(&mut tx, None).await?;
+    let inputs = data::review_inputs(&mut tx, st.eng.engine.as_ref(), None).await?;
     ok(org_review_json(&inputs, q.verdict.as_deref(), n, p)?)
-}
-
-/// The full matrix of the pinned release (T1), with the scope's fields merged in.
-fn heatmap_json(
-    atlas: &aegis_data::Atlas,
-    asset: Option<Value>,
-    mut fields: BTreeMap<String, Value>,
-) -> Value {
-    let org = asset.is_none();
-    let tactics: Vec<Value> = atlas
-        .tactic_order()
-        .iter()
-        .enumerate()
-        .filter_map(|(i, id)| atlas.tactic(id).map(|t| (i, t)))
-        .map(|(i, t)| json!({ "id": t.id.as_str(), "name": t.name, "position": i + 1 }))
-        .collect();
-    let empty = if org {
-        json!({ "applies": 0, "undetermined": 0, "defended": 0, "max_residual": 0 })
-    } else {
-        json!({ "status": null, "residual": null, "f": null, "counted": null })
-    };
-    let cells: Vec<Value> = atlas
-        .techniques()
-        .map(|t| {
-            let mut c = json!({
-                "technique_id": t.id.as_str(), "name": t.name,
-                "parent_id": t.parent.as_ref().map(|p| p.as_str()),
-                "tactic_ids": t.tactics.iter().map(|x| x.as_str()).collect::<Vec<_>>(),
-            });
-            let f = fields
-                .remove(t.id.as_str())
-                .unwrap_or_else(|| empty.clone());
-            if let (Some(o), Value::Object(f)) = (c.as_object_mut(), f) {
-                o.extend(f);
-            }
-            c
-        })
-        .collect();
-    json!({
-        "scope": if org { "organisation" } else { "asset" },
-        "asset": asset, "atlas_release": atlas.release(), "tactics": tactics, "cells": cells,
-    })
 }
 
 #[utoipa::path(get, path = "/api/v1/heatmap", tag = "review", params(HeatmapQ),
@@ -361,73 +315,8 @@ pub async fn heatmap(
     ctx: Ctx,
     Q(q): Q<HeatmapQ>,
 ) -> ApiResult<Response> {
-    let atlas = aegis_data::pinned().map_err(|e| ApiError::internal(e))?;
     let mut tx = tx(&st, &ctx).await?;
-    let (asset, fields) = pending::heatmap_cells(&mut tx, q.asset_id).await?;
-    ok(heatmap_json(atlas, asset, fields))
-}
-
-/// Start of the bucket holding `d` (T2; ISO weeks from Monday).
-fn bucket_start(d: NaiveDate, bucket: &str) -> NaiveDate {
-    match bucket {
-        "day" => d,
-        "month" => d.with_day(1).unwrap_or(d),
-        _ => d
-            .checked_sub_days(Days::new(u64::from(d.weekday().num_days_from_monday())))
-            .unwrap_or(d),
-    }
-}
-
-/// One `TrendPoint` per bucket: the last snapshot in it, with the change flags (T2).
-fn trend_points(snapshots: &[Value], bucket: &str) -> Vec<Value> {
-    let mut last: BTreeMap<NaiveDate, &Value> = BTreeMap::new();
-    for s in snapshots {
-        let Some(at) = s["created_at"]
-            .as_str()
-            .and_then(|t| t.parse::<DateTime<Utc>>().ok())
-        else {
-            continue;
-        };
-        let k = bucket_start(at.date_naive(), bucket);
-        if last
-            .get(&k)
-            .is_none_or(|p| p["created_at"].as_str() <= s["created_at"].as_str())
-        {
-            last.insert(k, s);
-        }
-    }
-    let mut prev: Option<&Value> = None;
-    let mut out = Vec::new();
-    for (k, s) in last {
-        let changed = |f: &dyn Fn(&Value) -> &Value| prev.is_some_and(|p| f(p) != f(s));
-        let mut p = json!({
-            "bucket_start": k, "snapshot_id": s["id"], "scoring_changed": changed(&|v| &v["scoring_version"]),
-            "rules_changed": changed(&|v| &v["rule_set"]["bundle_sha256"]),
-        });
-        if let Some(o) = p.as_object_mut() {
-            for f in [
-                "created_at",
-                "assets_total",
-                "assets_assessed",
-                "score_total",
-                "potential_score_total",
-                "rating_counts",
-                "blockers",
-                "controls_relevant",
-                "controls_implemented",
-                "controls_verified",
-                "controls_not_applicable",
-                "acceptances_active",
-                "scoring_version",
-                "rule_set",
-            ] {
-                o.insert(f.into(), s.get(f).cloned().unwrap_or(Value::Null));
-            }
-        }
-        out.push(p);
-        prev = Some(s);
-    }
-    out
+    ok(views::heatmap(&mut tx, q.asset_id).await?)
 }
 
 #[utoipa::path(get, path = "/api/v1/trends", tag = "review", params(TrendsQ),
@@ -438,8 +327,15 @@ pub async fn trends(State(st): State<AppState>, ctx: Ctx, Q(q): Q<TrendsQ>) -> A
     let from = q
         .from
         .unwrap_or_else(|| to.checked_sub_days(Days::new(90)).unwrap_or(to));
-    let bucket = q.bucket.as_deref().unwrap_or("week");
-    one_of("bucket", bucket, &["day", "week", "month"])?;
+    let bucket = match q.bucket.as_deref().unwrap_or("week") {
+        "day" => Bucket::Day,
+        "week" => Bucket::Week,
+        "month" => Bucket::Month,
+        other => {
+            one_of("bucket", other, &["day", "week", "month"])?;
+            Bucket::Week
+        }
+    };
     let max = from.checked_add_days(Days::new(3 * 366)).unwrap_or(from);
     if from > to || to > max {
         return Err(ApiError::field(
@@ -449,8 +345,7 @@ pub async fn trends(State(st): State<AppState>, ctx: Ctx, Q(q): Q<TrendsQ>) -> A
         ));
     }
     let mut tx = tx(&st, &ctx).await?;
-    let snaps = pending::snapshots_between(&mut tx, from, to).await?;
-    ok(json!({ "items": trend_points(&snaps, bucket) }))
+    ok(json!({ "items": views::trends(&mut tx, from, to, bucket).await? }))
 }
 
 #[utoipa::path(get, path = "/api/v1/compare", tag = "review", params(CompareQ),
@@ -474,11 +369,23 @@ pub async fn compare(
             "limit must be 1 to 50",
         ));
     }
-    let mut p = page(q.cursor.as_deref(), None)?;
-    p.limit = q.limit.unwrap_or(20);
+    let after = page(q.cursor.as_deref(), None)?.after;
+    let limit = q.limit.unwrap_or(20);
     let mut tx = tx(&st, &ctx).await?;
     let changed_only = q.changed_only.unwrap_or(true);
-    ok(pending::compare(&mut tx, q.from, q.to, q.asset_id, changed_only, p).await?)
+    let c = views::compare(
+        &mut tx,
+        q.from,
+        q.to,
+        q.asset_id,
+        changed_only,
+        after,
+        limit,
+    )
+    .await?;
+    let mut v = data::to_json(&c)?;
+    v["assets"] = data::to_json(&super::page_out(c.assets))?;
+    ok(v)
 }
 
 /// Crosswalk IDs: `^[a-z0-9-]{3,40}$` (X1); anything else is `404` without a lookup.
@@ -513,7 +420,7 @@ fn find_crosswalk(id: &str, allow_unsigned: bool) -> ApiResult<&'static Crosswal
 }
 
 /// X6 coverage of one crosswalk, item by item in file order of `items`.
-pub(crate) fn coverage_items(c: &Crosswalk, inp: &pending::CoverageInputs) -> Vec<Value> {
+pub(crate) fn coverage_items(c: &Crosswalk, inp: &data::CoverageInputs) -> Vec<Value> {
     c.items
         .iter()
         .map(|item| {
@@ -572,7 +479,7 @@ fn atlas_name(atlas: &aegis_data::Atlas, id: &str) -> Option<String> {
 pub async fn crosswalks(State(st): State<AppState>, ctx: Ctx) -> ApiResult<Response> {
     let list = visible_crosswalks(st.cfg.allow_unsigned_rules)?;
     let mut tx = tx(&st, &ctx).await?;
-    let inp = pending::coverage_inputs(&mut tx).await?;
+    let inp = data::coverage_inputs(&mut tx, st.eng.engine.as_ref()).await?;
     let items: Vec<Value> = list
         .iter()
         .map(|c| {
@@ -620,7 +527,7 @@ pub async fn crosswalk(State(st): State<AppState>, _ctx: Ctx, Key(id): Key) -> A
 pub async fn coverage(State(st): State<AppState>, ctx: Ctx, Key(id): Key) -> ApiResult<Response> {
     let c = find_crosswalk(&id, st.cfg.allow_unsigned_rules)?;
     let mut tx = tx(&st, &ctx).await?;
-    let inp = pending::coverage_inputs(&mut tx).await?;
+    let inp = data::coverage_inputs(&mut tx, st.eng.engine.as_ref()).await?;
     ok(json!({ "items": coverage_items(c, &inp) }))
 }
 
@@ -640,10 +547,10 @@ mod tests {
             .iter()
             .find(|e| e.relation != Relation::Supports)
             .unwrap();
-        let none = coverage_items(c, &pending::CoverageInputs::default());
+        let none = coverage_items(c, &data::CoverageInputs::default());
         assert!(none.iter().all(|i| i["status"] == "not_relevant"));
         assert_eq!(none.len(), c.items.len());
-        let gap = pending::CoverageInputs {
+        let gap = data::CoverageInputs {
             exposures: vec![(e.atlas.clone(), 4)],
             controls: vec![],
         };
@@ -654,12 +561,12 @@ mod tests {
                 .unwrap()
         };
         assert_eq!(item(&coverage_items(c, &gap))["status"], "gap");
-        let mixed = pending::CoverageInputs {
+        let mixed = data::CoverageInputs {
             exposures: vec![(e.atlas.clone(), 4), (e.atlas.clone(), 2)],
             controls: vec![],
         };
         assert_eq!(item(&coverage_items(c, &mixed))["status"], "partial");
-        let covered = pending::CoverageInputs {
+        let covered = data::CoverageInputs {
             exposures: vec![(e.atlas.clone(), 1)],
             controls: vec![],
         };
@@ -671,54 +578,5 @@ mod tests {
         assert!(
             visible_crosswalks(true).unwrap().len() >= visible_crosswalks(false).unwrap().len()
         );
-    }
-
-    #[test]
-    fn heatmap_has_every_technique() {
-        let atlas = aegis_data::pinned().unwrap();
-        let mut f = BTreeMap::new();
-        f.insert(
-            "AML.T0051".to_owned(),
-            json!({ "applies": 2, "undetermined": 0, "defended": 1, "max_residual": 36 }),
-        );
-        let h = heatmap_json(atlas, None, f);
-        let cells = h["cells"].as_array().unwrap();
-        assert_eq!(cells.len(), atlas.techniques().count());
-        let c = cells
-            .iter()
-            .find(|c| c["technique_id"] == "AML.T0051")
-            .unwrap();
-        assert_eq!(c["defended"], 1);
-        assert!(cells.iter().all(|c| c.get("status").is_none()));
-        assert_eq!(h["scope"], "organisation");
-        assert_eq!(h["tactics"][0]["position"], 1);
-        let a = heatmap_json(atlas, Some(json!({ "id": "x" })), BTreeMap::new());
-        assert!(a["cells"][0]["status"].is_null() && a["cells"][0].get("applies").is_none());
-    }
-
-    #[test]
-    fn trend_buckets() {
-        let d = |s: &str| NaiveDate::parse_from_str(s, "%Y-%m-%d").unwrap();
-        assert_eq!(bucket_start(d("2026-11-19"), "week"), d("2026-11-16"));
-        assert_eq!(bucket_start(d("2026-11-16"), "week"), d("2026-11-16"));
-        assert_eq!(bucket_start(d("2026-11-19"), "month"), d("2026-11-01"));
-        let snap = |id: &str, at: &str, sv: i32, fp: &str| {
-            json!({ "id": id, "created_at": at, "scoring_version": sv,
-                    "rule_set": { "bundle_sha256": fp }, "score_total": 1, "blockers": null })
-        };
-        let s = [
-            snap("a", "2026-11-16T10:00:00Z", 1, "x"),
-            snap("b", "2026-11-18T10:00:00Z", 1, "x"),
-            snap("c", "2026-11-23T10:00:00Z", 2, "x"),
-            snap("d", "2026-12-01T10:00:00Z", 2, "y"),
-        ];
-        let p = trend_points(&s, "week");
-        assert_eq!(p.len(), 3);
-        assert_eq!(p[0]["snapshot_id"], "b");
-        assert_eq!(p[0]["scoring_changed"], false);
-        assert_eq!(p[1]["scoring_changed"], true);
-        assert_eq!(p[2]["rules_changed"], true);
-        assert!(p[0]["blockers"].is_null());
-        assert_eq!(trend_points(&s, "day").len(), 4);
     }
 }

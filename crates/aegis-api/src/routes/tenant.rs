@@ -49,7 +49,11 @@ pub struct PageQ {
 #[serde(deny_unknown_fields)]
 pub struct TenantPatch {
     /// 1 to 200 characters.
-    pub name: String,
+    pub name: Option<String>,
+    /// 30 to 730 days.
+    pub fact_review_days: Option<i32>,
+    /// 30 to 730 days.
+    pub verification_valid_days: Option<i32>,
 }
 
 /// `PATCH /members/{user_id}`.
@@ -135,7 +139,8 @@ fn parse_role(r: &str) -> ApiResult<Role> {
 }
 
 fn tenant_json(t: &tenancy::Tenant) -> serde_json::Value {
-    json!({ "id": t.id, "name": t.name, "created_at": t.created_at })
+    json!({ "id": t.id, "name": t.name, "created_at": t.created_at,
+            "fact_review_days": t.fact_review_days, "verification_valid_days": t.verification_valid_days })
 }
 
 #[utoipa::path(get, path = "/api/v1/tenant", tag = "tenant",
@@ -153,10 +158,31 @@ pub async fn patch_tenant(
     Body(b): Body<TenantPatch>,
 ) -> ApiResult<Response> {
     let mut c = Check::default();
-    c.text("name", &b.name, 1, 200, false);
+    if let Some(n) = &b.name {
+        c.text("name", n, 1, 200, false);
+    }
     c.done()?;
+    for (f, v) in [
+        ("fact_review_days", b.fact_review_days),
+        ("verification_valid_days", b.verification_valid_days),
+    ] {
+        if v.is_some_and(|d| !(30..=730).contains(&d)) {
+            return Err(ApiError::field(
+                f,
+                "out_of_range",
+                format!("{f} must be 30 to 730"),
+            ));
+        }
+    }
     let mut tx = tx(&st, &ctx).await?;
-    let t = tenancy::update_tenant(&mut tx, &ctx.actor(), &b.name).await?;
+    let t = tenancy::update_tenant_settings(
+        &mut tx,
+        &ctx.actor(),
+        b.name.as_deref(),
+        b.fact_review_days,
+        b.verification_valid_days,
+    )
+    .await?;
     tx.commit().await?;
     ok(tenant_json(&t))
 }

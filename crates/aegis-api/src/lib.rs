@@ -4,12 +4,12 @@
 
 pub mod auth;
 pub mod config;
+mod data;
 pub mod engine;
 pub mod error;
 pub mod evidence;
 mod middleware;
 pub mod oidc;
-mod pending;
 mod ratelimit;
 pub mod report;
 mod routes;
@@ -78,10 +78,6 @@ pub enum Perm {
     SessionOnly,
     /// One permission.
     P(Permission),
-    /// `controls:implement` or `risk:request`, which `aegis-db` gains with builder B (handoff M5).
-    /// Until then: admin, security analyst or developer, sessions only.
-    /// ponytail: replace with `P(Permission::ControlsImplement | RiskRequest)` when B merges.
-    Pending(&'static str),
 }
 
 impl Perm {
@@ -91,14 +87,9 @@ impl Perm {
             Perm::Public => "public",
             Perm::Authenticated | Perm::SessionOnly => "authenticated",
             Perm::P(p) => p.as_str(),
-            Perm::Pending(p) => p,
         }
     }
 }
-
-/// `controls:implement` and `risk:request` until `aegis-db` has them (M5).
-pub(crate) const CONTROLS_IMPLEMENT: Perm = Perm::Pending("controls:implement");
-pub(crate) const RISK_REQUEST: Perm = Perm::Pending("risk:request");
 
 /// One route of the table.
 #[derive(Debug, Clone)]
@@ -189,19 +180,19 @@ pub fn routes() -> Vec<Route> {
         // Phase 2 (handoff A2).
         r!(GET "/api/v1/controls" P(X::ControlsRead)),
         r!(GET "/api/v1/controls/{id}" P(X::ControlsRead)),
-        r!(POST "/api/v1/controls/{id}/progress" CONTROLS_IMPLEMENT, body),
+        r!(POST "/api/v1/controls/{id}/progress" P(X::ControlsImplement), body),
         r!(PATCH "/api/v1/controls/{id}" P(X::ControlsWrite), body),
         r!(GET "/api/v1/controls/{id}/evidence" P(X::ControlsRead)),
-        r!(POST "/api/v1/controls/{id}/evidence/link" CONTROLS_IMPLEMENT, body),
-        r!(POST "/api/v1/controls/{id}/evidence/file" CONTROLS_IMPLEMENT, body),
+        r!(POST "/api/v1/controls/{id}/evidence/link" P(X::ControlsImplement), body),
+        r!(POST "/api/v1/controls/{id}/evidence/file" P(X::ControlsImplement), body),
         r!(GET "/api/v1/evidence/{id}/content" P(X::ControlsRead)),
         r!(POST "/api/v1/evidence/{id}/withdraw" P(X::ControlsWrite), body),
         r!(DELETE "/api/v1/evidence/{id}/content" P(X::TenantConfigure)),
         r!(GET "/api/v1/risk-acceptances" P(X::ControlsRead)),
-        r!(POST "/api/v1/risk-acceptances" RISK_REQUEST, body),
+        r!(POST "/api/v1/risk-acceptances" P(X::RiskRequest), body),
         r!(POST "/api/v1/risk-acceptances/{id}/approve" P(X::RiskApprove), body),
         r!(POST "/api/v1/risk-acceptances/{id}/reject" P(X::RiskApprove), body),
-        r!(POST "/api/v1/risk-acceptances/{id}/revoke" RISK_REQUEST, body),
+        r!(POST "/api/v1/risk-acceptances/{id}/revoke" P(X::RiskRequest), body),
         r!(POST "/api/v1/assets/{id}/attributes/confirm" P(X::AssetsWrite), body),
         r!(GET "/api/v1/assets/{id}/review" P(X::AssessmentsRead)),
         r!(GET "/api/v1/review" P(X::AssessmentsRead)),

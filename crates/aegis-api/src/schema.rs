@@ -83,6 +83,10 @@ pub struct Tenant {
     pub id: Uuid,
     pub name: String,
     pub created_at: DateTime<Utc>,
+    /// Facts older than this many days are listed to re-check (30 to 730, ADR 0027).
+    pub fact_review_days: i32,
+    /// A verification counts for this many days (30 to 730, ADR 0023).
+    pub verification_valid_days: i32,
 }
 
 #[derive(ToSchema)]
@@ -167,6 +171,9 @@ pub struct Attribute {
     pub set_by_user_id: Option<Uuid>,
     pub set_by_token_id: Option<Uuid>,
     pub set_at: DateTime<Utc>,
+    /// Last re-confirmation (ADR 0027); cleared when the value changes.
+    pub confirmed_at: Option<DateTime<Utc>>,
+    pub confirmed_by_user_id: Option<Uuid>,
 }
 
 #[derive(ToSchema)]

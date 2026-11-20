@@ -189,6 +189,7 @@ impl From<DbError> for ApiError {
             DbError::NotFound => Self::not_found(),
             DbError::NotAssessed => Self::new(StatusCode::NOT_FOUND, "not_assessed"),
             DbError::Conflict(c) => Self::new(StatusCode::CONFLICT, c),
+            DbError::Forbidden(c) => Self::new(StatusCode::FORBIDDEN, c),
             DbError::Invalid { code, message } => {
                 let field = message.split(':').next().unwrap_or("").trim().to_owned();
                 let mut err = Self::new(StatusCode::UNPROCESSABLE_ENTITY, code);

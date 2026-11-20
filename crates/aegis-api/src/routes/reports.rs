@@ -1,7 +1,7 @@
 //! Reports and exports (handoff Part P, ADR 0029). Every export is built fresh in one
 //! transaction and audited in that same transaction before the response is sent.
 
-use aegis_db::audit::{self, AuditFilter, Target};
+use aegis_db::audit::{self, AuditAction, AuditFilter, Outcome, Target};
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::Response;
@@ -13,10 +13,10 @@ use uuid::Uuid;
 
 use super::tenant::AuditQ;
 use super::{Check, Key, Q, attachment, sha256_hex, tx};
+use crate::AppState;
 use crate::auth::Ctx;
 use crate::error::{ApiError, ApiResult};
-use crate::report::{self, pdf};
-use crate::{AppState, pending};
+use crate::report::{self, build, pdf};
 
 /// `GET /exports/navigator-layer.json`.
 #[derive(Debug, Deserialize, IntoParams)]
@@ -135,18 +135,19 @@ const MAX_AUDIT_ROWS: usize = 100_000;
 async fn finish(
     mut tx: aegis_db::TenantTx<'_>,
     ctx: &Ctx,
-    action: &'static str,
+    action: AuditAction,
     kind: &str,
     format: &str,
     content_type: &str,
     file_name: &str,
     bytes: Vec<u8>,
 ) -> ApiResult<Response> {
-    pending::audit(
+    audit::record(
         &mut tx,
         &ctx.actor(),
         action,
         Some(Target::new("report", kind)),
+        Outcome::Success,
         json!({ "kind": kind, "format": format, "bytes": bytes.len(), "sha256": sha256_hex(&bytes) }),
     )
     .await?;
@@ -156,7 +157,7 @@ async fn finish(
 
 async fn pdf_report(st: &AppState, ctx: &Ctx, asset: Option<Uuid>) -> ApiResult<Response> {
     let mut tx = tx(st, ctx).await?;
-    let r = pending::report(&mut tx, asset, &ctx.caller.user.to_string()).await?;
+    let r = build::report(st, &mut tx, asset, ctx.caller.user.0).await?;
     let bytes = pdf::render(&r);
     let (kind, name) = match asset {
         None => (
@@ -168,7 +169,7 @@ async fn pdf_report(st: &AppState, ctx: &Ctx, asset: Option<Uuid>) -> ApiResult<
     finish(
         tx,
         ctx,
-        "report.export",
+        AuditAction::ReportExport,
         &kind,
         "pdf",
         "application/pdf",
@@ -215,13 +216,13 @@ pub async fn export_csv(
         return Err(ApiError::not_found());
     };
     let mut tx = tx(&st, &ctx).await?;
-    let rows = pending::export_rows(&mut tx, kind).await?;
+    let rows = build::export_rows(&st, &mut tx, kind).await?;
     let bytes = report::csv(cols, &rows);
     let name = format!("aegis-{kind}.csv");
     finish(
         tx,
         &ctx,
-        "report.export",
+        AuditAction::ReportExport,
         kind,
         "csv",
         "text/csv; charset=utf-8",
@@ -243,7 +244,7 @@ pub async fn navigator(
     let atlas = aegis_data::pinned().map_err(|e| ApiError::internal(e))?;
     let rs = st.eng.engine.rule_set();
     let mut tx = tx(&st, &ctx).await?;
-    let entries = pending::navigator_entries(&mut tx, q.asset_id).await?;
+    let entries = build::navigator_entries(&st, &mut tx, q.asset_id).await?;
     let layer = report::navigator_layer(
         &match q.asset_id {
             None => "AEGIS organisation exposure".to_owned(),
@@ -266,7 +267,7 @@ pub async fn navigator(
     finish(
         tx,
         &ctx,
-        "report.export",
+        AuditAction::ReportExport,
         kind,
         "json",
         "application/json",
@@ -340,7 +341,7 @@ pub async fn audit_csv(
     finish(
         tx,
         &ctx,
-        "audit.export",
+        AuditAction::AuditExport,
         "audit_log",
         "csv",
         "text/csv; charset=utf-8",

@@ -129,14 +129,7 @@ const C8: &[(&str, &str, &str)] = &[
     ("GET", "/api/v1/audit-log/export.csv", "audit:read"),
 ];
 
-/// `controls:implement` and `risk:request` are not in `aegis-db` until builder B merges (M5):
-/// admin, security analyst and developer; tokens never.
-const PENDING: &[&str] = &["controls:implement", "risk:request"];
-
 fn role_denies(role: Role, perm: &str) -> bool {
-    if PENDING.contains(&perm) {
-        return role == Role::Auditor;
-    }
     Permission::ALL
         .iter()
         .find(|p| p.as_str() == perm)
@@ -218,7 +211,6 @@ async fn authorisation_matrix() {
         .iter()
         .map(|p| p.as_str())
         .chain(["public", "authenticated"])
-        .chain(PENDING.iter().copied())
         .collect();
     for (_, _, p) in &ops {
         assert!(names.contains(p.as_str()), "unknown permission {p}");

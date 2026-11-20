@@ -1,12 +1,12 @@
 //! Controls and evidence (handoff Part K, E, A2).
 
-use aegis_db::audit::Target;
+use aegis_db::controls::{self, ControlFilter, ControlPatch, ControlStatus};
+use aegis_db::evidence::SealedFile;
 use axum::extract::{Request, State};
 use axum::http::StatusCode;
 use axum::response::Response;
 use chrono::NaiveDate;
 use serde::{Deserialize, Deserializer};
-use serde_json::json;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
@@ -16,7 +16,7 @@ use crate::AppState;
 use crate::auth::Ctx;
 use crate::error::{ApiError, ApiResult};
 use crate::schema as s;
-use crate::{evidence, pending};
+use crate::{data, evidence};
 
 fn double<'de, D: Deserializer<'de>, T: Deserialize<'de>>(
     d: D,
@@ -147,39 +147,60 @@ pub async fn list_controls(
         ));
     }
     let p = page(q.cursor.as_deref(), q.limit)?;
-    let f = pending::ControlFilter {
+    let status = q.status.as_deref().map(data::status).transpose()?;
+    let mut tx = tx(&st, &ctx).await?;
+    let fix_order = match q.asset_id {
+        Some(a) => data::fix_order(&mut tx, st.eng.engine.as_ref(), a)
+            .await
+            .or_else(|e| {
+                if e.status == StatusCode::NOT_FOUND {
+                    Ok(Vec::new())
+                } else {
+                    Err(e)
+                }
+            })?,
+        None => Vec::new(),
+    };
+    let f = ControlFilter {
         asset_id: q.asset_id,
-        status: q.status,
+        status,
         owner_user_id: q.owner_user_id,
         mitigation_id: q.mitigation_id,
-        overdue: q.overdue.unwrap_or(false),
+        overdue: q.overdue,
         relevant: q.relevant.unwrap_or(true),
+        fix_order,
     };
-    let mut tx = tx(&st, &ctx).await?;
-    ok(page_out(pending::list_controls(&mut tx, &f, p).await?))
+    ok(page_out(controls::list_controls(&mut tx, &f, p).await?))
 }
 
 #[utoipa::path(get, path = "/api/v1/controls/{id}", tag = "controls", params(("id" = Uuid, Path)),
     responses((status = 200, body = s::Control), (status = 404)))]
 pub async fn get_control(State(st): State<AppState>, ctx: Ctx, Id(id): Id) -> ApiResult<Response> {
     let mut tx = tx(&st, &ctx).await?;
-    ok(pending::get_control(&mut tx, id).await?)
+    ok(controls::get_control(&mut tx, id).await?)
 }
 
 async fn change(
     st: &AppState,
     ctx: &Ctx,
     id: Uuid,
-    via: pending::Via,
-    c: pending::ControlChange,
+    progress: bool,
+    c: ControlPatch,
 ) -> ApiResult<Response> {
-    // K3 rule 3, before touching the database.
-    if c.status.as_deref() == Some("verified") && ctx.caller.is_token() {
+    // K3 rule 3, before touching the database (aegis-db checks it again).
+    if c.status == Some(ControlStatus::Verified) && ctx.caller.is_token() {
         return Err(ApiError::new(StatusCode::FORBIDDEN, "person_required"));
     }
-    let person = !ctx.caller.is_token();
     let mut tx = tx(st, ctx).await?;
-    let out = pending::update_control(&mut tx, &ctx.actor(), person, id, via, &c).await?;
+    let out = controls::set_control_status(
+        &mut tx,
+        st.eng.engine.as_ref(),
+        &ctx.actor(),
+        id,
+        data::route(progress),
+        &c,
+    )
+    .await?;
     tx.commit().await?;
     ok(out)
 }
@@ -195,11 +216,8 @@ pub async fn progress(
     Body(b): Body<ProgressReq>,
 ) -> ApiResult<Response> {
     one_of("status", &b.status, &STATUSES[..3])?;
-    let c = pending::ControlChange {
-        status: Some(b.status),
-        ..Default::default()
-    };
-    change(&st, &ctx, id, pending::Via::Progress, c).await
+    let c = data::patch(Some(data::status(&b.status)?), None, None, None);
+    change(&st, &ctx, id, true, c).await
 }
 
 #[utoipa::path(patch, path = "/api/v1/controls/{id}", tag = "controls", params(("id" = Uuid, Path)),
@@ -224,13 +242,9 @@ pub async fn patch_control(
     if b.status.is_none() && b.note.is_none() && b.owner_user_id.is_none() && b.due_on.is_none() {
         return Err(ApiError::field("body", "empty", "nothing to change"));
     }
-    let ch = pending::ControlChange {
-        status: b.status,
-        note: b.note,
-        owner_user_id: b.owner_user_id,
-        due_on: b.due_on,
-    };
-    change(&st, &ctx, id, pending::Via::Patch, ch).await
+    let status = b.status.as_deref().map(data::status).transpose()?;
+    let ch = data::patch(status, b.note, b.owner_user_id, b.due_on);
+    change(&st, &ctx, id, false, ch).await
 }
 
 #[utoipa::path(get, path = "/api/v1/controls/{id}/evidence", tag = "controls",
@@ -246,7 +260,7 @@ pub async fn list_evidence(
     let mut tx = tx(&st, &ctx).await?;
     let withdrawn = q.include_withdrawn.unwrap_or(false);
     ok(page_out(
-        pending::list_evidence(&mut tx, id, withdrawn, p).await?,
+        aegis_db::evidence::list_evidence(&mut tx, id, withdrawn, p).await?,
     ))
 }
 
@@ -271,7 +285,7 @@ pub async fn add_link(
         ));
     }
     let mut tx = tx(&st, &ctx).await?;
-    let out = pending::add_link(&mut tx, &ctx.actor(), id, &b.title, &b.url).await?;
+    let out = aegis_db::evidence::add_link(&mut tx, &ctx.actor(), id, &b.title, &b.url).await?;
     tx.commit().await?;
     created(out)
 }
@@ -293,19 +307,23 @@ pub async fn upload_file(
         <[u8; 32]>::from(sha2::Sha256::digest(&up.bytes))
     };
     let size_bytes = i32::try_from(up.bytes.len()).map_err(|e| ApiError::internal(&e))?;
-    let evidence_id = Uuid::now_v7();
+    // The ID is chosen first so it is bound into the associated data (E3).
+    let evidence_id = aegis_db::evidence::new_evidence_id();
     let sealed = st.keys.seal(ctx.caller.tenant.0, evidence_id, &up.bytes)?;
     drop(up.bytes);
-    let f = pending::NewFile {
-        id: evidence_id,
-        title: &up.title,
-        file_name: &up.file_name,
-        content_type: up.content_type,
+    let f = SealedFile {
+        evidence_id,
+        title: up.title,
+        file_name: up.file_name,
+        content_type: up.content_type.to_owned(),
         size_bytes,
         sha256,
+        key_id: sealed.key_id,
+        nonce: sealed.nonce,
+        ciphertext: sealed.ciphertext,
     };
     let mut tx = tx(&st, &ctx).await?;
-    let out = pending::add_file(&mut tx, &ctx.actor(), id, &f, &sealed).await?;
+    let out = data::add_file(&mut tx, &ctx.actor(), id, f).await?;
     tx.commit().await?;
     created(out)
 }
@@ -315,24 +333,20 @@ pub async fn upload_file(
     responses((status = 200, description = "The file, as an attachment",
         content_type = "application/octet-stream"), (status = 404)))]
 pub async fn download(State(st): State<AppState>, ctx: Ctx, Id(id): Id) -> ApiResult<Response> {
-    let blob = {
+    let (ev, sealed) = {
         let mut tx = tx(&st, &ctx).await?;
-        pending::evidence_blob(&mut tx, id).await?
+        data::evidence_blob(&mut tx, id).await?
     };
-    let Some(bytes) = st.keys.open(ctx.caller.tenant.0, id, &blob.sealed) else {
+    let Some(bytes) = st.keys.open(ctx.caller.tenant.0, id, &sealed) else {
         tracing::error!(evidence_id = %id, "evidence decryption failed");
         return Err(ApiError::new(StatusCode::INTERNAL_SERVER_ERROR, "internal"));
     };
-    let resp = attachment(&blob.content_type, &blob.file_name, bytes)?;
+    let ct = ev.content_type.clone().unwrap_or_default();
+    let name = ev.file_name.clone().unwrap_or_default();
+    let resp = attachment(&ct, &name, bytes)?;
+    // Audited in its own short transaction once the body is ready (E4).
     let mut tx = tx(&st, &ctx).await?;
-    pending::audit(
-        &mut tx,
-        &ctx.actor(),
-        "evidence.download",
-        Some(Target::new("evidence", id)),
-        json!({ "control_id": blob.control_id, "evidence_id": id }),
-    )
-    .await?;
+    aegis_db::evidence::record_download(&mut tx, &ctx.actor(), &ev).await?;
     tx.commit().await?;
     Ok(resp)
 }
@@ -351,7 +365,7 @@ pub async fn withdraw(
     c.text("reason", &b.reason, 10, 500, true);
     c.done()?;
     let mut tx = tx(&st, &ctx).await?;
-    let out = pending::withdraw(&mut tx, &ctx.actor(), id, &b.reason).await?;
+    let out = aegis_db::evidence::withdraw(&mut tx, &ctx.actor(), id, &b.reason).await?;
     tx.commit().await?;
     ok(out)
 }
@@ -365,7 +379,7 @@ pub async fn purge(State(st): State<AppState>, ctx: Ctx, Id(id): Id) -> ApiResul
         return Err(ApiError::forbidden());
     }
     let mut tx = tx(&st, &ctx).await?;
-    pending::purge(&mut tx, &ctx.actor(), id).await?;
+    aegis_db::evidence::purge(&mut tx, &ctx.actor(), id).await?;
     tx.commit().await?;
     no_content()
 }

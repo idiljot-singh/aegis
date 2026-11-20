@@ -1,6 +1,7 @@
 //! Risk acceptance (handoff Part R, A2).
 
 use aegis_db::authz::Permission;
+use aegis_db::risk::{self, AcceptanceFilter, NewAcceptance};
 use axum::extract::State;
 use axum::response::Response;
 use chrono::{Days, NaiveDate, Utc};
@@ -11,10 +12,10 @@ use uuid::Uuid;
 use super::controls::one_of;
 use super::tenant::{created, ok};
 use super::{Body, Check, Id, Q, page, page_out, tx};
+use crate::AppState;
 use crate::auth::Ctx;
 use crate::error::{ApiError, ApiResult};
 use crate::schema as s;
-use crate::{AppState, pending};
 
 /// `GET /risk-acceptances` filters.
 #[derive(Debug, Deserialize, IntoParams)]
@@ -108,14 +109,15 @@ pub async fn list(State(st): State<AppState>, ctx: Ctx, Q(q): Q<RiskQ>) -> ApiRe
         ));
     }
     let p = page(q.cursor.as_deref(), q.limit)?;
-    let f = pending::RiskFilter {
+    let f = AcceptanceFilter {
         status: q.status,
         asset_id: q.asset_id,
         technique_id: q.technique_id,
         expiring_within_days: q.expiring_within_days,
+        expired_within_days: None,
     };
     let mut tx = tx(&st, &ctx).await?;
-    ok(page_out(pending::list_acceptances(&mut tx, &f, p).await?))
+    ok(page_out(risk::list_acceptances(&mut tx, &f, p).await?))
 }
 
 #[utoipa::path(post, path = "/api/v1/risk-acceptances", tag = "risk",
@@ -143,28 +145,37 @@ pub async fn request(
         ));
     }
     let mut tx = tx(&st, &ctx).await?;
-    let out = pending::request_acceptance(
-        &mut tx,
-        &ctx.actor(),
-        b.asset_id,
-        &b.technique_id,
-        &b.reason,
-        b.expires_on,
-    )
-    .await?;
+    let n = NewAcceptance {
+        asset_id: b.asset_id,
+        technique_id: b.technique_id,
+        reason: b.reason,
+        expires_on: b.expires_on,
+    };
+    let out = risk::request_acceptance(&mut tx, &ctx.actor(), &n).await?;
     tx.commit().await?;
     created(out)
 }
 
-async fn decide(st: &AppState, ctx: &Ctx, id: Uuid, d: pending::Decide<'_>) -> ApiResult<Response> {
+enum Decide<'a> {
+    Approve(Option<&'a str>),
+    Reject(&'a str),
+    Revoke(&'a str),
+}
+
+async fn decide(st: &AppState, ctx: &Ctx, id: Uuid, d: Decide<'_>) -> ApiResult<Response> {
     // R2 rule 7: people only. Tokens never hold these permissions; this keeps it true if a scope
     // is ever added by mistake.
     if ctx.caller.is_token() {
         return Err(ApiError::forbidden());
     }
-    let may_approve = ctx.caller.perms.contains(&Permission::RiskApprove);
+    let can_approve = ctx.caller.perms.contains(&Permission::RiskApprove);
+    let a = ctx.actor();
     let mut tx = tx(st, ctx).await?;
-    let out = pending::decide_acceptance(&mut tx, &ctx.actor(), id, d, may_approve).await?;
+    let out = match d {
+        Decide::Approve(n) => risk::approve(&mut tx, &a, id, n).await?,
+        Decide::Reject(n) => risk::reject(&mut tx, &a, id, n).await?,
+        Decide::Revoke(n) => risk::revoke(&mut tx, &a, id, n, can_approve).await?,
+    };
     tx.commit().await?;
     ok(out)
 }
@@ -188,7 +199,7 @@ pub async fn approve(
     if let Some(n) = &b.note {
         note(n, 0)?;
     }
-    decide(&st, &ctx, id, pending::Decide::Approve(b.note.as_deref())).await
+    decide(&st, &ctx, id, Decide::Approve(b.note.as_deref())).await
 }
 
 #[utoipa::path(post, path = "/api/v1/risk-acceptances/{id}/reject", tag = "risk",
@@ -202,7 +213,7 @@ pub async fn reject(
     Body(b): Body<NoteReq>,
 ) -> ApiResult<Response> {
     note(&b.note, 10)?;
-    decide(&st, &ctx, id, pending::Decide::Reject(&b.note)).await
+    decide(&st, &ctx, id, Decide::Reject(&b.note)).await
 }
 
 #[utoipa::path(post, path = "/api/v1/risk-acceptances/{id}/revoke", tag = "risk",
@@ -216,7 +227,7 @@ pub async fn revoke(
     Body(b): Body<NoteReq>,
 ) -> ApiResult<Response> {
     note(&b.note, 10)?;
-    decide(&st, &ctx, id, pending::Decide::Revoke(&b.note)).await
+    decide(&st, &ctx, id, Decide::Revoke(&b.note)).await
 }
 
 #[cfg(test)]

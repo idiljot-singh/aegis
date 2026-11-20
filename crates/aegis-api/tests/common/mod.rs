@@ -106,7 +106,7 @@ impl Engine for StubEngine {
     fn input_sha256(&self, g: &Value) -> Result<[u8; 32], String> {
         Ok(sha(g))
     }
-    fn assess(&self, g: &Value) -> Result<EngineRun, String> {
+    fn assess(&self, g: &Value, _c: &aegis_db::engine::ControlStates) -> Result<EngineRun, String> {
         let focus = g["focus"].as_str().ok_or("no focus")?;
         let assets = g["assets"].as_array().ok_or("no assets")?;
         let me = assets
