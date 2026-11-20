@@ -1458,8 +1458,8 @@ async fn heatmap_trends_and_compare() {
     // Unchanged assets are left out unless asked for; a later window shows nothing changed.
     let quiet = views::compare(
         &mut tx,
+        today - Duration::days(2),
         today - Duration::days(1),
-        today,
         None,
         true,
         None,
@@ -1470,8 +1470,8 @@ async fn heatmap_trends_and_compare() {
     assert!(quiet.assets.items.is_empty());
     let all = views::compare(
         &mut tx,
+        today - Duration::days(2),
         today - Duration::days(1),
-        today,
         None,
         false,
         None,
