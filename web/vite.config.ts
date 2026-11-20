@@ -15,10 +15,13 @@ const devNoCsp = (): Plugin => ({
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), devNoCsp()],
+  // ADR 0020: one origin. In development the API is reached through this proxy.
+  server: { proxy: { "/api": "http://localhost:8080" } },
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
   test: {
     environment: "jsdom",
     globals: true,
+    include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["src/test/setup.ts"],
   },
 });

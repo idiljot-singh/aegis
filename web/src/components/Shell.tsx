@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
-import { Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { Menu, Moon, Shield, Sun } from "lucide-react";
+import { Link, Navigate, Outlet, useRouterState } from "@tanstack/react-router";
+import { LogOut, Menu, Moon, Shield, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NAV } from "@/nav";
 import { cn } from "@/lib/utils";
+import { api } from "@/lib/api/client";
+import { useSession } from "@/lib/session";
+import { Loading, ProblemMessage } from "@/components/common";
+import { ApiError } from "@/lib/api/client";
 
 function useTheme() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
@@ -20,11 +24,29 @@ function useTheme() {
   return { dark, toggle };
 }
 
+const PUBLIC = ["/sign-in", "/choose-tenant"];
+
 export function Shell() {
-  const { dark, toggle } = useTheme();
-  const [open, setOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const current = NAV.find((n) => n.path === pathname);
+  if (PUBLIC.includes(pathname)) return <Outlet />;
+  return <SignedInShell pathname={pathname} />;
+}
+
+function SignedInShell({ pathname }: { pathname: string }) {
+  const { dark, toggle } = useTheme();
+  const session = useSession();
+  const [open, setOpen] = useState(false);
+  const perms = session.data?.permissions ?? [];
+  const nav = NAV.filter((n) => !n.perm || (Array.isArray(n.perm) ? n.perm : [n.perm]).some((p) => perms.includes(p)));
+  const current = NAV.find((n) => (n.path === "/" ? pathname === "/" : pathname.startsWith(n.path)));
+  const signOut = async () => {
+    try {
+      const r = await api.post("/api/v1/auth/logout");
+      window.location.assign(r.redirect_to);
+    } catch {
+      window.location.assign("/sign-in");
+    }
+  };
 
   useEffect(() => {
     if (current) document.title = `${current.title} | AEGIS`;
@@ -53,12 +75,12 @@ export function Shell() {
         </div>
         <nav aria-label="Main">
           <ul className="space-y-0.5 p-2">
-            {NAV.map(({ path, title, icon: Icon }) => (
+            {nav.map(({ path, title, icon: Icon }) => (
               <li key={path}>
                 <Link
                   to={path}
                   onClick={() => setOpen(false)}
-                  activeOptions={{ exact: true }}
+                  activeOptions={{ exact: path === "/" }}
                   className="flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
                   activeProps={{ className: "bg-accent font-medium", "aria-current": "page" }}
                 >
@@ -88,7 +110,17 @@ export function Shell() {
           <span className="hidden text-sm text-muted-foreground md:inline">
             AI Exploit, Governance &amp; Intelligence Shield
           </span>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-1">
+            {session.data ? (
+              <span className="hidden text-sm text-muted-foreground sm:inline">
+                {session.data.tenant.name} | {session.data.user.display_name}
+              </span>
+            ) : null}
+            {session.data ? (
+              <Button variant="ghost" size="icon" aria-label="Sign out" onClick={signOut}>
+                <LogOut className="size-4" aria-hidden="true" />
+              </Button>
+            ) : null}
             <Button
               variant="ghost"
               size="icon"
@@ -104,7 +136,15 @@ export function Shell() {
           </div>
         </header>
         <main id="main" tabIndex={-1} className="flex-1 p-4 md:p-6">
-          <Outlet />
+          {session.isLoading ? (
+            <Loading label="Loading session" />
+          ) : session.error instanceof ApiError && session.error.status === 401 ? (
+            <Navigate to="/sign-in" />
+          ) : session.error ? (
+            <ProblemMessage error={session.error} />
+          ) : (
+            <Outlet />
+          )}
         </main>
       </div>
     </div>

@@ -2,103 +2,34 @@ import {
   Boxes,
   ClipboardCheck,
   FileText,
-  GraduationCap,
   Grid3x3,
   LayoutDashboard,
+  LineChart,
   Library,
-  Newspaper,
-  Plug,
+  Scale,
   Settings,
-  ShieldCheck,
   Target,
-  Bot,
   type LucideIcon,
 } from "lucide-react";
 
 export interface NavItem {
   path: string;
   title: string;
-  blurb: string;
   icon: LucideIcon;
+  /** Permission needed to see the entry (from GET /session; ADR 0005). Omitted: always shown. */
+  perm?: string | string[];
 }
 
+// Phase 3 to 8 sections (Intelligence, Validation, Training, Assistant, Integrations) come back with their phase.
 export const NAV: NavItem[] = [
-  {
-    path: "/",
-    title: "Dashboard",
-    icon: LayoutDashboard,
-    blurb: "Organisation-wide coverage, open gaps and recent change at a glance.",
-  },
-  {
-    path: "/inventory",
-    title: "Inventory",
-    icon: Boxes,
-    blurb: "The AI agents, models, tools and data sources you run, and how they connect.",
-  },
-  {
-    path: "/threat-profile",
-    title: "Threat Profile",
-    icon: Target,
-    blurb: "The ATLAS techniques that apply to each asset, with the rule that triggered each one.",
-  },
-  {
-    path: "/controls",
-    title: "Controls",
-    icon: ClipboardCheck,
-    blurb: "Mitigations per asset with owner, status, evidence and risk acceptances.",
-  },
-  {
-    path: "/heatmap",
-    title: "Heatmap",
-    icon: Grid3x3,
-    blurb: "Technique coverage per asset and across the organisation, with trends.",
-  },
-  {
-    path: "/frameworks",
-    title: "Frameworks",
-    icon: Library,
-    blurb: "Crosswalks from ATLAS to OWASP, NIST, ISO/IEC 42001 and the EU AI Act.",
-  },
-  {
-    path: "/intelligence",
-    title: "Intelligence",
-    icon: Newspaper,
-    blurb: "Threat intelligence matched to the techniques and assets that matter to you.",
-  },
-  {
-    path: "/validation",
-    title: "Validation",
-    icon: ShieldCheck,
-    blurb: "Configuration scans and red-team results that test whether controls hold.",
-  },
-  {
-    path: "/training",
-    title: "Training",
-    icon: GraduationCap,
-    blurb: "Awareness courses and quizzes for the people who build and run AI agents.",
-  },
-  {
-    path: "/assistant",
-    title: "Assistant",
-    icon: Bot,
-    blurb: "An optional assistant on your own connected model, grounded in your AEGIS data.",
-  },
-  {
-    path: "/integrations",
-    title: "Integrations",
-    icon: Plug,
-    blurb: "Ticketing, chat, SIEM and identity connections.",
-  },
-  {
-    path: "/reports",
-    title: "Reports",
-    icon: FileText,
-    blurb: "Exportable audit and coverage reports.",
-  },
-  {
-    path: "/settings",
-    title: "Settings",
-    icon: Settings,
-    blurb: "Users, roles, model connections and the audit log.",
-  },
+  { path: "/", title: "Dashboard", icon: LayoutDashboard, perm: "assessments:read" },
+  { path: "/inventory", title: "Inventory", icon: Boxes, perm: "assets:read" },
+  { path: "/profile", title: "Threat Profile", icon: Target, perm: "assessments:read" },
+  { path: "/controls", title: "Controls", icon: ClipboardCheck, perm: "controls:read" },
+  { path: "/risk", title: "Risk exceptions", icon: Scale, perm: "controls:read" },
+  { path: "/heatmap", title: "Heatmap", icon: Grid3x3, perm: "assessments:read" },
+  { path: "/trends", title: "Trends", icon: LineChart, perm: "assessments:read" },
+  { path: "/frameworks", title: "Frameworks", icon: Library, perm: "controls:read" },
+  { path: "/reports", title: "Reports", icon: FileText, perm: "reports:export" },
+  { path: "/settings", title: "Settings", icon: Settings, perm: ["tenant:configure", "members:manage", "audit:read"] },
 ];
