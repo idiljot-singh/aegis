@@ -16,15 +16,57 @@ const RUN = Date.now().toString(36);
 
 // RA-1 case (phase 1 handoff D5): the agent is entered in the browser, the rest through the API.
 const SETUP = [
-  { type: "model", name: `ra1-model-${RUN}`, attributes: { environment: "production", hosting: "provider_managed", supplier: "third_party_vetted", data_sensitivity: "confidential", model_kind: "generative_text", weights_source: "vendor_api_only", artifact_format: "not_applicable", inference_api_exposure: "none", returns_confidence_scores: false, learns_from_production_data: false } },
-  { type: "tool", name: `ra1-crm-${RUN}`, attributes: { capabilities: ["database_read", "database_write"], requires_human_approval: false, sandboxed: false } },
-  { type: "tool", name: `ra1-reply-${RUN}`, attributes: { capabilities: ["send_message"], requires_human_approval: false, sandboxed: false } },
-  { type: "knowledge_base", name: `ra1-kb-${RUN}`, attributes: { content_sources: ["internal_curated", "email_or_chat"], retrieval_access_control: false, write_access: "broad" } },
+  {
+    type: "model",
+    name: `ra1-model-${RUN}`,
+    attributes: {
+      environment: "production",
+      hosting: "provider_managed",
+      supplier: "third_party_vetted",
+      data_sensitivity: "confidential",
+      model_kind: "generative_text",
+      weights_source: "vendor_api_only",
+      artifact_format: "not_applicable",
+      inference_api_exposure: "none",
+      returns_confidence_scores: false,
+      learns_from_production_data: false,
+    },
+  },
+  {
+    type: "tool",
+    name: `ra1-crm-${RUN}`,
+    attributes: {
+      capabilities: ["database_read", "database_write"],
+      requires_human_approval: false,
+      sandboxed: false,
+    },
+  },
+  {
+    type: "tool",
+    name: `ra1-reply-${RUN}`,
+    attributes: {
+      capabilities: ["send_message"],
+      requires_human_approval: false,
+      sandboxed: false,
+    },
+  },
+  {
+    type: "knowledge_base",
+    name: `ra1-kb-${RUN}`,
+    attributes: {
+      content_sources: ["internal_curated", "email_or_chat"],
+      retrieval_access_control: false,
+      write_access: "broad",
+    },
+  },
 ] as const;
 
 async function setup(request: APIRequestContext) {
   for (const a of SETUP) {
-    const r = await request.post("/api/v1/assets", { headers: { Authorization: `Bearer ${TOKEN}` }, data: a });
+    const r = await request.post("/api/v1/assets", {
+      headers: { Authorization: `Bearer ${TOKEN}` },
+      data: a,
+    });
     expect(r.status(), `create ${a.name}`).toBe(201);
   }
 }
@@ -47,7 +89,8 @@ test("analyst runs the core workflow", async ({ page, request }) => {
   await page.getByRole("link", { name: "Inventory" }).click();
   await page.getByRole("link", { name: "Add asset" }).click();
   await page.getByLabel("Name", { exact: true }).fill(agent);
-  const answer = async (label: string | RegExp, value: string) => page.getByLabel(label).selectOption(value);
+  const answer = async (label: string | RegExp, value: string) =>
+    page.getByLabel(label).selectOption(value);
   await answer(/Where is it used/, "production");
   await answer(/Who runs it and where/, "provider_managed");
   await answer(/reached from the public internet/, "false");
@@ -81,12 +124,13 @@ test("analyst runs the core workflow", async ({ page, request }) => {
 
   // 4. Top fix control: add a link as evidence, mark implemented.
   const techniqueId = (await firstTechnique.getAttribute("id"))!.replace("tech-", "");
-  await page.locator("#fix-first").getByRole("link").first().click();
-  await page.getByRole("button", { name: /add (a )?link/i }).click();
+  await page.locator('#fix-first a[href^="/controls/"]').first().click();
+  await page.getByRole("button", { name: "Add link", exact: true }).click();
   await page.getByLabel("Title").fill("Pipeline run");
   await page.getByLabel(/URL/i).fill("https://example.com/runs/1");
-  await page.getByRole("button", { name: /save|add/i }).last().click();
-  await page.getByRole("button", { name: /mark implemented|implemented/i }).first().click();
+  await page.getByRole("button", { name: "Save link" }).click();
+  await expect(page.getByText("Pipeline run")).toBeVisible();
+  await page.getByRole("button", { name: "Mark implemented" }).click();
   await expect(page.getByText(/implemented/i).first()).toBeVisible();
 
   // 5. Heatmap: a defended technique cell with count 1.
@@ -97,7 +141,10 @@ test("analyst runs the core workflow", async ({ page, request }) => {
 
   // 6. Reports: organisation PDF starts with %PDF-.
   await page.getByRole("link", { name: "Reports" }).click();
-  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: /organisation.*pdf/i }).click()]);
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("link", { name: /organisation.*pdf/i }).click(),
+  ]);
   const bytes = await readFile((await download.path())!);
   expect(bytes.subarray(0, 5).toString("latin1")).toBe("%PDF-");
 });
