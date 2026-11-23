@@ -23,5 +23,7 @@ export default defineConfig({
     globals: true,
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["src/test/setup.ts"],
+    // Screen tests render the whole router; under CPU load (cargo build) the 5 s default timed out (WP 2.4 flake).
+    testTimeout: 20_000,
   },
 });
