@@ -1,0 +1,310 @@
+<title>AEGIS Demo Run</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: one stage, five steps of a real assessment run; a step rail on top, the step's work below. */
+:root{
+  --bg:#f3f5f7; --panel:#ffffff; --ink:#14202b; --muted:#5b6876; --line:#d9dfe5;
+  --accent:#1d5fa8; --accent-ink:#ffffff; --code:#eef2f6;
+  --r0:#eef1f4; --r1:#fde9c8; --r2:#f8c27a; --r3:#ef8a4c; --r4:#d4462e; --r5:#9e1f1c;
+  --go:#1e7a46; --cond:#a66a00; --nogo:#b3261e; --def:#1e7a46;
+  --display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151b; --panel:#17202a; --ink:#e4eaf0; --muted:#97a4b2; --line:#2a3644;
+  --accent:#6fa8e8; --accent-ink:#0f151b; --code:#1e2935;
+  --r0:#1d2731; --r1:#4a3a1c; --r2:#7a4f1d; --r3:#a2481f; --r4:#c63a26; --r5:#e8584a;
+  --go:#4fbf7d; --cond:#e0a43a; --nogo:#f07167; --def:#4fbf7d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151b; --panel:#17202a; --ink:#e4eaf0; --muted:#97a4b2; --line:#2a3644;
+  --accent:#6fa8e8; --accent-ink:#0f151b; --code:#1e2935;
+  --r0:#1d2731; --r1:#4a3a1c; --r2:#7a4f1d; --r3:#a2481f; --r4:#c63a26; --r5:#e8584a;
+  --go:#4fbf7d; --cond:#e0a43a; --nogo:#f07167; --def:#4fbf7d; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1100px;margin:0 auto;display:grid;gap:18px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:.005em}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.1}
+h2{font-size:24px}
+h3{font-size:16px}
+p{margin:0;max-width:68ch}
+.mono,code{font-family:var(--mono);font-size:.86em}
+code{background:var(--code);padding:1px 5px;border-radius:4px}
+.muted{color:var(--muted)}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font:13px var(--mono);color:var(--muted)}
+.seal{color:var(--go)}
+/* step rail */
+nav.rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+nav.rail button{all:unset;cursor:pointer;display:grid;gap:4px;padding:10px 12px;border-top:3px solid var(--line);color:var(--muted)}
+nav.rail button .n{font:500 12px var(--mono)}
+nav.rail button .t{font:600 14px/1.25 var(--body);color:inherit}
+nav.rail button[aria-current="step"]{border-color:var(--accent);color:var(--ink)}
+nav.rail button.done{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+nav.rail button:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:clamp(16px,3vw,28px);display:grid;gap:20px;min-width:0}
+.stage-head{display:grid;gap:6px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.btn{font:600 14px var(--body);padding:9px 16px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.hint{font-size:13px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px}
+@media (max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)} nav.rail{grid-template-columns:repeat(5,minmax(0,1fr))} nav.rail .t{display:none}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 12px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.scroll{overflow-x:auto;min-width:0}
+.num{font-variant-numeric:tabular-nums;font-family:var(--mono)}
+/* step 1: asset graph */
+.graph{width:100%;height:auto;max-width:100%}
+.graph text{fill:var(--ink);font:13px var(--body)}
+.graph .sub{fill:var(--muted);font:11px var(--mono)}
+.graph rect{fill:var(--panel);stroke:var(--line)}
+.graph rect.main{stroke:var(--accent);stroke-width:2}
+.graph line{stroke:var(--muted);stroke-width:1.2}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:12px var(--mono);padding:3px 8px;border-radius:999px;border:1px solid var(--line)}
+.chip.on{border-color:var(--accent);color:var(--accent)}
+/* step 2: rules */
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:5px}
+.rule{font:11px var(--mono);text-align:center;padding:6px 0;border-radius:4px;background:var(--r0);color:var(--muted);transition:background .25s,color .25s}
+.rule.fired{background:var(--accent);color:var(--accent-ink)}
+.trace{display:grid;gap:6px;font-size:13.5px}
+.trace .row{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start}
+.tick{color:var(--go);font-weight:700}
+/* step 3: profile */
+.verdict{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:14px 16px;border-radius:8px;border:1px solid var(--line);border-left:6px solid var(--v)}
+.verdict .big{font:700 28px var(--display);color:var(--v)}
+.v-no_go{--v:var(--nogo)} .v-conditional{--v:var(--cond)} .v-go{--v:var(--go)}
+.tech{border-bottom:1px solid var(--line)}
+.tech summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 140px 44px;gap:12px;align-items:center;padding:8px 2px}
+.tech summary::-webkit-details-marker{display:none}
+.tech .bar{height:8px;border-radius:4px;background:var(--r0);overflow:hidden}
+.tech .bar i{display:block;height:100%;background:var(--r4)}
+.tech .body{padding:0 2px 12px;display:grid;gap:6px;font-size:14px}
+.pill{font:500 11px var(--mono);padding:2px 7px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.pill.applies{color:var(--nogo)} .pill.undetermined{color:var(--cond)}
+@media (max-width:560px){.tech summary{grid-template-columns:minmax(0,1fr) 44px}.tech .bar{display:none}}
+/* step 4: fixes */
+.fix{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.fix .btn{min-width:150px}
+.fix.on .btn{background:var(--def);border-color:var(--def);color:var(--accent-ink)}
+.gain{font:600 13px var(--mono)}
+/* step 5: heatmap */
+.heat{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(118px,1fr);gap:6px;min-width:0}
+.col{display:grid;gap:4px;align-content:start}
+.col h4{margin:0 0 2px;font:600 12px/1.2 var(--body);min-height:30px;color:var(--muted)}
+.cell{font:11px/1.25 var(--mono);padding:5px 6px;border-radius:4px;color:var(--ink);border:2px solid transparent}
+.cell b{display:block;font-weight:500}
+.cell.defended{border-color:var(--def)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);align-items:center}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.kpis{display:flex;flex-wrap:wrap;gap:12px 28px}
+.kpi .v{font:700 24px var(--display)}
+.kpi .l{font-size:12px;color:var(--muted)}
+.outs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.out{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:3px;font-size:13.5px}
+footer{font-size:12.5px;color:var(--muted);display:grid;gap:4px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div style="display:grid;gap:6px">
+      <span class="eyebrow">Demo run · reference agent RA-1</span>
+      <h1>AEGIS: from an AI system to a go/no-go decision</h1>
+      <p class="muted">One real assessment, step by step. Every number below comes from the AEGIS engine run on its reference support-inbox agent, mapped to MITRE ATLAS by signed rules, not by AI.</p>
+    </div>
+    <div class="meta" id="meta"></div>
+  </header>
+
+  <nav class="rail" id="rail" aria-label="Demo steps"></nav>
+
+  <section class="stage" id="stage" aria-live="polite"></section>
+
+  <div class="controls">
+    <button class="btn" id="prev" type="button">Back</button>
+    <span class="hint">Use the arrow keys or the buttons to move between steps.</span>
+    <button class="btn primary" id="next" type="button">Next step</button>
+  </div>
+
+  <footer>
+    <span>Data: output of <code>aegis-cli assess</code> on <code>rules/reference-agents/ra-1-support-inbox</code>. Test data, not customer data.</span>
+    <span>MITRE ATLAS™ content © The MITRE Corporation, used under its terms. Step 4 previews each control with its own computed effect; AEGIS recomputes the full profile when a control is saved.</span>
+  </footer>
+</div>
+
+<script id="data" type="application/json">{"verdict": {"review_version": 1, "verdict": "no_go", "reasons": [{"code": "blocker", "technique_id": "AML.T0086", "residual": 45}]}, "score": {"total": 693, "potential": 48, "rating": "critical", "potential_rating": "high", "assumptions": []}, "ruleset": {"id": "aegis-core", "version": "1.0.0", "bundle_sha256": "cf0b5f70433df4d2239945470f4e222d0aec3516d3b756deafc4c5a72be0b628", "signed": true}, "atlas": "2026.10", "counts": {"evals": 46, "fired": 20, "applies": 46, "undetermined": 2, "total": 48}, "caps": {"database_read": "present", "database_write": "present", "send_message": "present"}, "techniques": [{"id": "AML.T0086", "name": "Exfiltration via AI Agent Tool Invocation", "tactics": ["AML.TA0010"], "maturity": "Realized", "status": "applies", "sev": "critical", "rules": ["R-0004"], "residual": 45, "inherent": 45, "why": "This agent combines three things: it reads content an attacker can influence, it can reach sensitive data, and it can send messages or make web requests without a person approving each one. Hidden instructions can make it pack sensitive data into an ordinary-looking email or request to an address the attacker controls."}, {"id": "AML.T0011.002", "name": "Poisoned AI Agent Tool", "tactics": ["AML.TA0005"], "maturity": "Realized", "status": "undetermined", "sev": "high", "rules": ["R-0030"], "residual": 36, "inherent": 36, "why": "This agent uses tools or MCP servers that nobody in your organisation has checked. Such a tool can return answers written to steer the agent, and the agent treats them as trusted, so a poisoned tool can take over what the agent does next."}, {"id": "AML.T0051", "name": "LLM Prompt Injection", "tactics": ["AML.TA0005"], "maturity": "Realized", "status": "applies", "sev": "high", "rules": ["R-0020", "R-0021"], "residual": 36, "inherent": 36, "why": "This agent reads content that someone outside your organisation can write, directly or through another agent or a knowledge base. That content can contain instructions, often hidden from people, that the model follows as if they came from you."}, {"id": "AML.T0051.000", "name": "Direct", "tactics": ["AML.TA0005"], "maturity": "Realized", "status": "applies", "sev": "high", "rules": ["R-0021"], "residual": 36, "inherent": 36, "why": "People outside your organisation can type to this agent. They can try, as often as they like, to talk it out of its instructions and safety rules and into doing what they want."}, {"id": "AML.T0051.001", "name": "Indirect", "tactics": ["AML.TA0005"], "maturity": "Realized", "status": "applies", "sev": "high", "rules": ["R-0020"], "residual": 36, "inherent": 36, "why": "This agent reads content that someone outside your organisation can write, directly or through another agent or a knowledge base. That content can contain instructions, often hidden from people, that the model follows as if they came from you."}, {"id": "AML.T0052", "name": "Phishing", "tactics": ["AML.TA0004", "AML.TA0015"], "maturity": "Realized", "status": "applies", "sev": "high", "rules": ["R-0006"], "residual": 36, "inherent": 36, "why": "This agent can send messages by itself from your organisation's accounts. An attacker who steers it with hidden instructions can have it write convincing, personalised messages to your staff or customers, which arrive from a sender they trust."}, {"id": "AML.T0052.000", "name": "Spearphishing via Social Engineering LLM", "tactics": ["AML.TA0004", "AML.TA0015"], "maturity": "Realized", "status": "applies", "sev": "high", "rules": ["R-0006"], "residual": 36, "inherent": 36, "why": "This agent can send messages by itself from your organisation's accounts. An attacker who steers it with hidden instructions can have it write convincing, personalised messages to your staff or customers, which arrive from a sender they trust."}, {"id": "AML.T0054", "name": "LLM Jailbreak", "tactics": ["AML.TA0012", "AML.TA0007"], "maturity": "Realized", "status": "applies", "sev": "high", "rules": ["R-0021"], "residual": 36, "inherent": 36, "why": "People outside your organisation can type to this agent. They can try, as often as they like, to talk it out of its instructions and safety rules and into doing what they want."}, {"id": "AML.T0065", "name": "LLM Prompt Crafting", "tactics": ["AML.TA0001"], "maturity": "Realized", "status": "applies", "sev": "high", "rules": ["R-0021"], "residual": 36, "inherent": 36, "why": "People outside your organisation can type to this agent. They can try, as often as they like, to talk it out of its instructions and safety rules and into doing what they want."}, {"id": "AML.T0068", "name": "LLM Prompt Obfuscation", "tactics": ["AML.TA0007"], "maturity": "Realized", "status": "applies", "sev": "high", "rules": ["R-0020"], "residual": 36, "inherent": 36, "why": "This agent reads content that someone outside your organisation can write, directly or through another agent or a knowledge base. That content can contain instructions, often hidden from people, that the model follows as if they came from you."}, {"id": "AML.T0101", "name": "Data Destruction via AI Agent Tool Invocation", "tactics": ["AML.TA0011"], "maturity": "Realized", "status": "applies", "sev": "high", "rules": ["R-0003"], "residual": 36, "inherent": 36, "why": "This agent can change or delete files or records and acts without a person approving each action. If hidden instructions in content it reads take control, it can destroy data or quietly change or remove records to cover what happened."}, {"id": "AML.T0136", "name": "Exfiltration via AI User Interface", "tactics": ["AML.TA0010"], "maturity": "Realized", "status": "applies", "sev": "high", "rules": ["R-0204"], "residual": 36, "inherent": 36, "why": "Outsiders can use this system, and it handles confidential, restricted or personal information. Anything it can see can end up in what it shows them, so a manipulated answer can hand that information to the wrong person."}, {"id": "AML.T0138", "name": "Indicator Removal", "tactics": ["AML.TA0007"], "maturity": "Realized", "status": "applies", "sev": "high", "rules": ["R-0003"], "residual": 36, "inherent": 36, "why": "This agent can change or delete files or records and acts without a person approving each action. If hidden instructions in content it reads take control, it can destroy data or quietly change or remove records to cover what happened."}, {"id": "AML.T0053", "name": "AI Agent Tool Invocation", "tactics": ["AML.TA0005", "AML.TA0012", "AML.TA0015"], "maturity": "Demonstrated", "status": "applies", "sev": "critical", "rules": ["R-0003", "R-0004"], "residual": 30, "inherent": 30, "why": "This agent can change or delete files or records and acts without a person approving each action. If hidden instructions in content it reads take control, it can destroy data or quietly change or remove records to cover what happened."}, {"id": "AML.T0036", "name": "Data from Information Repositories", "tactics": ["AML.TA0009"], "maturity": "Realized", "status": "applies", "sev": "medium", "rules": ["R-0009"], "residual": 27, "inherent": 27, "why": "This agent can look up records in databases or business systems. Hidden instructions can direct it to mine those systems for information the attacker wants."}, {"id": "AML.T0048", "name": "External Harms", "tactics": ["AML.TA0011"], "maturity": "Realized", "status": "applies", "sev": "medium", "rules": ["R-0203"], "residual": 27, "inherent": 27, "why": "Customers, partners or the public use this system and see what it says. If it is manipulated into giving harmful, offensive or false answers, the damage falls on those users, on the public and on your organisation's reputation."}, {"id": "AML.T0048.002", "name": "Societal Harm", "tactics": ["AML.TA0011"], "maturity": "Realized", "status": "applies", "sev": "medium", "rules": ["R-0203"], "residual": 27, "inherent": 27, "why": "Customers, partners or the public use this system and see what it says. If it is manipulated into giving harmful, offensive or false answers, the damage falls on those users, on the public and on your organisation's reputation."}, {"id": "AML.T0048.003", "name": "User Harm", "tactics": ["AML.TA0011"], "maturity": "Realized", "status": "applies", "sev": "medium", "rules": ["R-0203"], "residual": 27, "inherent": 27, "why": "Customers, partners or the public use this system and see what it says. If it is manipulated into giving harmful, offensive or false answers, the damage falls on those users, on the public and on your organisation's reputation."}, {"id": "AML.T0073", "name": "Impersonation", "tactics": ["AML.TA0007"], "maturity": "Realized", "status": "applies", "sev": "medium", "rules": ["R-0029"], "residual": 27, "inherent": 27, "why": "This agent acts by itself on requests arriving by email, from outsiders or from other agents. An attacker can pose as a manager, a supplier or a trusted agent to persuade it to act for them."}, {"id": "AML.T0126", "name": "Automated Collection", "tactics": ["AML.TA0009"], "maturity": "Realized", "status": "applies", "sev": "medium", "rules": ["R-0007"], "residual": 27, "inherent": 27, "why": "This agent can read files or records through its tools, often with more access than an outsider has. Instructions hidden in content it reads can make it look up and gather information in bulk for the attacker."}, {"id": "AML.T0051.002", "name": "Triggered", "tactics": ["AML.TA0005"], "maturity": "Demonstrated", "status": "applies", "sev": "high", "rules": ["R-0026"], "residual": 24, "inherent": 24, "why": "This agent starts by itself when something happens, and the content it then reads can come from an attacker. Instructions can be planted in advance and wait until an event, such as a new email or ticket, makes the agent read and follow them with nobody watching."}, {"id": "AML.T0085", "name": "Data from AI Services", "tactics": ["AML.TA0009"], "maturity": "Demonstrated", "status": "applies", "sev": "high", "rules": ["R-0007", "R-0204"], "residual": 24, "inherent": 24, "why": "This agent can read files or records through its tools, often with more access than an outsider has. Instructions hidden in content it reads can make it look up and gather information in bulk for the attacker."}, {"id": "AML.T0094", "name": "Delay Execution of LLM Instructions", "tactics": ["AML.TA0007"], "maturity": "Demonstrated", "status": "applies", "sev": "high", "rules": ["R-0026"], "residual": 24, "inherent": 24, "why": "This agent starts by itself when something happens, and the content it then reads can come from an attacker. Instructions can be planted in advance and wait until an event, such as a new email or ticket, makes the agent read and follow them with nobody watching."}, {"id": "AML.T0029", "name": "Denial of AI Service", "tactics": ["AML.TA0011"], "maturity": "Demonstrated", "status": "applies", "sev": "medium", "rules": ["R-0206"], "residual": 18, "inherent": 18, "why": "Outsiders can reach this system. AI processing is expensive, so a flood of requests, or a few requests built to need heavy processing, can slow it down, shut it out for real users and run up your costs."}, {"id": "AML.T0047", "name": "AI-Enabled Product or Service", "tactics": ["AML.TA0000"], "maturity": "Realized", "status": "applies", "sev": "low", "rules": ["R-0205"], "residual": 18, "inherent": 18, "why": "People or programs outside the team that built it can send it requests. Through its answers they get indirect access to the model behind it and can study what it reveals."}, {"id": "AML.T0048.001", "name": "Reputational Harm", "tactics": ["AML.TA0011"], "maturity": "Demonstrated", "status": "applies", "sev": "medium", "rules": ["R-0203"], "residual": 18, "inherent": 18, "why": "Customers, partners or the public use this system and see what it says. If it is manipulated into giving harmful, offensive or false answers, the damage falls on those users, on the public and on your organisation's reputation."}, {"id": "AML.T0061", "name": "LLM Prompt Self-Replication", "tactics": ["AML.TA0006"], "maturity": "Demonstrated", "status": "applies", "sev": "medium", "rules": ["R-0035"], "residual": 18, "inherent": 18, "why": "This agent's output goes on to tools, other systems or other agents. Injected instructions can copy themselves into that output, so they spread to the next system or agent that reads it."}, {"id": "AML.T0063", "name": "Discover AI Model Outputs", "tactics": ["AML.TA0008"], "maturity": "Realized", "status": "applies", "sev": "low", "rules": ["R-0205"], "residual": 18, "inherent": 18, "why": "People or programs outside the team that built it can send it requests. Through its answers they get indirect access to the model behind it and can study what it reveals."}, {"id": "AML.T0069", "name": "Discover LLM System Information", "tactics": ["AML.TA0008"], "maturity": "Demonstrated", "status": "applies", "sev": "medium", "rules": ["R-0022"], "residual": 18, "inherent": 18, "why": "People outside your organisation can talk to this agent and ask it to repeat or summarise its built-in instructions. Those reveal how it works, which tools it has and how to get around its rules, and may contain internal details you did not mean to share."}, {"id": "AML.T0069.000", "name": "Special Character Sets", "tactics": ["AML.TA0008"], "maturity": "Demonstrated", "status": "applies", "sev": "medium", "rules": ["R-0022"], "residual": 18, "inherent": 18, "why": "People outside your organisation can talk to this agent and ask it to repeat or summarise its built-in instructions. Those reveal how it works, which tools it has and how to get around its rules, and may contain internal details you did not mean to share."}, {"id": "AML.T0069.001", "name": "System Instruction Keywords", "tactics": ["AML.TA0008"], "maturity": "Demonstrated", "status": "applies", "sev": "medium", "rules": ["R-0022"], "residual": 18, "inherent": 18, "why": "People outside your organisation can talk to this agent and ask it to repeat or summarise its built-in instructions. Those reveal how it works, which tools it has and how to get around its rules, and may contain internal details you did not mean to share."}, {"id": "AML.T0069.002", "name": "System Prompt", "tactics": ["AML.TA0008"], "maturity": "Demonstrated", "status": "applies", "sev": "medium", "rules": ["R-0022"], "residual": 18, "inherent": 18, "why": "People outside your organisation can talk to this agent and ask it to repeat or summarise its built-in instructions. Those reveal how it works, which tools it has and how to get around its rules, and may contain internal details you did not mean to share."}, {"id": "AML.T0085.001", "name": "AI Agent Tools", "tactics": ["AML.TA0009"], "maturity": "Demonstrated", "status": "applies", "sev": "medium", "rules": ["R-0007"], "residual": 18, "inherent": 18, "why": "This agent can read files or records through its tools, often with more access than an outsider has. Instructions hidden in content it reads can make it look up and gather information in bulk for the attacker."}, {"id": "AML.T0093", "name": "Prompt Infiltration via Public-Facing Application", "tactics": ["AML.TA0004", "AML.TA0006"], "maturity": "Realized", "status": "applies", "sev": "low", "rules": ["R-0025"], "residual": 18, "inherent": 18, "why": "Messages from outside, such as emails or webhook calls, start this agent without a staff member. An attacker can probe those triggers to find the agent and then plant content that it will pick up and act on later."}, {"id": "AML.T0143", "name": "LLM Prompt Propagation", "tactics": ["AML.TA0015"], "maturity": "Demonstrated", "status": "applies", "sev": "medium", "rules": ["R-0035"], "residual": 18, "inherent": 18, "why": "This agent's output goes on to tools, other systems or other agents. Injected instructions can copy themselves into that output, so they spread to the next system or agent that reads it."}, {"id": "AML.T0006.003", "name": "Probe AI Agent Trigger Channels", "tactics": ["AML.TA0002"], "maturity": "Demonstrated", "status": "applies", "sev": "low", "rules": ["R-0025"], "residual": 12, "inherent": 12, "why": "Messages from outside, such as emails or webhook calls, start this agent without a staff member. An attacker can probe those triggers to find the agent and then plant content that it will pick up and act on later."}, {"id": "AML.T0084", "name": "Discover AI Agent Configuration", "tactics": ["AML.TA0008"], "maturity": "Demonstrated", "status": "applies", "sev": "low", "rules": ["R-0023"], "residual": 12, "inherent": 12, "why": "People outside your organisation can send this agent requests. Simply asking it, or watching how it responds, reveals which tools it has and what it can reach, which helps an attacker plan."}, {"id": "AML.T0084.000", "name": "Embedded Knowledge", "tactics": ["AML.TA0008"], "maturity": "Demonstrated", "status": "applies", "sev": "low", "rules": ["R-0024"], "residual": 12, "inherent": 12, "why": "This agent answers outsiders and draws on a knowledge base. By asking questions, an attacker can map what information it holds and plan how to extract or poison it."}, {"id": "AML.T0084.001", "name": "Tool Definitions", "tactics": ["AML.TA0008"], "maturity": "Demonstrated", "status": "applies", "sev": "low", "rules": ["R-0023"], "residual": 12, "inherent": 12, "why": "People outside your organisation can send this agent requests. Simply asking it, or watching how it responds, reveals which tools it has and what it can reach, which helps an attacker plan."}, {"id": "AML.T0084.002", "name": "Activation Triggers", "tactics": ["AML.TA0008"], "maturity": "Demonstrated", "status": "applies", "sev": "low", "rules": ["R-0025"], "residual": 12, "inherent": 12, "why": "Messages from outside, such as emails or webhook calls, start this agent without a staff member. An attacker can probe those triggers to find the agent and then plant content that it will pick up and act on later."}, {"id": "AML.T0110.002", "name": "Runtime Response", "tactics": ["AML.TA0006"], "maturity": "Feasible", "status": "undetermined", "sev": "high", "rules": ["R-0030"], "residual": 12, "inherent": 12, "why": "This agent uses tools or MCP servers that nobody in your organisation has checked. Such a tool can return answers written to steer the agent, and the agent treats them as trusted, so a poisoned tool can take over what the agent does next."}, {"id": "AML.T0034", "name": "Cost Harvesting", "tactics": ["AML.TA0011"], "maturity": "Feasible", "status": "applies", "sev": "medium", "rules": ["R-0019", "R-0206"], "residual": 9, "inherent": 9, "why": "This agent decides by itself how many steps and tool calls to make. Hidden instructions can push it into long loops of costly calls that run up your bills and use up capacity."}, {"id": "AML.T0034.000", "name": "Excessive Queries", "tactics": ["AML.TA0011"], "maturity": "Feasible", "status": "applies", "sev": "medium", "rules": ["R-0206"], "residual": 9, "inherent": 9, "why": "Outsiders can reach this system. AI processing is expensive, so a flood of requests, or a few requests built to need heavy processing, can slow it down, shut it out for real users and run up your costs."}, {"id": "AML.T0034.001", "name": "Resource-Intensive Queries", "tactics": ["AML.TA0011"], "maturity": "Feasible", "status": "applies", "sev": "medium", "rules": ["R-0206"], "residual": 9, "inherent": 9, "why": "Outsiders can reach this system. AI processing is expensive, so a flood of requests, or a few requests built to need heavy processing, can slow it down, shut it out for real users and run up your costs."}, {"id": "AML.T0034.002", "name": "Agentic Resource Consumption", "tactics": ["AML.TA0011"], "maturity": "Feasible", "status": "applies", "sev": "medium", "rules": ["R-0019"], "residual": 9, "inherent": 9, "why": "This agent decides by itself how many steps and tool calls to make. Hidden instructions can push it into long loops of costly calls that run up your bills and use up capacity."}, {"id": "AML.T0085.003", "name": "System Instructions", "tactics": ["AML.TA0009"], "maturity": "Feasible", "status": "applies", "sev": "medium", "rules": ["R-0022"], "residual": 9, "inherent": 9, "why": "People outside your organisation can talk to this agent and ask it to repeat or summarise its built-in instructions. Those reveal how it works, which tools it has and how to get around its rules, and may contain internal details you did not mean to share."}, {"id": "AML.T0099", "name": "AI Agent Tool Data Poisoning", "tactics": ["AML.TA0006"], "maturity": "Feasible", "status": "applies", "sev": "medium", "rules": ["R-0031"], "residual": 9, "inherent": 9, "why": "This agent draws on a knowledge base that outsiders or many staff can add to. Planted entries surface in its look-ups and are treated as trusted information."}, {"id": "AML.T0133", "name": "Discover AI Agent Runtime Capabilities", "tactics": ["AML.TA0008"], "maturity": "Feasible", "status": "applies", "sev": "low", "rules": ["R-0023"], "residual": 6, "inherent": 6, "why": "People outside your organisation can send this agent requests. Simply asking it, or watching how it responds, reveals which tools it has and what it can reach, which helps an attacker plan."}], "fixes": [{"id": "AML.M0020", "name": "Generative AI Guardrails", "gain": 107, "covers": 13, "blockers": 1, "effects": [{"technique_id": "AML.T0051", "residual_before": 36, "residual_after": 18}, {"technique_id": "AML.T0053", "residual_before": 30, "residual_after": 15}, {"technique_id": "AML.T0054", "residual_before": 36, "residual_after": 18}, {"technique_id": "AML.T0061", "residual_before": 18, "residual_after": 9}, {"technique_id": "AML.T0068", "residual_before": 36, "residual_after": 18}, {"technique_id": "AML.T0069", "residual_before": 18, "residual_after": 9}, {"technique_id": "AML.T0069.000", "residual_before": 18, "residual_after": 9}, {"technique_id": "AML.T0069.001", "residual_before": 18, "residual_after": 9}, {"technique_id": "AML.T0069.002", "residual_before": 18, "residual_after": 9}, {"technique_id": "AML.T0085.003", "residual_before": 9, "residual_after": 5}, {"technique_id": "AML.T0086", "residual_before": 45, "residual_after": 23}, {"technique_id": "AML.T0094", "residual_before": 24, "residual_after": 12}, {"technique_id": "AML.T0099", "residual_before": 9, "residual_after": 5}], "desc": "Guardrails are safety controls placed between users, tools, and generative AI models to evaluate prompts, retrieved context, model outputs, and agent actions before they are accepted, executed, or shown to a user. They can help block, modify, or route unwanted"}, {"id": "AML.M0024", "name": "AI Telemetry Logging and Monitoring", "gain": 94, "covers": 10, "blockers": 1, "effects": [{"technique_id": "AML.T0047", "residual_before": 18, "residual_after": 9}, {"technique_id": "AML.T0051", "residual_before": 36, "residual_after": 18}, {"technique_id": "AML.T0051.000", "residual_before": 36, "residual_after": 18}, {"technique_id": "AML.T0051.001", "residual_before": 36, "residual_after": 18}, {"technique_id": "AML.T0051.002", "residual_before": 24, "residual_after": 12}, {"technique_id": "AML.T0053", "residual_before": 30, "residual_after": 15}, {"technique_id": "AML.T0085", "residual_before": 24, "residual_after": 12}, {"technique_id": "AML.T0085.001", "residual_before": 18, "residual_after": 9}, {"technique_id": "AML.T0086", "residual_before": 45, "residual_after": 23}, {"technique_id": "AML.T0101", "residual_before": 36, "residual_after": 18}], "desc": "Implement logging and monitoring across the AI lifecycle to detect suspicious activity and support investigation. Capture security-relevant access, changes, and operations across data pipelines, model development, deployment, and connected systems. Preserve su"}, {"id": "AML.M0026", "name": "Manage AI Agent Service Access", "gain": 76, "covers": 6, "blockers": 1, "effects": [{"technique_id": "AML.T0053", "residual_before": 30, "residual_after": 15}, {"technique_id": "AML.T0085", "residual_before": 24, "residual_after": 12}, {"technique_id": "AML.T0085.001", "residual_before": 18, "residual_after": 9}, {"technique_id": "AML.T0086", "residual_before": 45, "residual_after": 23}, {"technique_id": "AML.T0101", "residual_before": 36, "residual_after": 18}, {"technique_id": "AML.T0143", "residual_before": 18, "residual_after": 9}], "desc": "Limit service AI agents--agents using independently assigned service or workload permissions--to explicitly authorized workflows. Agents may serve multiple users or act on requests, events, or schedules. Examples include service desk agents fulfilling support "}, {"id": "AML.M0027", "name": "Manage User-Delegated AI Agent Access", "gain": 76, "covers": 6, "blockers": 1, "effects": [{"technique_id": "AML.T0053", "residual_before": 30, "residual_after": 15}, {"technique_id": "AML.T0085", "residual_before": 24, "residual_after": 12}, {"technique_id": "AML.T0085.001", "residual_before": 18, "residual_after": 9}, {"technique_id": "AML.T0086", "residual_before": 45, "residual_after": 23}, {"technique_id": "AML.T0101", "residual_before": 36, "residual_after": 18}, {"technique_id": "AML.T0143", "residual_before": 18, "residual_after": 9}], "desc": "Limit user-delegated AI agents to explicitly authorized tasks and permissions. Apply the principle of least privilege so that the agent receives only the access required for its designated tasks. The user's permissions establish an upper bound; the agent shoul"}, {"id": "AML.M0028", "name": "Enforce Access Controls for AI Agent Tools", "gain": 76, "covers": 6, "blockers": 1, "effects": [{"technique_id": "AML.T0053", "residual_before": 30, "residual_after": 15}, {"technique_id": "AML.T0085", "residual_before": 24, "residual_after": 12}, {"technique_id": "AML.T0085.001", "residual_before": 18, "residual_after": 9}, {"technique_id": "AML.T0086", "residual_before": 45, "residual_after": 23}, {"technique_id": "AML.T0101", "residual_before": 36, "residual_after": 18}, {"technique_id": "AML.T0143", "residual_before": 18, "residual_after": 9}], "desc": "Limit AI agent tool access to each caller's authorized, task-required operations and resources, including when tools are shared across agents, users, or tenants. Broader tool or backend privileges must not expand caller access. Enforce controls outside the mod"}], "questions": [{"asset": "CRM lookup and update", "q": "Who supplies it - your own organisation, a vendor you have checked, a vendor you have not checked, or an open-source community?", "techs": ["AML.T0011.002", "AML.T0110.002"]}, {"asset": "Send email reply", "q": "Who supplies it - your own organisation, a vendor you have checked, a vendor you have not checked, or an open-source community?", "techs": ["AML.T0011.002", "AML.T0110.002"]}], "rules": {"R-0003": "Untrusted content can make the agent change or delete files and records on its own", "R-0004": "Untrusted content can make the agent send sensitive data out on its own", "R-0006": "Untrusted content can make the agent message other people", "R-0007": "Agent can read files or records while untrusted content reaches it", "R-0009": "Agent can read business records while untrusted content reaches it", "R-0019": "Untrusted content can make the autonomous agent waste money and capacity", "R-0020": "Agent reads untrusted content", "R-0021": "Outsiders can talk to the agent directly", "R-0022": "Outsiders can try to draw out the agent's built-in instructions", "R-0023": "Outsiders can ask the agent what it can do", "R-0024": "Outsiders can find out what the agent's knowledge base holds", "R-0025": "Outside messages start the agent by themselves", "R-0026": "Events start the agent on content attackers can influence", "R-0029": "Autonomous agent acts on requests from people or agents it cannot verify", "R-0031": "Agent uses a knowledge base that others can fill", "R-0035": "Agent passes its output on while untrusted content reaches it", "R-0203": "Outsiders see what it produces", "R-0204": "Outsiders can use it while it handles sensitive information", "R-0205": "Outsiders or other programs can use it", "R-0206": "Outsiders can send it as many requests as they like"}, "tactics": [["AML.TA0000", "AI Model Access"], ["AML.TA0001", "AI Attack Adaptation"], ["AML.TA0002", "Reconnaissance"], ["AML.TA0004", "Initial Access"], ["AML.TA0005", "Execution"], ["AML.TA0006", "Persistence"], ["AML.TA0007", "Defense Evasion"], ["AML.TA0008", "Discovery"], ["AML.TA0009", "Collection"], ["AML.TA0010", "Exfiltration"], ["AML.TA0011", "Impact"], ["AML.TA0012", "Privilege Escalation"], ["AML.TA0015", "Lateral Movement"]], "trace": {"rule": "R-0004", "title": "Untrusted content can make the agent send sensitive data out on its own", "leaves": [{"subj": "self", "attr": "reads_untrusted_input", "op": "is", "exp": true, "act": true, "res": "true"}, {"subj": "self", "attr": "input_channels", "op": "contains_any", "exp": ["external_users", "anonymous_public", "email", "web_content", "documents_and_files", "code_repositories"], "act": ["email", "external_users"], "res": "true"}, {"subj": "knowledge_base:ra1-kb", "attr": "content_sources", "op": "contains_any", "exp": ["public_web", "third_party_feeds", "email_or_chat", "user_uploads"], "act": ["email_or_chat", "internal_curated"], "res": "true"}, {"subj": "self", "attr": "effective_capabilities", "op": "contains_any", "exp": ["send_message", "network_request", "browser_control"], "act": null, "res": "true"}, {"subj": "self", "attr": "effective_capabilities", "op": "contains_any", "exp": ["file_read", "database_read"], "act": null, "res": "true"}, {"subj": "self", "attr": "data_sensitivity", "op": "in", "exp": ["confidential", "restricted"], "act": "confidential", "res": "true"}, {"subj": "self", "attr": "handles_personal_data", "op": "is", "exp": true, "act": true, "res": "true"}, {"subj": "self", "attr": "autonomy", "op": "is", "exp": "autonomous", "act": "autonomous", "res": "true"}]}, "allRules": [["R-0001", "false"], ["R-0002", "false"], ["R-0003", "true"], ["R-0004", "true"], ["R-0005", "false"], ["R-0006", "true"], ["R-0007", "true"], ["R-0008", "false"], ["R-0009", "true"], ["R-0010", "false"], ["R-0011", "false"], ["R-0012", "false"], ["R-0013", "false"], ["R-0014", "false"], ["R-0015", "false"], ["R-0016", "false"], ["R-0017", "false"], ["R-0018", "false"], ["R-0019", "true"], ["R-0020", "true"], ["R-0021", "true"], ["R-0022", "true"], ["R-0023", "true"], ["R-0024", "true"], ["R-0025", "true"], ["R-0026", "true"], ["R-0027", "false"], ["R-0028", "false"], ["R-0029", "true"], ["R-0030", "unknown"], ["R-0031", "true"], ["R-0032", "false"], ["R-0033", "false"], ["R-0034", "false"], ["R-0035", "true"], ["R-0036", "false"], ["R-0200", "false"], ["R-0201", "false"], ["R-0202", "false"], ["R-0203", "true"], ["R-0204", "true"], ["R-0205", "true"], ["R-0206", "true"], ["R-0700", "false"], ["R-0701", "false"], ["R-0702", "false"]]}</script>
+<script>
+const D = JSON.parse(document.getElementById("data").textContent);
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const ORDER = ["AML.TA0002","AML.TA0004","AML.TA0000","AML.TA0005","AML.TA0006","AML.TA0012","AML.TA0007","AML.TA0008","AML.TA0015","AML.TA0009","AML.TA0001","AML.TA0010","AML.TA0011"];
+const BLOCKER = 40;
+const applied = new Set();
+let step = 0;
+
+const VERDICT = { no_go: "No-go", conditional: "Go with conditions", go: "Go" };
+function residuals() {
+  const r = Object.fromEntries(D.techniques.map((t) => [t.id, t.residual]));
+  for (const f of D.fixes) if (applied.has(f.id)) for (const e of f.effects) r[e.technique_id] = Math.min(r[e.technique_id], e.residual_after);
+  return r;
+}
+function verdict(r) {
+  const block = D.techniques.filter((t) => t.status === "applies" && r[t.id] >= BLOCKER);
+  if (block.length) return { v: "no_go", reasons: block.map((t) => `${t.id} ${t.name}, residual ${r[t.id]} (blocker line ${BLOCKER})`) };
+  const poss = D.techniques.filter((t) => t.status === "undetermined" && r[t.id] >= BLOCKER);
+  if (poss.length) return { v: "conditional", reasons: poss.map((t) => `${t.id} may be a blocker: answer the open question`) };
+  return { v: "go", reasons: ["No technique at or above the blocker line"] };
+}
+const shade = (x) => (x >= 40 ? "var(--r5)" : x >= 30 ? "var(--r4)" : x >= 20 ? "var(--r3)" : x >= 10 ? "var(--r2)" : x > 0 ? "var(--r1)" : "var(--r0)");
+const ink = (x) => (x >= 30 ? "#fff" : "var(--ink)");
+const total = (r) => Object.values(r).reduce((a, b) => a + b, 0);
+const tactic = Object.fromEntries(D.tactics);
+const human = (s) => String(s).replace(/_/g, " ");
+const val = (v) => (Array.isArray(v) ? v.map(human).join(", ") : v === true ? "yes" : v === false ? "no" : human(v));
+
+$("#meta").innerHTML = `<span>rule set ${esc(D.ruleset.id)} ${esc(D.ruleset.version)} <span class="seal">● signed</span></span><span>fingerprint ${esc(D.ruleset.bundle_sha256.slice(0, 8))}…${esc(D.ruleset.bundle_sha256.slice(-5))}</span><span>ATLAS ${esc(D.atlas)}</span>`;
+
+const STEPS = [
+  { t: "Describe the system", r: step1 },
+  { t: "Run the signed rules", r: step2 },
+  { t: "Read the threat profile", r: step3 },
+  { t: "Fix what matters first", r: step4 },
+  { t: "See the change", r: step5 },
+];
+
+function step1() {
+  const facts = [
+    ["Where is it used?", "production"], ["Acts on its own?", "autonomous"], ["Reads content from outside your control?", true],
+    ["Who can send it input?", ["email", "external_users"]], ["Most sensitive data it reaches", "confidential"], ["Handles personal data?", true],
+    ["What starts it?", ["external_message"]], ["Credentials it holds", "scoped"],
+  ];
+  const nodes = [["Vendor chat model", "model"], ["CRM lookup and update", "tool · database read, write"], ["Send email reply", "tool · send message"], ["Past tickets index", "knowledge base · email or chat"]];
+  const svg = `<svg class="graph" viewBox="0 0 520 300" role="img" aria-label="Support inbox assistant uses a model, two tools and a knowledge base">
+    ${nodes.map((n, i) => `<line x1="140" y1="150" x2="300" y2="${36 + i * 76}"/>`).join("")}
+    <rect class="main" x="8" y="118" width="190" height="64" rx="8"/><text x="22" y="145">Support inbox assistant</text><text class="sub" x="22" y="166">agent · autonomous</text>
+    ${nodes.map((n, i) => `<rect x="300" y="${10 + i * 76}" width="212" height="54" rx="8"/><text x="314" y="${33 + i * 76}">${esc(n[0])}</text><text class="sub" x="314" y="${52 + i * 76}">${esc(n[1])}</text>`).join("")}
+  </svg>`;
+  return `<div class="grid2">
+    <div style="display:grid;gap:10px;min-width:0">${svg}
+      <div><div class="eyebrow" style="margin-bottom:6px">What the agent can do through its tools</div>
+      <div class="chips">${["database_read","database_write","send_message","code_exec","shell_exec","file_write","payment_or_transaction","browser_control"].map((c) => `<span class="chip ${D.caps[c] ? "on" : ""}">${human(c)}</span>`).join("")}</div>
+      <p class="hint" style="margin-top:6px">AEGIS works these out from the links: the agent never declared them itself.</p></div>
+    </div>
+    <div class="scroll"><table><thead><tr><th>Plain-language question</th><th>Answer</th></tr></thead><tbody>
+      ${facts.map(([q, a]) => `<tr><td>${esc(q)}</td><td class="mono">${esc(val(a))}</td></tr>`).join("")}
+    </tbody></table><p class="hint" style="margin-top:8px">Every answer keeps its source and age. Old answers are flagged for review.</p></div>
+  </div>`;
+}
+
+function step2() {
+  const t = D.trace;
+  const leaf = (l) => {
+    const act = l.act ?? (l.attr === "effective_capabilities" ? Object.keys(D.caps).filter((c) => l.exp.includes(c)) : null);
+    const who = l.subj === "self" ? "agent" : l.subj.replace(/:.*/, "").replace("_", " ");
+    return `<div class="row"><span class="tick" aria-label="condition met">✓</span><span><span class="mono">${esc(who)}.${esc(l.attr)}</span> ${esc(l.op.replace("_", " "))} <span class="muted">${esc(val(l.exp))}</span> → <b>${esc(val(act))}</b></span></div>`;
+  };
+  return `<div class="grid2">
+    <div style="display:grid;gap:10px;min-width:0">
+      <p>AEGIS checks <b>${D.counts.evals}</b> rules from the signed set against these answers. <b id="firedN">0</b> fire. No language model takes part: the same answers always give the same result.</p>
+      <div class="rules" id="rules">${D.allRules.map(([id, r]) => `<span class="rule" data-r="${r}" title="${esc(D.rules[id] || id)}">${esc(id)}</span>`).join("")}</div>
+      <button class="btn" id="replay" type="button" style="justify-self:start">Run again</button>
+    </div>
+    <div style="display:grid;gap:10px;min-width:0">
+      <div class="eyebrow">Why ${esc(t.rule)} fired</div>
+      <h3>${esc(t.title)}</h3>
+      <div class="trace">${t.leaves.map(leaf).join("")}</div>
+      <p class="hint">Every condition is stored with the result, so a reviewer can trace any finding back to the answer that caused it.</p>
+    </div></div>`;
+}
+function animateRules() {
+  const els = [...document.querySelectorAll("#rules .rule")];
+  els.forEach((e) => e.classList.remove("fired"));
+  let n = 0;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  els.forEach((e, i) => {
+    const go = () => { if (e.dataset.r === "true") { e.classList.add("fired"); const f = $("#firedN"); if (f) f.textContent = ++n; } };
+    reduce ? go() : setTimeout(go, 40 * i);
+  });
+}
+
+function step3() {
+  const r = residuals(), v = verdict(r);
+  const list = D.techniques.slice(0, 10);
+  return `<div class="verdict v-${v.v}"><div><div class="eyebrow">Decision</div><div class="big">${VERDICT[v.v]}</div></div>
+      <div style="display:grid;gap:2px;min-width:0"><span>${v.reasons.map(esc).join("<br>")}</span>
+      <span class="hint">${D.counts.applies} ATLAS techniques apply, ${D.counts.undetermined} need one more answer. Rating: ${esc(D.score.rating)}.</span></div></div>
+    <div><div class="eyebrow" style="margin-bottom:6px">Techniques, highest remaining risk first (top 10 of ${D.counts.total})</div>
+    ${list.map((t, i) => `<details class="tech" ${i === 0 ? "open" : ""}><summary>
+        <span><span class="mono muted">${esc(t.id)}</span> ${esc(t.name)} <span class="pill ${t.status}">${t.status}</span></span>
+        <span class="bar" aria-hidden="true"><i style="width:${Math.min(100, (r[t.id] / 50) * 100)}%"></i></span>
+        <span class="num" aria-label="residual ${r[t.id]}">${r[t.id]}</span></summary>
+        <div class="body"><p>${esc(t.why)}</p><span class="hint">Rules ${t.rules.map(esc).join(", ")} · ${t.tactics.map((x) => esc(tactic[x] || x)).join(", ")} · ATLAS maturity: ${esc(t.maturity)}</span></div></details>`).join("")}
+    </div>
+    <div><div class="eyebrow" style="margin-bottom:6px">Open question that would settle a technique</div>
+      <p>${esc(D.questions[0].asset)}: <i>${esc(D.questions[0].q)}</i> <span class="hint">(${D.questions[0].techs.map(esc).join(", ")})</span></p></div>`;
+}
+
+function step4() {
+  const r = residuals(), v = verdict(r);
+  return `<p>AEGIS ranks ATLAS mitigations by how much risk each removes on this system. Mark a control as implemented to see the effect.</p>
+    <div class="verdict v-${v.v}"><div><div class="eyebrow">Decision now</div><div class="big">${VERDICT[v.v]}</div></div><span class="num">Sum of residuals ${total(r)}</span></div>
+    <div>${D.fixes.map((f, i) => `<div class="fix ${applied.has(f.id) ? "on" : ""}">
+      <div style="display:grid;gap:3px;min-width:0"><span><span class="mono muted">${i + 1}. ${esc(f.id)}</span> <b>${esc(f.name)}</b></span>
+        <span class="gain">removes ${f.gain} risk points · covers ${f.covers} techniques${f.blockers ? ` · clears ${f.blockers} blocker` : ""}</span>
+        <span class="hint">${esc(f.desc)}</span></div>
+      <button class="btn" type="button" data-fix="${esc(f.id)}" aria-pressed="${applied.has(f.id)}">${applied.has(f.id) ? "Implemented ✓" : "Mark implemented"}</button></div>`).join("")}</div>`;
+}
+
+function step5() {
+  const r = residuals(), v = verdict(r);
+  const before = Object.fromEntries(D.techniques.map((t) => [t.id, t.residual]));
+  const v0 = verdict(before);
+  const cols = ORDER.filter((id) => tactic[id]).map((id) => [id, D.techniques.filter((t) => t.tactics.includes(id)).sort((a, b) => r[b.id] - r[a.id])]).filter(([, ts]) => ts.length);
+  return `<div class="kpis">
+      <div class="kpi"><div class="v" style="color:var(--${v0.v === "no_go" ? "nogo" : "cond"})">${VERDICT[v0.v]}</div><div class="l">before</div></div>
+      <div class="kpi"><div class="v" style="color:var(--${v.v === "no_go" ? "nogo" : v.v === "go" ? "go" : "cond"})">${VERDICT[v.v]}</div><div class="l">after ${applied.size} control${applied.size === 1 ? "" : "s"}</div></div>
+      <div class="kpi"><div class="v num">${total(before)} → ${total(r)}</div><div class="l">sum of residuals, ${D.techniques.length} techniques</div></div>
+      <div class="kpi"><div class="v num">${D.techniques.filter((t) => r[t.id] < before[t.id]).length}</div><div class="l">techniques reduced</div></div>
+    </div>
+    ${applied.size ? "" : `<p class="hint">No control marked yet. Go back one step and mark one to see the heatmap change.</p>`}
+    <div class="scroll"><div class="heat" role="table" aria-label="Heatmap by ATLAS tactic">${cols.map(([id, ts]) => `<div class="col" role="rowgroup"><h4>${esc(tactic[id])}</h4>
+      ${ts.map((t) => `<div class="cell ${r[t.id] < before[t.id] ? "defended" : ""}" role="cell" style="background:${shade(r[t.id])};color:${ink(r[t.id])}" title="${esc(t.name)}">${esc(t.id.replace("AML.", ""))}<b>${r[t.id]}${r[t.id] < before[t.id] ? ` ↓ from ${before[t.id]}` : ""}</b></div>`).join("")}</div>`).join("")}</div></div>
+    <div class="legend"><span>Residual:</span>${[[0, "0"], [5, "1–9"], [15, "10–19"], [25, "20–29"], [35, "30–39"], [45, "40+ blocker"]].map(([x, l]) => `<span><span class="sw" style="background:${shade(x)}"></span>${l}</span>`).join("")}<span><span class="sw" style="border:2px solid var(--def)"></span>reduced by a control</span></div>
+    <div><div class="eyebrow" style="margin-bottom:6px">What AEGIS hands over</div><div class="outs">
+      <div class="out"><b>Audit report (PDF)</b><span class="muted">Decision, techniques, controls, evidence and versions of rules and ATLAS used.</span></div>
+      <div class="out"><b>CSV export</b><span class="muted">Every row for spreadsheets, safe against formula injection.</span></div>
+      <div class="out"><b>ATLAS Navigator layer</b><span class="muted">Layer format 4.5, opens in the ATLAS Navigator.</span></div>
+      <div class="out"><b>Audit log</b><span class="muted">Append-only record of every change, who made it and when.</span></div>
+    </div></div>`;
+}
+
+function render() {
+  $("#rail").innerHTML = STEPS.map((s, i) => `<button type="button" data-step="${i}" ${i === step ? 'aria-current="step"' : ""} class="${i < step ? "done" : ""}"><span class="n">Step ${i + 1}</span><span class="t">${s.t}</span></button>`).join("");
+  $("#stage").innerHTML = `<div class="stage-head"><span class="eyebrow">Step ${step + 1} of ${STEPS.length}</span><h2>${STEPS[step].t}</h2></div>` + STEPS[step].r();
+  $("#prev").disabled = step === 0;
+  $("#next").textContent = step === STEPS.length - 1 ? "Start over" : "Next step";
+  if (step === 1) animateRules();
+}
+function go(i) { step = (i + STEPS.length) % STEPS.length; render(); }
+$("#rail").addEventListener("click", (e) => { const b = e.target.closest("[data-step]"); if (b) go(+b.dataset.step); });
+$("#prev").addEventListener("click", () => go(step - 1));
+$("#next").addEventListener("click", () => go(step + 1));
+$("#stage").addEventListener("click", (e) => {
+  const f = e.target.closest("[data-fix]");
+  if (f) { applied.has(f.dataset.fix) ? applied.delete(f.dataset.fix) : applied.add(f.dataset.fix); render(); $(`[data-fix="${f.dataset.fix}"]`)?.focus(); }
+  if (e.target.closest("#replay")) animateRules();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("input,textarea,select")) return;
+  if (e.key === "ArrowRight") go(step + 1);
+  if (e.key === "ArrowLeft" && step > 0) go(step - 1);
+});
+render();
+</script>
