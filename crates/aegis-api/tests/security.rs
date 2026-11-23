@@ -497,6 +497,13 @@ async fn sessions_tokens_limits_headers_audit() {
     assert_eq!(html.status, 200);
     check_headers(&html, true);
     assert_eq!(html.header("cache-control").as_deref(), Some("no-cache"));
+    // Revalidated page keeps the page policy (a 304 has no Content-Type).
+    let etag = html.header("etag").expect("etag");
+    let again = fx
+        .send(Req::new("GET", "/some/client/route").h("if-none-match", &etag))
+        .await;
+    assert_eq!(again.status, 304);
+    check_headers(&again, true);
     let js = fx.send(Req::new("GET", "/assets/app-3f9a2c.js")).await;
     assert_eq!(js.status, 200);
     check_headers(&js, false);

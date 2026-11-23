@@ -119,7 +119,9 @@ fn headers(st: &AppState, path: &str, resp: &mut Response, id: Uuid) {
         .headers()
         .get(header::CONTENT_TYPE)
         .and_then(|v| v.to_str().ok())
-        .is_some_and(|v| v.starts_with("text/html"));
+        .is_some_and(|v| v.starts_with("text/html"))
+        // A 304 has no Content-Type, and the browser merges its CSP into the cached page.
+        || (resp.status() == StatusCode::NOT_MODIFIED && !is_api(path));
     let h = resp.headers_mut();
     let names: Vec<_> = h
         .keys()
