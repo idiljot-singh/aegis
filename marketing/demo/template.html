@@ -53,6 +53,10 @@ nav.rail button:focus-visible,button:focus-visible,summary:focus-visible{outline
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn:disabled{opacity:.4;cursor:default}
 .hint{font-size:13px;color:var(--muted)}
+.say{background:var(--code);border-left:4px solid var(--accent);border-radius:6px;padding:12px 14px;font-size:15.5px;max-width:none}
+.say b{font-weight:600}
+.intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.intro div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;background:var(--panel)}
 .grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px}
 @media (max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)} nav.rail{grid-template-columns:repeat(5,minmax(0,1fr))} nav.rail .t{display:none}}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -116,12 +120,18 @@ footer{font-size:12.5px;color:var(--muted);display:grid;gap:4px}
 <div class="wrap">
   <header>
     <div style="display:grid;gap:6px">
-      <span class="eyebrow">Demo run · reference agent RA-1</span>
-      <h1>AEGIS: from an AI system to a go/no-go decision</h1>
-      <p class="muted">One real assessment, step by step. Every number below comes from the AEGIS engine run on its reference support-inbox agent, mapped to MITRE ATLAS by signed rules, not by AI.</p>
+      <span class="eyebrow">Demo · an AI assistant that answers customer emails</span>
+      <h1>AEGIS: is this AI system safe to launch?</h1>
+      <p class="muted">AEGIS looks at an AI system the way an attacker would, lists every known way it could be abused, and gives a clear answer: launch, or fix first. This demo walks through one real check, step by step.</p>
     </div>
     <div class="meta" id="meta"></div>
   </header>
+
+  <div class="intro">
+    <div><b>The problem.</b> Companies are putting AI assistants in front of customers. Attackers have found new tricks against them, like hiding instructions in an email.</div>
+    <div><b>What AEGIS does.</b> It compares the system against MITRE ATLAS, a public catalogue of real attacks on AI, and scores each risk.</div>
+    <div><b>Why trust it.</b> The checks are fixed, written rules, sealed so nobody can quietly change them. No AI guesses the answer, so the same system always gets the same result.</div>
+  </div>
 
   <nav class="rail" id="rail" aria-label="Demo steps"></nav>
 
@@ -134,8 +144,8 @@ footer{font-size:12.5px;color:var(--muted);display:grid;gap:4px}
   </div>
 
   <footer>
-    <span>Data: output of <code>aegis-cli assess</code> on <code>rules/reference-agents/ra-1-support-inbox</code>. Test data, not customer data.</span>
-    <span>MITRE ATLAS™ content © The MITRE Corporation, used under its terms. Step 4 previews each control with its own computed effect; AEGIS recomputes the full profile when a control is saved.</span>
+    <span>All numbers come from the real AEGIS engine, run on a sample system made for testing (reference agent RA-1). No customer data.</span>
+    <span>MITRE ATLAS™ content © The MITRE Corporation, used under its terms. Risk scores run from 0 (no risk) to 50. Step 4 is a preview: the full product recalculates everything when a fix is saved.</span>
   </footer>
 </div>
 
@@ -149,7 +159,8 @@ const BLOCKER = 40;
 const applied = new Set();
 let step = 0;
 
-const VERDICT = { no_go: "No-go", conditional: "Go with conditions", go: "Go" };
+const VERDICT = { no_go: "No-go", conditional: "Go, with conditions", go: "Go" };
+const MEANS = { no_go: "Not safe to launch yet.", conditional: "Safe to launch once one open question is answered.", go: "Safe to launch: no risk is above the limit." };
 function residuals() {
   const r = Object.fromEntries(D.techniques.map((t) => [t.id, t.residual]));
   for (const f of D.fixes) if (applied.has(f.id)) for (const e of f.effects) r[e.technique_id] = Math.min(r[e.technique_id], e.residual_after);
@@ -157,10 +168,10 @@ function residuals() {
 }
 function verdict(r) {
   const block = D.techniques.filter((t) => t.status === "applies" && r[t.id] >= BLOCKER);
-  if (block.length) return { v: "no_go", reasons: block.map((t) => `${t.id} ${t.name}, residual ${r[t.id]} (blocker line ${BLOCKER})`) };
+  if (block.length) return { v: "no_go", reasons: block.map((t) => `"${t.name}" scores ${r[t.id]}, above the safe limit of ${BLOCKER}.`) };
   const poss = D.techniques.filter((t) => t.status === "undetermined" && r[t.id] >= BLOCKER);
-  if (poss.length) return { v: "conditional", reasons: poss.map((t) => `${t.id} may be a blocker: answer the open question`) };
-  return { v: "go", reasons: ["No technique at or above the blocker line"] };
+  if (poss.length) return { v: "conditional", reasons: poss.map((t) => `"${t.name}" might be above the limit. One question settles it.`) };
+  return { v: "go", reasons: [`Every risk is now below the safe limit of ${BLOCKER}.`] };
 }
 const shade = (x) => (x >= 40 ? "var(--r5)" : x >= 30 ? "var(--r4)" : x >= 20 ? "var(--r3)" : x >= 10 ? "var(--r2)" : x > 0 ? "var(--r1)" : "var(--r0)");
 const ink = (x) => (x >= 30 ? "#fff" : "var(--ink)");
@@ -169,58 +180,72 @@ const tactic = Object.fromEntries(D.tactics);
 const human = (s) => String(s).replace(/_/g, " ");
 const val = (v) => (Array.isArray(v) ? v.map(human).join(", ") : v === true ? "yes" : v === false ? "no" : human(v));
 
-$("#meta").innerHTML = `<span>rule set ${esc(D.ruleset.id)} ${esc(D.ruleset.version)} <span class="seal">● signed</span></span><span>fingerprint ${esc(D.ruleset.bundle_sha256.slice(0, 8))}…${esc(D.ruleset.bundle_sha256.slice(-5))}</span><span>ATLAS ${esc(D.atlas)}</span>`;
+$("#meta").innerHTML = `<span>Rule book ${esc(D.ruleset.version)} <span class="seal">● sealed</span></span><span>MITRE ATLAS ${esc(D.atlas)}</span>`;
 
 const STEPS = [
-  { t: "Describe the system", r: step1 },
-  { t: "Run the signed rules", r: step2 },
-  { t: "Read the threat profile", r: step3 },
-  { t: "Fix what matters first", r: step4 },
-  { t: "See the change", r: step5 },
+  { t: "Describe the AI system", r: step1 },
+  { t: "Check it against the rules", r: step2 },
+  { t: "See the risks and the decision", r: step3 },
+  { t: "Fix the biggest risk first", r: step4 },
+  { t: "Before and after", r: step5 },
 ];
+
+const CAPS = { database_read: "Read customer records", database_write: "Change customer records", send_message: "Send emails", code_exec: "Run code", shell_exec: "Control the server", file_write: "Write files", payment_or_transaction: "Make payments", browser_control: "Browse the web" };
+const FIX = {
+  "AML.M0020": "Put safety filters around the AI that check what goes in and what comes out",
+  "AML.M0024": "Record what the AI does and watch for anything unusual",
+  "AML.M0026": "Give the assistant only the access its job needs",
+  "AML.M0027": "Limit what the assistant can do on a user's behalf",
+  "AML.M0028": "Lock down what each tool lets the assistant do",
+};
+const say = (h) => `<p class="say">${h}</p>`;
 
 function step1() {
   const facts = [
-    ["Where is it used?", "production"], ["Acts on its own?", "autonomous"], ["Reads content from outside your control?", true],
-    ["Who can send it input?", ["email", "external_users"]], ["Most sensitive data it reaches", "confidential"], ["Handles personal data?", true],
-    ["What starts it?", ["external_message"]], ["Credentials it holds", "scoped"],
+    ["Is it live?", "Yes, used by real customers"], ["Does it act without a person approving?", "Yes"],
+    ["Does it read text written by outsiders?", "Yes, incoming emails"], ["Who can send it messages?", "Anyone outside the company"],
+    ["Most sensitive information it can see", "Confidential"], ["Does it handle personal data?", "Yes"],
   ];
-  const nodes = [["Vendor chat model", "model"], ["CRM lookup and update", "tool · database read, write"], ["Send email reply", "tool · send message"], ["Past tickets index", "knowledge base · email or chat"]];
-  const svg = `<svg class="graph" viewBox="0 0 520 300" role="img" aria-label="Support inbox assistant uses a model, two tools and a knowledge base">
+  const nodes = [["AI model", "bought from a vendor"], ["Customer records tool", "looks up and updates customers"], ["Email tool", "sends replies"], ["Past support tickets", "used as background knowledge"]];
+  const svg = `<svg class="graph" viewBox="0 0 520 300" role="img" aria-label="The support assistant uses an AI model, a customer records tool, an email tool and past support tickets">
     ${nodes.map((n, i) => `<line x1="140" y1="150" x2="300" y2="${36 + i * 76}"/>`).join("")}
-    <rect class="main" x="8" y="118" width="190" height="64" rx="8"/><text x="22" y="145">Support inbox assistant</text><text class="sub" x="22" y="166">agent · autonomous</text>
+    <rect class="main" x="8" y="118" width="190" height="64" rx="8"/><text x="22" y="145">Support assistant</text><text class="sub" x="22" y="166">answers customer emails</text>
     ${nodes.map((n, i) => `<rect x="300" y="${10 + i * 76}" width="212" height="54" rx="8"/><text x="314" y="${33 + i * 76}">${esc(n[0])}</text><text class="sub" x="314" y="${52 + i * 76}">${esc(n[1])}</text>`).join("")}
   </svg>`;
-  return `<div class="grid2">
+  return say(`A team fills in a short form about their AI system: what it is connected to, who can talk to it, and what it is allowed to do. <b>No technical knowledge needed</b>, just yes/no and multiple-choice questions.`) + `<div class="grid2">
     <div style="display:grid;gap:10px;min-width:0">${svg}
-      <div><div class="eyebrow" style="margin-bottom:6px">What the agent can do through its tools</div>
-      <div class="chips">${["database_read","database_write","send_message","code_exec","shell_exec","file_write","payment_or_transaction","browser_control"].map((c) => `<span class="chip ${D.caps[c] ? "on" : ""}">${human(c)}</span>`).join("")}</div>
-      <p class="hint" style="margin-top:6px">AEGIS works these out from the links: the agent never declared them itself.</p></div>
+      <div><div class="eyebrow" style="margin-bottom:6px">What the assistant is able to do</div>
+      <div class="chips">${Object.keys(CAPS).map((c) => `<span class="chip ${D.caps[c] ? "on" : ""}">${D.caps[c] ? "✓ " : ""}${CAPS[c]}</span>`).join("")}</div>
+      <p class="hint" style="margin-top:6px">AEGIS works this out by itself from what the assistant is connected to.</p></div>
     </div>
-    <div class="scroll"><table><thead><tr><th>Plain-language question</th><th>Answer</th></tr></thead><tbody>
-      ${facts.map(([q, a]) => `<tr><td>${esc(q)}</td><td class="mono">${esc(val(a))}</td></tr>`).join("")}
-    </tbody></table><p class="hint" style="margin-top:8px">Every answer keeps its source and age. Old answers are flagged for review.</p></div>
+    <div class="scroll"><table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody>
+      ${facts.map(([q, a]) => `<tr><td>${esc(q)}</td><td><b>${esc(a)}</b></td></tr>`).join("")}
+    </tbody></table></div>
   </div>`;
 }
 
 function step2() {
-  const t = D.trace;
-  const leaf = (l) => {
-    const act = l.act ?? (l.attr === "effective_capabilities" ? Object.keys(D.caps).filter((c) => l.exp.includes(c)) : null);
-    const who = l.subj === "self" ? "agent" : l.subj.replace(/:.*/, "").replace("_", " ");
-    return `<div class="row"><span class="tick" aria-label="condition met">✓</span><span><span class="mono">${esc(who)}.${esc(l.attr)}</span> ${esc(l.op.replace("_", " "))} <span class="muted">${esc(val(l.exp))}</span> → <b>${esc(val(act))}</b></span></div>`;
-  };
-  return `<div class="grid2">
+  const plain = [
+    "It reads text written by people outside the company",
+    "Those people reach it by email",
+    "Its background knowledge includes old emails and chats",
+    "It can send messages out",
+    "It can read customer records",
+    "Those records are confidential",
+    "They include personal data",
+    "It acts on its own, with no person approving",
+  ];
+  return say(`AEGIS runs the answers through a fixed set of <b>${D.counts.evals} rules</b>. Each rule describes a risky combination. When every part of a rule is true, the rule <b>lights up</b> and flags a known type of attack. No AI is used here, so <b>the same answers always give the same result</b>.`) + `<div class="grid2">
     <div style="display:grid;gap:10px;min-width:0">
-      <p>AEGIS checks <b>${D.counts.evals}</b> rules from the signed set against these answers. <b id="firedN">0</b> fire. No language model takes part: the same answers always give the same result.</p>
-      <div class="rules" id="rules">${D.allRules.map(([id, r]) => `<span class="rule" data-r="${r}" title="${esc(D.rules[id] || id)}">${esc(id)}</span>`).join("")}</div>
+      <p><b id="firedN">0</b> of ${D.counts.evals} rules light up for this assistant.</p>
+      <div class="rules" id="rules" aria-label="Each box is one rule">${D.allRules.map(([id, r]) => `<span class="rule" data-r="${r}" title="${esc(D.rules[id] || id)}">${esc(id)}</span>`).join("")}</div>
       <button class="btn" id="replay" type="button" style="justify-self:start">Run again</button>
     </div>
     <div style="display:grid;gap:10px;min-width:0">
-      <div class="eyebrow">Why ${esc(t.rule)} fired</div>
-      <h3>${esc(t.title)}</h3>
-      <div class="trace">${t.leaves.map(leaf).join("")}</div>
-      <p class="hint">Every condition is stored with the result, so a reviewer can trace any finding back to the answer that caused it.</p>
+      <div class="eyebrow">Example: why one rule lit up</div>
+      <h3>${esc(D.trace.title)}</h3>
+      <div class="trace">${plain.map((p) => `<div class="row"><span class="tick" aria-label="true">✓</span><span>${esc(p)}</span></div>`).join("")}</div>
+      <p class="hint">Every finding shows exactly which answers caused it, so anyone can check the reasoning.</p>
     </div></div>`;
 }
 function animateRules() {
@@ -234,54 +259,61 @@ function animateRules() {
   });
 }
 
+function verdictBox(r, label) {
+  const v = verdict(r);
+  return `<div class="verdict v-${v.v}"><div><div class="eyebrow">${label}</div><div class="big">${VERDICT[v.v]}</div></div>
+    <div style="display:grid;gap:2px;min-width:0"><b>${MEANS[v.v]}</b><span>${v.reasons.map(esc).join("<br>")}</span></div></div>`;
+}
+
 function step3() {
-  const r = residuals(), v = verdict(r);
-  const list = D.techniques.slice(0, 10);
-  return `<div class="verdict v-${v.v}"><div><div class="eyebrow">Decision</div><div class="big">${VERDICT[v.v]}</div></div>
-      <div style="display:grid;gap:2px;min-width:0"><span>${v.reasons.map(esc).join("<br>")}</span>
-      <span class="hint">${D.counts.applies} ATLAS techniques apply, ${D.counts.undetermined} need one more answer. Rating: ${esc(D.score.rating)}.</span></div></div>
-    <div><div class="eyebrow" style="margin-bottom:6px">Techniques, highest remaining risk first (top 10 of ${D.counts.total})</div>
+  const r = residuals();
+  const list = D.techniques.slice(0, 8);
+  return say(`AEGIS found <b>${D.counts.total} ways</b> this assistant could be attacked. Each gets a <b>risk score from 0 to 50</b>. Anything at <b>${BLOCKER} or above</b> is too risky to launch, so the answer is <b>No-go</b>. Click a risk to read why it applies.`)
+    + verdictBox(r, "Decision") + `
+    <div><div class="eyebrow" style="margin-bottom:6px">Biggest risks first (top 8 of ${D.counts.total})</div>
     ${list.map((t, i) => `<details class="tech" ${i === 0 ? "open" : ""}><summary>
-        <span><span class="mono muted">${esc(t.id)}</span> ${esc(t.name)} <span class="pill ${t.status}">${t.status}</span></span>
+        <span>${esc(t.name)} <span class="pill ${t.status}">${t.status === "applies" ? "risk found" : "needs one answer"}</span></span>
         <span class="bar" aria-hidden="true"><i style="width:${Math.min(100, (r[t.id] / 50) * 100)}%"></i></span>
-        <span class="num" aria-label="residual ${r[t.id]}">${r[t.id]}</span></summary>
-        <div class="body"><p>${esc(t.why)}</p><span class="hint">Rules ${t.rules.map(esc).join(", ")} · ${t.tactics.map((x) => esc(tactic[x] || x)).join(", ")} · ATLAS maturity: ${esc(t.maturity)}</span></div></details>`).join("")}
-    </div>
-    <div><div class="eyebrow" style="margin-bottom:6px">Open question that would settle a technique</div>
-      <p>${esc(D.questions[0].asset)}: <i>${esc(D.questions[0].q)}</i> <span class="hint">(${D.questions[0].techs.map(esc).join(", ")})</span></p></div>`;
+        <span class="num" aria-label="risk score ${r[t.id]}">${r[t.id]}</span></summary>
+        <div class="body"><p>${esc(t.why)}</p><span class="hint">Attack stage: ${t.tactics.map((x) => esc(tactic[x] || x)).join(", ")} · ATLAS ID ${esc(t.id)}</span></div></details>`).join("")}
+    </div>`;
 }
 
 function step4() {
-  const r = residuals(), v = verdict(r);
-  return `<p>AEGIS ranks ATLAS mitigations by how much risk each removes on this system. Mark a control as implemented to see the effect.</p>
-    <div class="verdict v-${v.v}"><div><div class="eyebrow">Decision now</div><div class="big">${VERDICT[v.v]}</div></div><span class="num">Sum of residuals ${total(r)}</span></div>
+  const r = residuals();
+  return say(`AEGIS lists the fixes that remove the most risk, best first. <b>Click "Mark as done" on the first one</b> and watch the decision change.`)
+    + verdictBox(r, "Decision now") + `
     <div>${D.fixes.map((f, i) => `<div class="fix ${applied.has(f.id) ? "on" : ""}">
-      <div style="display:grid;gap:3px;min-width:0"><span><span class="mono muted">${i + 1}. ${esc(f.id)}</span> <b>${esc(f.name)}</b></span>
-        <span class="gain">removes ${f.gain} risk points · covers ${f.covers} techniques${f.blockers ? ` · clears ${f.blockers} blocker` : ""}</span>
-        <span class="hint">${esc(f.desc)}</span></div>
-      <button class="btn" type="button" data-fix="${esc(f.id)}" aria-pressed="${applied.has(f.id)}">${applied.has(f.id) ? "Implemented ✓" : "Mark implemented"}</button></div>`).join("")}</div>`;
+      <div style="display:grid;gap:3px;min-width:0"><b>${i + 1}. ${esc(FIX[f.id] || f.name)}</b>
+        <span class="gain">lowers risk on ${f.covers} attacks${f.blockers ? " · removes the launch blocker" : ""}</span>
+        <span class="hint">ATLAS name: ${esc(f.name)}</span></div>
+      <button class="btn" type="button" data-fix="${esc(f.id)}" aria-pressed="${applied.has(f.id)}">${applied.has(f.id) ? "Done ✓" : "Mark as done"}</button></div>`).join("")}</div>`;
 }
 
 function step5() {
   const r = residuals(), v = verdict(r);
   const before = Object.fromEntries(D.techniques.map((t) => [t.id, t.residual]));
   const v0 = verdict(before);
+  const down = D.techniques.filter((t) => r[t.id] < before[t.id]).length;
   const cols = ORDER.filter((id) => tactic[id]).map((id) => [id, D.techniques.filter((t) => t.tactics.includes(id)).sort((a, b) => r[b.id] - r[a.id])]).filter(([, ts]) => ts.length);
-  return `<div class="kpis">
-      <div class="kpi"><div class="v" style="color:var(--${v0.v === "no_go" ? "nogo" : "cond"})">${VERDICT[v0.v]}</div><div class="l">before</div></div>
-      <div class="kpi"><div class="v" style="color:var(--${v.v === "no_go" ? "nogo" : v.v === "go" ? "go" : "cond"})">${VERDICT[v.v]}</div><div class="l">after ${applied.size} control${applied.size === 1 ? "" : "s"}</div></div>
-      <div class="kpi"><div class="v num">${total(before)} → ${total(r)}</div><div class="l">sum of residuals, ${D.techniques.length} techniques</div></div>
-      <div class="kpi"><div class="v num">${D.techniques.filter((t) => r[t.id] < before[t.id]).length}</div><div class="l">techniques reduced</div></div>
+  const color = (x) => `var(--${x === "no_go" ? "nogo" : x === "go" ? "go" : "cond"})`;
+  return say(applied.size
+      ? `One fix lowered the risk on <b>${down} attacks</b> and moved the decision from <b>${VERDICT[v0.v]}</b> to <b>${VERDICT[v.v]}</b>. The map below shows every risk, grouped by the stage of an attack. Darker means riskier; a green border means a fix lowered it.`
+      : `Nothing is fixed yet. Go back one step and click "Mark as done" on the first fix to see this map change.`) + `
+    <div class="kpis">
+      <div class="kpi"><div class="v" style="color:${color(v0.v)}">${VERDICT[v0.v]}</div><div class="l">before</div></div>
+      <div class="kpi"><div class="v" style="color:${color(v.v)}">${VERDICT[v.v]}</div><div class="l">after ${applied.size} fix${applied.size === 1 ? "" : "es"}</div></div>
+      <div class="kpi"><div class="v num">${total(before)} → ${total(r)}</div><div class="l">total risk, all ${D.techniques.length} attacks</div></div>
+      <div class="kpi"><div class="v num">${down}</div><div class="l">attacks made less risky</div></div>
     </div>
-    ${applied.size ? "" : `<p class="hint">No control marked yet. Go back one step and mark one to see the heatmap change.</p>`}
-    <div class="scroll"><div class="heat" role="table" aria-label="Heatmap by ATLAS tactic">${cols.map(([id, ts]) => `<div class="col" role="rowgroup"><h4>${esc(tactic[id])}</h4>
+    <div class="scroll"><div class="heat" role="table" aria-label="Risk map by attack stage">${cols.map(([id, ts]) => `<div class="col" role="rowgroup"><h4>${esc(tactic[id])}</h4>
       ${ts.map((t) => `<div class="cell ${r[t.id] < before[t.id] ? "defended" : ""}" role="cell" style="background:${shade(r[t.id])};color:${ink(r[t.id])}" title="${esc(t.name)}">${esc(t.id.replace("AML.", ""))}<b>${r[t.id]}${r[t.id] < before[t.id] ? ` ↓ from ${before[t.id]}` : ""}</b></div>`).join("")}</div>`).join("")}</div></div>
-    <div class="legend"><span>Residual:</span>${[[0, "0"], [5, "1–9"], [15, "10–19"], [25, "20–29"], [35, "30–39"], [45, "40+ blocker"]].map(([x, l]) => `<span><span class="sw" style="background:${shade(x)}"></span>${l}</span>`).join("")}<span><span class="sw" style="border:2px solid var(--def)"></span>reduced by a control</span></div>
-    <div><div class="eyebrow" style="margin-bottom:6px">What AEGIS hands over</div><div class="outs">
-      <div class="out"><b>Audit report (PDF)</b><span class="muted">Decision, techniques, controls, evidence and versions of rules and ATLAS used.</span></div>
-      <div class="out"><b>CSV export</b><span class="muted">Every row for spreadsheets, safe against formula injection.</span></div>
-      <div class="out"><b>ATLAS Navigator layer</b><span class="muted">Layer format 4.5, opens in the ATLAS Navigator.</span></div>
-      <div class="out"><b>Audit log</b><span class="muted">Append-only record of every change, who made it and when.</span></div>
+    <div class="legend"><span>Risk score:</span>${[[0, "none"], [5, "1–9"], [15, "10–19"], [25, "20–29"], [35, "30–39"], [45, "40+ blocks launch"]].map(([x, l]) => `<span><span class="sw" style="background:${shade(x)}"></span>${l}</span>`).join("")}<span><span class="sw" style="border:2px solid var(--def)"></span>lowered by a fix</span></div>
+    <div><div class="eyebrow" style="margin-bottom:6px">What the team gets at the end</div><div class="outs">
+      <div class="out"><b>Report for auditors (PDF)</b><span class="muted">The decision, every risk, every fix and the proof behind it.</span></div>
+      <div class="out"><b>Spreadsheet export</b><span class="muted">Every finding as rows, ready for Excel.</span></div>
+      <div class="out"><b>MITRE ATLAS map</b><span class="muted">Opens in MITRE's own viewer, which security teams already use.</span></div>
+      <div class="out"><b>Change history</b><span class="muted">Who changed what and when. Entries can never be edited or deleted.</span></div>
     </div></div>`;
 }
 
