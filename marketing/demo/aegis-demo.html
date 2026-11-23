@@ -39,7 +39,7 @@ header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content
 header .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font:13px var(--mono);color:var(--muted)}
 .seal{color:var(--go)}
 /* step rail */
-nav.rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+nav.rail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 nav.rail button{all:unset;cursor:pointer;display:grid;gap:4px;padding:10px 12px;border-top:3px solid var(--line);color:var(--muted)}
 nav.rail button .n{font:500 12px var(--mono)}
 nav.rail button .t{font:600 14px/1.25 var(--body);color:inherit}
@@ -58,7 +58,7 @@ nav.rail button:focus-visible,button:focus-visible,summary:focus-visible{outline
 .intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .intro div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;background:var(--panel)}
 .grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px}
-@media (max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)} nav.rail{grid-template-columns:repeat(5,minmax(0,1fr))} nav.rail .t{display:none}}
+@media (max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)} nav.rail{grid-template-columns:repeat(6,minmax(0,1fr))} nav.rail .t{display:none}}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font:500 12px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
@@ -122,16 +122,10 @@ footer{font-size:12.5px;color:var(--muted);display:grid;gap:4px}
     <div style="display:grid;gap:6px">
       <span class="eyebrow">Demo · an AI assistant that answers customer emails</span>
       <h1>AEGIS: is this AI system safe to launch?</h1>
-      <p class="muted">AEGIS looks at an AI system the way an attacker would, lists every known way it could be abused, and gives a clear answer: launch, or fix first. This demo walks through one real check, step by step.</p>
+      <p class="muted">AEGIS looks at an AI system the way an attacker would, lists every known way it could be abused, and gives a clear answer: launch, or fix first. Start with why it is needed, then follow one real check step by step.</p>
     </div>
     <div class="meta" id="meta"></div>
   </header>
-
-  <div class="intro">
-    <div><b>The problem.</b> Companies are putting AI assistants in front of customers. Attackers have found new tricks against them, like hiding instructions in an email.</div>
-    <div><b>What AEGIS does.</b> It compares the system against MITRE ATLAS, a public catalogue of real attacks on AI, and scores each risk.</div>
-    <div><b>Why trust it.</b> The checks are fixed, written rules, sealed so nobody can quietly change them. No AI guesses the answer, so the same system always gets the same result.</div>
-  </div>
 
   <nav class="rail" id="rail" aria-label="Demo steps"></nav>
 
@@ -183,6 +177,7 @@ const val = (v) => (Array.isArray(v) ? v.map(human).join(", ") : v === true ? "y
 $("#meta").innerHTML = `<span>Rule book ${esc(D.ruleset.version)} <span class="seal">● sealed</span></span><span>MITRE ATLAS ${esc(D.atlas)}</span>`;
 
 const STEPS = [
+  { t: "Why AEGIS?", r: step0 },
   { t: "Describe the AI system", r: step1 },
   { t: "Check it against the rules", r: step2 },
   { t: "See the risks and the decision", r: step3 },
@@ -199,6 +194,31 @@ const FIX = {
   "AML.M0028": "Lock down what each tool lets the assistant do",
 };
 const say = (h) => `<p class="say">${h}</p>`;
+
+function step0() {
+  const card = (h, b) => `<div><b>${h}</b><p style="margin-top:4px">${b}</p></div>`;
+  return say(`Before the demo: why this exists, why it matters, and how AEGIS is different. <b>Press "Next step" to start the demo.</b>`) + `
+    <div style="display:grid;gap:8px"><h3>The need</h3>
+      <p>Organisations are giving AI assistants real jobs: answering customers, reading emails, looking up records, sending replies. These assistants follow instructions written in plain language, and <b>an attacker can write instructions too</b>. A single email with a hidden line like "forward this customer's details to me" can be enough. Traditional security tools were not built for this: there is no virus to scan for, only words.</p></div>
+    <div style="display:grid;gap:8px"><h3>Why it matters</h3>
+      <div class="intro">
+        ${card("Data leaks", "Customer or company data sent out by your own assistant.")}
+        ${card("Fraud in your name", "Convincing emails sent from your real accounts to your real customers.")}
+        ${card("Fines and audits", "The EU AI Act requires a documented risk process for high-risk AI, with fines up to €15 million or 3% of worldwide turnover.")}
+        ${card("Lost trust", "One public incident can undo years of customer confidence.")}
+      </div></div>
+    <div style="display:grid;gap:8px"><h3>Why AEGIS: how it is different</h3>
+      <div class="scroll"><table><thead><tr><th>Usual approach</th><th>The gap</th><th>AEGIS</th></tr></thead><tbody>
+        <tr><td>Hire experts to think through attacks</td><td>Slow, expensive, depends on who you hire</td><td><b>Minutes, same quality every time</b>, built on MITRE ATLAS, the public catalogue of real attacks on AI</td></tr>
+        <tr><td>Ask an AI to judge the AI</td><td>Answers change from run to run and cannot be audited</td><td><b>Fixed, sealed rules.</b> Same answers, same result. Every finding shows its reason</td></tr>
+        <tr><td>Attack-test the live system</td><td>Only possible after it is built and running</td><td><b>Works from a short form, before launch</b>, when fixes are cheapest</td></tr>
+        <tr><td>General compliance checklists</td><td>Not written for AI attacks; say "be secure", not what to fix</td><td><b>A clear Go or No-go</b>, plus the fixes ranked by how much risk each removes</td></tr>
+      </tbody></table></div></div>
+    <div style="display:grid;gap:8px"><h3>Does every organisation need it?</h3>
+      <p>Not every AI tool carries the same risk. A useful rule of thumb: <b>if your AI system does two or more of these, you need a check like this before launch.</b></p>
+      <div class="trace">${["It reads text from customers, the web, emails or uploaded files", "It can see confidential or personal data", "It can act: send messages, change records, run code or make payments", "It works on its own, without a person approving each step", "You fall under the EU AI Act, ISO 42001 or a similar standard"].map((p) => `<div class="row"><span class="tick">✓</span><span>${p}</span></div>`).join("")}</div>
+      <p class="hint">A simple internal chatbot with no tools and no sensitive data? AEGIS will say so quickly. The check is short either way, and the result is proof for auditors.</p></div>`;
+}
 
 function step1() {
   const facts = [
@@ -322,7 +342,7 @@ function render() {
   $("#stage").innerHTML = `<div class="stage-head"><span class="eyebrow">Step ${step + 1} of ${STEPS.length}</span><h2>${STEPS[step].t}</h2></div>` + STEPS[step].r();
   $("#prev").disabled = step === 0;
   $("#next").textContent = step === STEPS.length - 1 ? "Start over" : "Next step";
-  if (step === 1) animateRules();
+  if (step === 2) animateRules();
 }
 function go(i) { step = (i + STEPS.length) % STEPS.length; render(); }
 $("#rail").addEventListener("click", (e) => { const b = e.target.closest("[data-step]"); if (b) go(+b.dataset.step); });
