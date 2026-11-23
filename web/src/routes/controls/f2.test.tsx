@@ -170,7 +170,7 @@ test("heatmap: asset scope reads asset_id and shows status and residual", async 
   });
   await screen.findByRole("button", { name: /AML.T0002/ });
   await userEvent.selectOptions(screen.getByLabelText("Scope"), "a1");
-  expect(await screen.findByRole("button", { name: "AML.T0002 Exfil: Applies, residual 22, defended" })).toBeInTheDocument();
+  expect(await screen.findByRole("button", { name: "T0002 R22 · D. AML.T0002 Exfil: Applies, residual 22, defended" })).toBeInTheDocument();
   expect(calls.some((c) => c.url.pathname === "/api/v1/heatmap" && c.url.searchParams.get("asset_id") === "a1")).toBe(true);
 });
 

@@ -150,13 +150,16 @@ function Matrix({ h, selected, onSelect }: { h: Schemas["Heatmap"]; selected: st
                   const y = HEAD + ri * (H + GAP);
                   const key = `${t.id}-${c.technique_id}`;
                   const isSel = c.technique_id === selected;
+                  const line2 = org ? `R${c.max_residual ?? 0} · ${c.applies ?? 0} apply${def ? ` · D${c.defended}` : ""}` : `R${c.residual ?? 0}${def ? " · D" : ""}`;
+                  // WCAG 2.5.3: the accessible name starts with the visible text.
+                  const shown = `${c.technique_id.replace("AML.", "")}${on ? ` ${line2}` : ""}`;
                   return (
                     <g
                       key={key}
                       role="button"
                       tabIndex={0}
                       aria-pressed={isSel}
-                      aria-label={describe(c, org)}
+                      aria-label={`${shown}. ${describe(c, org)}`}
                       onClick={() => onSelect(isSel ? null : c.technique_id)}
                       onKeyDown={(e) => {
                         if (e.key === "Enter" || e.key === " ") {
@@ -183,7 +186,7 @@ function Matrix({ h, selected, onSelect }: { h: Schemas["Heatmap"]; selected: st
                       </text>
                       {on ? (
                         <text x={x0 + 5} y={y + 29} fontSize="10" fill={text}>
-                          {org ? `R${c.max_residual ?? 0} · ${c.applies ?? 0} apply${def ? ` · D${c.defended}` : ""}` : `R${c.residual ?? 0}${def ? " · D" : ""}`}
+                          {` ${line2}`}
                         </text>
                       ) : null}
                     </g>
