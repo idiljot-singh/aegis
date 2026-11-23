@@ -55,7 +55,7 @@ function Links({ asset }: { asset: Schemas["Asset"] }) {
   const canWrite = usePermitted("assets:write");
   const out = useQuery({ queryKey: ["links", asset.id, "outgoing"], queryFn: () => api.get("/api/v1/assets/{id}/links", { params: { id: asset.id }, query: { direction: "outgoing", limit: 200 } }) });
   const inc = useQuery({ queryKey: ["links", asset.id, "incoming"], queryFn: () => api.get("/api/v1/assets/{id}/links", { params: { id: asset.id }, query: { direction: "incoming", limit: 200 } }) });
-  const options = (vocab.data?.links ?? []).filter((l) => l.from === asset.type).flatMap((l) => l.to.map((t) => ({ rel: l.rel, to: t })));
+  const options = (vocab.data?.links ?? []).filter((l) => l.from === asset.type).map((l) => ({ rel: l.rel, to: l.to }));
   const [choice, setChoice] = useState("");
   const [target, setTarget] = useState("");
   const [rel, toType] = (choice || options[0] ? (choice || `${options[0]?.rel}|${options[0]?.to}`) : "|").split("|");

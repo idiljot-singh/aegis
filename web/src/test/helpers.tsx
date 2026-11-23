@@ -53,7 +53,7 @@ export function renderApp(path: string, routes: Routes) {
 export const VOCAB = {
   version: 1,
   asset_types: { agent: { label: "AI agent", description: "d" }, model: { label: "AI model", description: "d" } },
-  links: [{ from: "agent", rel: "uses", to: ["model"] }],
+  links: [{ from: "agent", rel: "uses", to: "model" }],
   value_sets: { capability: { shell_exec: { label: "Run shell commands", description: "d" }, file_read: { label: "Read files", description: "d" } } },
   attributes: {
     internet_exposed: { type: "bool", applies_to: ["agent"], label: "Reachable", question: "Can it be reached from the internet?" },

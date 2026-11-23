@@ -1248,7 +1248,7 @@ Every authenticated route can also return `401 unauthenticated`, `403 forbidden`
 
 | Method and path | Perm | Request | Response |
 |---|---|---|---|
-| `GET /api/v1/vocabulary` | `assets:read` | — | `200` `Vocabulary::to_api()`: `{ version, asset_types, links, value_sets, attributes }` as in `rules/vocabulary.yaml` |
+| `GET /api/v1/vocabulary` | `assets:read` | — | `200` `Vocabulary::to_api()`: `{ version, asset_types, links, value_sets, attributes }` as in `rules/vocabulary.yaml`, except `links` has one `{ from, rel, to }` entry per triple (`to` a single type) |
 | `GET /api/v1/rule-set` | `assessments:read` | — | `200 { id, version, title, bundle_sha256, atlas_release, vocabulary_version, signed, signoff: { approved_by, approved_on, review_sheet } \| null }` |
 | `GET /api/v1/rule-set/rules` | `assessments:read` | `?technique_id&applies_to&cursor&limit` | `200 Page<{ id, title, status, applies_to[], when, techniques[], severity, rationale, references[] }>` by ID (current compiled rules) |
 | `GET /api/v1/atlas/releases` | `atlas:read` | — | `200 { items: [{ release, format_version, modified, sha256, current }] }` |

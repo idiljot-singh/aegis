@@ -20,7 +20,7 @@ export interface VocabAttribute {
 export interface Vocabulary {
   version: number;
   asset_types: Record<string, LabelledValue>;
-  links: { from: string; rel: string; to: string[] }[];
+  links: { from: string; rel: string; to: string }[]; // one entry per (from, rel, to), as the API sends it
   value_sets: Record<string, Record<string, LabelledValue>>;
   attributes: Record<string, VocabAttribute>;
 }

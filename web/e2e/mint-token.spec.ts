@@ -1,6 +1,7 @@
-// Dev-stack helper, not part of the exit test: signs in as the analyst and prints a 1-day API token for AEGIS_E2E_TOKEN.
+// Dev-stack helper, not part of the exit test: signs in as the analyst and writes a 1-day API token for AEGIS_E2E_TOKEN to test-results/e2e-token.
 // Run: AEGIS_E2E_MINT=1 npx playwright test mint-token
 import { expect, test } from "@playwright/test";
+import { writeFile } from "node:fs/promises";
 
 test("mint token", async ({ page }) => {
   test.skip(!process.env.AEGIS_E2E_MINT, "set AEGIS_E2E_MINT=1 to mint a token");
@@ -16,5 +17,5 @@ test("mint token", async ({ page }) => {
     data: { name: `e2e-${Date.now()}`, scopes: ["assets:write"], expires_in_days: 1 },
   });
   expect(r.status()).toBe(201);
-  console.log("AEGIS_E2E_TOKEN=" + (await r.json()).token);
+  await writeFile("test-results/e2e-token", (await r.json()).secret); // gitignored; read into AEGIS_E2E_TOKEN
 });

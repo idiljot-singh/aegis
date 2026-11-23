@@ -51,10 +51,10 @@ test("analyst runs the core workflow", async ({ page, request }) => {
   await answer(/Where is it used/, "production");
   await answer(/Who runs it and where/, "provider_managed");
   await answer(/reached from the public internet/, "false");
-  await answer(/How sensitive/, "confidential");
-  await answer(/personal data/i, "true");
+  await answer(/most sensitive information/, "confidential");
+  await answer(/identifiable people/, "true");
   await answer(/autonomy|independently|on its own/i, "autonomous");
-  await answer(/untrusted/i, "true");
+  await answer(/outside your organisation/, "true");
   await page.getByRole("button", { name: "Create asset" }).click();
   await expect(page.getByRole("heading", { level: 1, name: agent })).toBeVisible();
 
