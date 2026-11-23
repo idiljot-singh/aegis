@@ -122,8 +122,19 @@ test("analyst runs the core workflow", async ({ page, request }) => {
   await firstTechnique.getByRole("button").first().click();
   await expect(firstTechnique.getByText(/R-\d{4}/).first()).toBeVisible();
 
+  // Heatmap for this agent before any control is in place: nothing defended.
+  const profileUrl = page.url();
+  const defendedCells = async () => {
+    await page.getByRole("link", { name: "Heatmap" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Heatmap" })).toBeVisible();
+    await page.getByLabel("Scope").selectOption({ label: agent });
+    await expect(page.getByRole("button", { name: /Applies/ }).first()).toBeVisible();
+    return page.getByRole("button", { name: /, defended$/ }).count();
+  };
+  expect(await defendedCells()).toBe(0);
+  await page.goto(profileUrl);
+
   // 4. Top fix control: add a link as evidence, mark implemented.
-  const techniqueId = (await firstTechnique.getAttribute("id"))!.replace("tech-", "");
   await page.locator('#fix-first a[href^="/controls/"]').first().click();
   await page.getByRole("button", { name: "Add link", exact: true }).click();
   await page.getByLabel("Title").fill("Pipeline run");
@@ -133,11 +144,8 @@ test("analyst runs the core workflow", async ({ page, request }) => {
   await page.getByRole("button", { name: "Mark implemented" }).click();
   await expect(page.getByText(/implemented/i).first()).toBeVisible();
 
-  // 5. Heatmap: a defended technique cell with count 1.
-  await page.getByRole("link", { name: "Heatmap" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Heatmap" })).toBeVisible();
-  await expect(page.getByText(/defended/i).first()).toBeVisible();
-  void techniqueId;
+  // 5. Heatmap changed: the agent now has defended technique cells.
+  expect(await defendedCells()).toBeGreaterThan(0);
 
   // 6. Reports: organisation PDF starts with %PDF-.
   await page.getByRole("link", { name: "Reports" }).click();

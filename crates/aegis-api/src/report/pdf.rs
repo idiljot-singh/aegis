@@ -177,6 +177,7 @@ impl Pages {
 fn row(p: &mut Pages, cells: &[Vec<Vec<u8>>], col_w: f32, bold: bool) {
     let n = cells.iter().map(Vec::len).max().unwrap_or(1);
     for line in 0..n {
+        p.room(LEAD); // a row taller than a page continues on the next one
         for (i, c) in cells.iter().enumerate() {
             if let Some(l) = c.get(line) {
                 p.text(M + i as f32 * col_w + PAD, l, BODY, bold);
@@ -358,6 +359,32 @@ mod tests {
             "/Image",
         ] {
             assert!(!s.contains(bad), "{bad}");
+        }
+    }
+
+    #[test]
+    fn tall_row_stays_on_the_page() {
+        let r = Report {
+            kind: "k".into(),
+            generated_at: "t".into(),
+            blocks: vec![Block::Table(Table {
+                header: vec!["A".into(), "B".into(), "C".into(), "D".into()],
+                rows: vec![vec![
+                    "word ".repeat(2000),
+                    "x".into(),
+                    "y".into(),
+                    "z".into(),
+                ]],
+            })],
+        };
+        let s = String::from_utf8_lossy(&render(&r)).into_owned();
+        assert!(s.matches("/Type /Page ").count() > 1);
+        for l in s
+            .lines()
+            .filter(|l| l.starts_with(&format!("BT /F1 {BODY} Tf")))
+        {
+            let y: f32 = l.split(' ').nth(5).unwrap().parse().unwrap();
+            assert!(y >= M, "{l}");
         }
     }
 
