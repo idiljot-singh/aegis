@@ -15,7 +15,12 @@ for f in STATUS.md $(find docs -name '*.md'); do
   if grep -q '```mermaid' "$f"; then
     mkdir -p "$tmp/$(dirname "$f")"
     src="$tmp/$f"
-    PUPPETEER_SKIP_DOWNLOAD=1 npx -y @mermaid-js/mermaid-cli@11.4.2 -q -p "$tmp/puppeteer.json" -i "$f" -o "$src" -e png -s 2
+    # Headless Chrome flakes now and then (screenshot timeout, profile lock); try three times.
+    for try in 1 2 3; do
+      PUPPETEER_SKIP_DOWNLOAD=1 npx -y @mermaid-js/mermaid-cli@11.4.2 -q -p "$tmp/puppeteer.json" -i "$f" -o "$src" -e png -s 2 && break
+      [ "$try" = 3 ] && exit 1
+      echo "retry $f" >&2
+    done
   fi
   pandoc "$src" -f gfm -t docx --toc --resource-path="$(dirname "$src")${PATHSEP:-;}$(dirname "$f")" -o "$d/$(basename "$f" .md).docx"
 done
