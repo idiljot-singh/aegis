@@ -2,7 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderApp } from "@/test/helpers";
-import { VerdictBadge, AgeBadge } from "@/components/badges";
+import { VerdictBadge, AgeBadge, ProvenanceBadge } from "@/components/badges";
 import { LineChart, StackedBar } from "@/components/charts/charts";
 import { PlainText } from "@/components/common";
 
@@ -134,4 +134,40 @@ test("badges carry words, charts have a table alternative, ATLAS text is text", 
   expect(screen.getByText("n/a")).toBeInTheDocument();
   expect(screen.getByText("<b>bold</b>")).toBeInTheDocument();
   expect(screen.getByRole("img", { name: /Verdicts: Go 2/ })).toBeInTheDocument();
+});
+
+test("import review queue: grouped, current vs imported, notes as text, confirm selected", async () => {
+  const P = (seq: number, op: string, payload: unknown, extra: object = {}) => ({ id: `p${seq}`, seq, op, payload, status: "new", notes: [], ...extra });
+  const RUN = {
+    id: "r1", kind: "mcp_config", file_name: "<b>.mcp.json</b>", file_sha256: "ab".repeat(32), file_size: 120, notes: [], created_at: "2026-11-24T10:00:00Z", proposal_count: 3, open_count: 3,
+    proposals: [
+      P(1, "create_asset", { type: "mcp_server", name: "local-shell", description: "<script>alert(1)</script>" }, { notes: [{ code: "secret_found", key: "env.TOKEN" }] }),
+      P(2, "set_attribute", { asset: { seq: 1 }, name: "transport", value: "stdio" }, { current_value: null }),
+      P(3, "add_link", { from: "target", rel: "uses", to: { seq: 1 } }),
+    ],
+  };
+  const calls = renderApp("/imports/r1", {
+    "GET /api/v1/imports/r1": RUN,
+    "POST /api/v1/imports/r1/decide": { proposals: [], reassessed: ["a1"] },
+  });
+  expect(await screen.findByRole("heading", { name: "Review: <b>.mcp.json</b>" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "local-shell" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Target asset" })).toBeInTheDocument();
+  expect(screen.getByText("Secret value found in env.TOKEN, not stored")).toBeInTheDocument();
+  expect(screen.getByText("<script>alert(1)</script>")).toBeInTheDocument();
+  expect(document.querySelector("script, b")).toBeNull();
+  expect(screen.getByText("Not set")).toBeInTheDocument();
+  expect(screen.getByText("stdio")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("checkbox", { name: "Select proposal 2" }));
+  await userEvent.click(screen.getByRole("button", { name: "Confirm selected" }));
+  expect(await screen.findByRole("status")).toHaveTextContent("1 asset re-assessed");
+  const post = calls.find((c) => c.method === "POST");
+  expect(JSON.parse(String(post?.init?.body))).toEqual({ confirm: ["p2"] });
+});
+
+test("provenance badge: imported file, short hash, full ref on focus", () => {
+  render(<ProvenanceBadge source="import" sourceRef={`a.json sha256:${"c".repeat(64)}`} at="2026-11-24T10:00:00Z" />);
+  const b = screen.getByLabelText(/^Imported from a\.json \(cccccccccccc\)/);
+  expect(b).toHaveAttribute("tabindex", "0");
+  expect(b.getAttribute("aria-label")).toContain(`sha256:${"c".repeat(64)}`);
 });
