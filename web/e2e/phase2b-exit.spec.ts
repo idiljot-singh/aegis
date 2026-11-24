@@ -1,9 +1,8 @@
 // Phase 2b exit test, browser form (handoff Part Z). Same stack and environment as phase2-exit.spec.ts.
 // Needs the signed capability catalogue (WP 2b.2b).
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { signIn } from "./sign-in";
 
-const USER = process.env.AEGIS_E2E_USER ?? "analyst@aegis.test";
-const PASSWORD = process.env.AEGIS_E2E_PASSWORD ?? "dev-only-password";
 const TOKEN = process.env.AEGIS_E2E_TOKEN ?? "";
 const RUN = Date.now().toString(36);
 const CANARY = `AEGIS-CANARY-${RUN}`;
@@ -29,7 +28,7 @@ async function applies(request: APIRequestContext, id: string): Promise<Set<stri
 
 async function importFile(page: Page, name: string, body: string) {
   await page.getByRole("button", { name: "Import file" }).click();
-  await page.getByLabel("File").setInputFiles({ name, mimeType: "application/json", buffer: Buffer.from(body) });
+  await page.getByLabel("File to import").setInputFiles({ name, mimeType: "application/json", buffer: Buffer.from(body) });
   await page.getByRole("button", { name: "Upload for review" }).click();
   await expect(page.getByRole("heading", { level: 1, name: `Review: ${name}` })).toBeVisible();
   await page.getByRole("button", { name: "Confirm all" }).click();
@@ -46,12 +45,7 @@ test("analyst imports an MCP config and a tools list", async ({ page, request })
   ).json()) as { id: string };
   const before = await applies(request, agent.id);
 
-  await page.goto("/");
-  await page.getByRole("link", { name: "Sign in" }).click();
-  await page.locator("#username").fill(USER);
-  await page.locator("#password").fill(PASSWORD);
-  await page.locator("#kc-login").click();
-  await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+  await signIn(page);
 
   // 1. MCP config on the agent.
   await page.goto(`/inventory/${agent.id}`);

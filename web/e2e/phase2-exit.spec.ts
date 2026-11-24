@@ -7,10 +7,9 @@
 //   AEGIS_E2E_PASSWORD   default dev-only-password (dev realm only)
 // Setup goes through the API with the token; everything else happens in the browser as the analyst.
 import { expect, test, type APIRequestContext } from "@playwright/test";
+import { signIn } from "./sign-in";
 import { readFile } from "node:fs/promises";
 
-const USER = process.env.AEGIS_E2E_USER ?? "analyst@aegis.test";
-const PASSWORD = process.env.AEGIS_E2E_PASSWORD ?? "dev-only-password";
 const TOKEN = process.env.AEGIS_E2E_TOKEN ?? "";
 const RUN = Date.now().toString(36);
 
@@ -77,13 +76,7 @@ test("analyst runs the core workflow", async ({ page, request }) => {
   const agent = `ra1-agent-${RUN}`;
 
   // 1. Sign in through Keycloak; the dashboard loads.
-  await page.goto("/");
-  await expect(page).toHaveURL(/sign-in/);
-  await page.getByRole("link", { name: "Sign in" }).click();
-  await page.locator("#username").fill(USER);
-  await page.locator("#password").fill(PASSWORD);
-  await page.locator("#kc-login").click();
-  await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+  await signIn(page);
 
   // 2. Inventory: new agent with the RA-1 facts, four links, assess.
   await page.getByRole("link", { name: "Inventory" }).click();

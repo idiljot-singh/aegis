@@ -1,9 +1,8 @@
 // Phase 2 gate: every stored free-text field carries a script payload; every screen shows it as text and runs nothing.
 // Needs the development stack (see phase2-exit.spec.ts). Signs in as the tenant admin (default analyst@aegis.test).
 import { expect, test } from "@playwright/test";
+import { signIn } from "./sign-in";
 
-const USER = process.env.AEGIS_E2E_USER ?? "analyst@aegis.test";
-const PASSWORD = process.env.AEGIS_E2E_PASSWORD ?? "dev-only-password";
 const RUN = Date.now().toString(36);
 const P = `<img src=x onerror="window.__xss=1"><script>window.__xss=1</script>"'>`;
 
@@ -18,12 +17,7 @@ test("stored payloads render as text on every screen", async ({ page }) => {
     void d.dismiss();
   });
 
-  await page.goto("/");
-  await page.getByRole("link", { name: "Sign in" }).click();
-  await page.locator("#username").fill(USER);
-  await page.locator("#password").fill(PASSWORD);
-  await page.locator("#kc-login").click();
-  await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+  await signIn(page);
 
   const csrf = (await (await page.request.get("/api/v1/session")).json()).csrf_token as string;
   const origin = new URL(page.url()).origin;

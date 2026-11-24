@@ -84,7 +84,7 @@ export function ImportForm({ targetAssetId }: { targetAssetId?: string }) {
       <p className="text-sm text-muted-foreground">
         A JSON file: an MCP configuration (<code>.mcp.json</code>), a <code>tools/list</code> reply, or an OAuth scope list. Nothing is changed until you confirm it. Secret values are never stored.
       </p>
-      <Field label="File" htmlFor="imp-file" error={local ?? fe.file}>
+      <Field label="File to import" htmlFor="imp-file" error={local ?? fe.file}>
         <input id="imp-file" type="file" accept=".json,application/json" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="block text-sm" />
       </Field>
       <Field label="Kind" htmlFor="imp-kind">

@@ -2,14 +2,10 @@
 // with at least one assessed asset and control (run phase2-exit.spec.ts first).
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { signIn } from "./sign-in";
 
 test("no WCAG 2.1 A/AA violations", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: "Sign in" }).click();
-  await page.locator("#username").fill(process.env.AEGIS_E2E_USER ?? "analyst@aegis.test");
-  await page.locator("#password").fill(process.env.AEGIS_E2E_PASSWORD ?? "dev-only-password");
-  await page.locator("#kc-login").click();
-  await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+  await signIn(page);
 
   const assets = (await (await page.request.get("/api/v1/assets?limit=1")).json()).items as {
     id: string;
