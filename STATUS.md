@@ -83,9 +83,9 @@ None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirme
 | WP | Work | Agent | Status | Notes |
 |---|---|---|---|---|
 | 2b.1 | Import model, review queue, limits | Architect | done | Inline by orchestrator 2026-11-24: `docs/architecture/phase-2b-handoff.md`, ADR 0031 (Proposed, owner to accept). Three kinds: mcp_config, tools_list, oauth_scopes; cloud CLI listings left to phase 5. Migration 0013, new crate aegis-scan |
-| 2b.2 | Tool/scope to capability catalogue | Curator | todo | |
+| 2b.2 | Tool/scope to capability catalogue | Curator | doing | Launched 2026-11-24 (Opus, worktree) |
 | 2b.2b | Catalogue review and user sign-off | Orchestrator + user | todo | |
-| 2b.3 | Parsers, `aegis-cli import`, `POST /imports` | Backend builders | todo | |
+| 2b.3 | Parsers, `aegis-cli import`, `POST /imports` | Backend builders | doing | Launched 2026-11-24, one builder for A+B+C (Opus, worktree) |
 | 2b.4 | Upload, review queue, provenance screens | Frontend builder | todo | |
 | 2b.5 | Gate | Security and QA | todo | |
 
