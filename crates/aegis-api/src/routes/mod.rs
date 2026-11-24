@@ -5,6 +5,7 @@ pub mod assets;
 pub mod auth_routes;
 pub mod catalog;
 pub mod controls;
+pub mod imports;
 pub mod reports;
 pub mod review;
 pub mod risk;

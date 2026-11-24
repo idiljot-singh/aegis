@@ -333,7 +333,7 @@ pub async fn decide(
     ignore: &[Uuid],
 ) -> Result<Decided, DbError> {
     let (target, file_name, sha): (Option<Uuid>, String, String) = sqlx::query_as(
-        "SELECT target_asset_id, file_name, file_sha256 FROM import_runs WHERE id = $1 FOR UPDATE",
+        "SELECT target_asset_id, file_name, file_sha256 FROM import_runs WHERE id = $1",
     )
     .bind(run_id)
     .fetch_one(tx.conn())

@@ -9,6 +9,7 @@ publish.workspace = true
 aegis-data.workspace = true
 aegis-db.workspace = true
 aegis-engine.workspace = true
+aegis-scan = { path = "../aegis-scan" }
 serde-saphyr.workspace = true
 aegis-net.workspace = true
 axum = { workspace = true, features = ["multipart"] }

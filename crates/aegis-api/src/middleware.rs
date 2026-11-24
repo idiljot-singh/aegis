@@ -290,6 +290,7 @@ async fn guard_inner(st: &AppState, req: &mut Request) -> Result<(), Response> {
             Some(("assess", ratelimit::ASSESS_TENANT))
         }
         "/api/v1/controls/{id}/evidence/file" => Some(("upload", ratelimit::UPLOAD_TENANT)),
+        "/api/v1/imports" if method == Method::POST => Some(("upload", ratelimit::UPLOAD_TENANT)),
         t if t.starts_with("/api/v1/reports/")
             || t.starts_with("/api/v1/exports/")
             || t == "/api/v1/audit-log/export.csv" =>

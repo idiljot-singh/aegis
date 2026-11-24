@@ -207,6 +207,11 @@ pub fn routes() -> Vec<Route> {
         r!(GET "/api/v1/exports/{kind}.csv" P(X::ReportsExport)),
         r!(GET "/api/v1/exports/navigator-layer.json" P(X::ReportsExport)),
         r!(GET "/api/v1/audit-log/export.csv" P(X::AuditRead)),
+        // Phase 2b (handoff Part A).
+        r!(POST "/api/v1/imports" P(X::AssetsWrite), body),
+        r!(GET "/api/v1/imports" P(X::AssetsRead)),
+        r!(GET "/api/v1/imports/{id}" P(X::AssetsRead)),
+        r!(POST "/api/v1/imports/{id}/decide" P(X::AssetsWrite), body),
     ]
 }
 
@@ -230,8 +235,8 @@ pub fn find_route(method: &Method, path: &str) -> Option<Route> {
 /// The axum router with every route and the middleware stack.
 pub fn router(state: AppState) -> Router {
     use routes::{
-        assets as a, auth_routes as au, catalog as c, controls as co, reports as rp, review as rv,
-        risk as rk, tenant as t,
+        assets as a, auth_routes as au, catalog as c, controls as co, imports as im, reports as rp,
+        review as rv, risk as rk, tenant as t,
     };
     let api = Router::new()
         .route("/healthz", get(au::healthz))
@@ -340,6 +345,14 @@ pub fn router(state: AppState) -> Router {
         .route("/api/v1/exports/{file}", get(rp::export_csv))
         .route("/api/v1/exports/navigator-layer.json", get(rp::navigator))
         .route("/api/v1/audit-log/export.csv", get(rp::audit_csv))
+        .route(
+            "/api/v1/imports",
+            post(im::create_import)
+                .layer(axum::extract::DefaultBodyLimit::disable())
+                .get(im::list_imports),
+        )
+        .route("/api/v1/imports/{id}", get(im::get_import))
+        .route("/api/v1/imports/{id}/decide", post(im::decide))
         .route_layer(axum::middleware::from_fn_with_state(
             state.clone(),
             middleware::guard,
@@ -360,6 +373,14 @@ pub async fn build(cfg: Config, eng: EngineHandle) -> Result<AppState, String> {
     // A6: invalid crosswalk files stop start-up; unsigned ones do not (ADR 0028).
     let cws = aegis_engine::crosswalk::bundled_crosswalks()
         .map_err(|e| format!("bundled crosswalks: {e}"))?;
+    // Phase 2b: an invalid catalogue stops start-up; an unsigned one only disables capabilities.
+    match aegis_scan::catalogue::bundled() {
+        Err(e) => return Err(format!("bundled capability catalogue: {}", e.join("; "))),
+        Ok(c) if !c.is_some_and(aegis_scan::Catalogue::signed) => {
+            tracing::warn!("capability catalogue is unsigned; imports propose no capabilities");
+        }
+        Ok(_) => {}
+    }
     for c in cws.iter().filter(|c| c.signoff.is_none()) {
         tracing::warn!(crosswalk = %c.id, version = %c.version,
             "crosswalk is unsigned; shown only with AEGIS_ALLOW_UNSIGNED_RULES=true");

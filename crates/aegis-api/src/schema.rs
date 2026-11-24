@@ -10,8 +10,8 @@ use utoipa::{OpenApi, ToSchema};
 use uuid::Uuid;
 
 use crate::routes::{
-    assets as a, auth_routes as au, catalog as c, controls as co, reports as rp, review as rv,
-    risk as rk, tenant as t,
+    assets as a, auth_routes as au, catalog as c, controls as co, imports as im, reports as rp,
+    review as rv, risk as rk, tenant as t,
 };
 
 #[derive(ToSchema)]
@@ -985,6 +985,95 @@ pub struct CoverageItem {
     pub mitigation_ids: Vec<String>,
 }
 
+/// POST /imports (phase 2b Part A).
+#[derive(ToSchema)]
+pub struct ImportUpload {
+    /// Strict JSON, 1 byte to 1 MiB.
+    #[schema(value_type = String, format = Binary)]
+    pub file: Vec<u8>,
+    /// uto (default), mcp_config, 	ools_list or oauth_scopes.
+    pub kind: Option<String>,
+    /// Agent (MCP config), mcp_server (tools list) or agent, tool or mcp_server (OAuth scopes).
+    pub target_asset_id: Option<Uuid>,
+    /// For a tools list without an mcp_server target.
+    pub server_name: Option<String>,
+    /// For an OAuth scope list: one of the catalogue's providers.
+    pub provider: Option<String>,
+}
+
+/// An import run. The file itself is never stored.
+#[derive(ToSchema)]
+pub struct ImportRun {
+    pub id: Uuid,
+    /// mcp_config, 	ools_list or oauth_scopes.
+    pub kind: String,
+    /// Untrusted text, show as plain text.
+    pub file_name: String,
+    pub file_sha256: String,
+    pub file_size: i32,
+    pub target_asset_id: Option<Uuid>,
+    /// [{ code }], for example catalogue_unsigned, 
+ot_mapped with item.
+    pub notes: Vec<Value>,
+    pub created_by_user_id: Option<Uuid>,
+    pub created_by_token_id: Option<Uuid>,
+    pub created_at: DateTime<Utc>,
+    pub proposal_count: i64,
+    pub open_count: i64,
+}
+
+/// One proposal. Payload asset references are "target" or { "seq": n }.
+#[derive(ToSchema)]
+pub struct ImportProposal {
+    pub id: Uuid,
+    pub seq: i32,
+    /// create_asset, set_attribute or dd_link.
+    pub op: String,
+    /// create_asset: { type, name, description, annotations }; set_attribute:
+    /// { asset, name, value }; dd_link: { from, rel, to }. Text is untrusted.
+    pub payload: Value,
+    pub parent_id: Option<Uuid>,
+    /// The existing asset it matched, or the asset created on confirm.
+    pub matched_asset_id: Option<Uuid>,
+    /// [{ code }]: 
+ot_mapped, secret_found with key, user_values_kept with alues,
+    /// several_matches.
+    pub notes: Vec<Value>,
+    /// 
+ew, confirmed or ignored.
+    pub status: String,
+    pub decided_by_user_id: Option<Uuid>,
+    pub decided_at: Option<DateTime<Utc>>,
+    /// set_attribute: the asset's current value of the fact.
+    pub current_value: Option<Value>,
+}
+
+/// A run (the fields of ImportRun) with its proposals in seq order.
+#[derive(ToSchema)]
+pub struct ImportDetail {
+    pub id: Uuid,
+    pub kind: String,
+    pub file_name: String,
+    pub file_sha256: String,
+    pub file_size: i32,
+    pub target_asset_id: Option<Uuid>,
+    pub notes: Vec<Value>,
+    pub created_by_user_id: Option<Uuid>,
+    pub created_by_token_id: Option<Uuid>,
+    pub created_at: DateTime<Utc>,
+    pub proposal_count: i64,
+    pub open_count: i64,
+    pub proposals: Vec<ImportProposal>,
+}
+
+/// POST /imports/{id}/decide result.
+#[derive(ToSchema)]
+pub struct ImportDecided {
+    pub proposals: Vec<ImportProposal>,
+    /// Assets re-assessed because of the change.
+    pub reassessed: Vec<Uuid>,
+}
+
 /// The document.
 #[derive(OpenApi)]
 #[openapi(
@@ -1072,6 +1161,10 @@ pub struct CoverageItem {
         rp::export_csv,
         rp::navigator,
         rp::audit_csv,
+        im::create_import,
+        im::list_imports,
+        im::get_import,
+        im::decide,
     ),
     components(schemas(crate::error::Problem, crate::error::FieldError))
 )]
