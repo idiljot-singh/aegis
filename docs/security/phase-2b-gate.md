@@ -23,6 +23,7 @@ Run inline by the orchestrator, 2026-11-24, against the phase 2b handoff Part G 
 | G2b-1 | Medium (test gap) | The exit test's "profile gains" check could never pass: the test agent had no untrusted input, which every agent rule on `effective_capabilities` needs. Hidden while the catalogue was unsigned. | Test agent gets `reads_untrusted_input` and `autonomy: autonomous` (found at 2b.2b). |
 | G2b-2 | Low (test gap) | No test for name and description truncation. | `long_strings_truncated` in `aegis-scan/tests/scan.rs`. |
 | G2b-3 | Low (CI gap) | The fuzz job ran only the engine targets. | New `fuzz-scan` job. |
+| G2b-4 | Low (CI red since 333cd5c) | `authz_matrix` used one session per role for all 82 operations; on a fast runner that passes the per-credential burst (60) and answers 429 where 403 is expected. Local runs were slow enough to pass. | Fresh session per operation (CI push run 45388957830 failed here; every other job, `fuzz-scan` smoke included, green). |
 
 ## Open
 

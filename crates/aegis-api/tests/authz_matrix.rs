@@ -276,13 +276,10 @@ async fn authorisation_matrix() {
         let r = call(Cred::None).await;
         assert_eq!(r.status, 401, "{method} {path} anonymous");
 
-        for (role, s) in &sessions {
-            let s = if *path == "/api/v1/auth/logout" {
-                let i = sessions.iter().position(|(r, _)| r == role).unwrap();
-                fx.session(t.id, &persons[i]).await
-            } else {
-                s.clone()
-            };
+        // A fresh session per operation: one session for all operations passes the
+        // per-credential burst (60) on a fast runner, and logout ends its session.
+        for (i, (role, _)) in sessions.iter().enumerate() {
+            let s = fx.session(t.id, &persons[i]).await;
             let r = call(Cred::Session(s)).await;
             if role_denies(*role, perm) {
                 assert_eq!(
