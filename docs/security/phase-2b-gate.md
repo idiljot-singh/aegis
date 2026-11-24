@@ -29,7 +29,7 @@ Run inline by the orchestrator, 2026-11-24, against the phase 2b handoff Part G 
 
 | ID | Item |
 |---|---|
-| O1 | `fuzz-scan` must run green in CI (smoke), then a 1-hour dispatch per target. The gate closes on both. |
+| O1 | Smoke done: CI push run 45395343899 green on every job, `fuzz-scan` 60 s per target included. Open: 1-hour dispatch run 45389001233 (started before G2b-4, so its `rust` job may fail; only the fuzz jobs count). The gate closes when its fuzz jobs pass. |
 | O2 | `phase2-exit.spec.ts` heatmap "defended" step flaked once (passed on re-run); likely re-score timing after "Mark implemented". |
 | O3 | Running all e2e specs back to back hits the sign-in rate limit; run them one by one. |
 | O4 | Catalogue providers hard-coded in the upload form (`ponytail:` comment). |
