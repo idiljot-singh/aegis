@@ -23,6 +23,7 @@ test("no WCAG 2.1 A/AA violations", async ({ page }) => {
     "/",
     "/inventory",
     "/inventory/new",
+    "/imports",
     `/inventory/${a}`,
     `/profile/${a}`,
     "/controls",
