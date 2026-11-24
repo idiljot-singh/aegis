@@ -343,7 +343,7 @@ impl OwnerDb {
     }
 
     /// B13: delete expired sessions and login attempts, and import runs older than 90 days
-    /// (phase 2b Part D; confirmed facts keep their source_ref). Returns (sessions, login
+    /// (phase 2b Part D; confirmed facts keep their `source_ref`). Returns (sessions, login
     /// attempts, import runs).
     pub async fn purge_expired(&self) -> Result<(u64, u64, u64), DbError> {
         let s = sqlx::query(

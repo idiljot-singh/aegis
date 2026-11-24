@@ -90,10 +90,16 @@ async fn phase2b_exit_and_canary() {
         .as_str()
         .unwrap()
         .to_owned();
-    send!(Req::new("POST", &format!("/api/v1/assets/{agent}/assessments")).cred(&s), 201);
+    send!(
+        Req::new("POST", &format!("/api/v1/assets/{agent}/assessments")).cred(&s),
+        201
+    );
     let mut before = BTreeSet::new();
     applies(
-        &send!(Req::new("GET", &format!("/api/v1/assets/{agent}/profile")).cred(&s), 200),
+        &send!(
+            Req::new("GET", &format!("/api/v1/assets/{agent}/profile")).cred(&s),
+            200
+        ),
         &mut before,
     );
 
@@ -106,7 +112,12 @@ async fn phase2b_exit_and_canary() {
         }}}}"#
     );
     let r = send!(
-        upload(&s, ".mcp.json", config.as_bytes(), &[("target_asset_id", &agent)]),
+        upload(
+            &s,
+            ".mcp.json",
+            config.as_bytes(),
+            &[("target_asset_id", &agent)]
+        ),
         201
     );
     let run1 = r["id"].as_str().unwrap().to_owned();
@@ -118,7 +129,9 @@ async fn phase2b_exit_and_canary() {
         .iter()
         .flat_map(|p| p["notes"].as_array().unwrap())
         .collect();
-    assert!(secret_notes.contains(&&json!({ "code": "secret_found", "key": "env.SHELL_API_TOKEN" })));
+    assert!(
+        secret_notes.contains(&&json!({ "code": "secret_found", "key": "env.SHELL_API_TOKEN" }))
+    );
     let d = send!(
         Req::new("POST", &format!("/api/v1/imports/{run1}/decide"))
             .cred(&s)
@@ -148,7 +161,12 @@ async fn phase2b_exit_and_canary() {
       {"name": "get_weather", "inputSchema": {"properties": {"city": {}}}}
     ]}}"#;
     let r = send!(
-        upload(&s, "local-shell.tools.json", tools, &[("target_asset_id", &shell)]),
+        upload(
+            &s,
+            "local-shell.tools.json",
+            tools,
+            &[("target_asset_id", &shell)]
+        ),
         201
     );
     let run2 = r["id"].as_str().unwrap().to_owned();
@@ -156,7 +174,10 @@ async fn phase2b_exit_and_canary() {
         .unwrap()
         .is_some_and(aegis_scan::Catalogue::signed);
     assert_eq!(
-        r["notes"].as_array().unwrap().contains(&json!({ "code": "catalogue_unsigned" })),
+        r["notes"]
+            .as_array()
+            .unwrap()
+            .contains(&json!({ "code": "catalogue_unsigned" })),
         !signed
     );
     let d = send!(
@@ -178,42 +199,76 @@ async fn phase2b_exit_and_canary() {
             .unwrap_or(Value::Null)
     };
     let ref1 = format!(".mcp.json sha256:{}", sha(config.as_bytes()));
-    let sh = send!(Req::new("GET", &format!("/api/v1/assets/{shell}")).cred(&s), 200);
+    let sh = send!(
+        Req::new("GET", &format!("/api/v1/assets/{shell}")).cred(&s),
+        200
+    );
     assert_eq!(sh["origin"], "scan");
-    for (n, v) in [("credentials_in_configuration", json!(true)), ("transport", json!("stdio"))] {
+    for (n, v) in [
+        ("credentials_in_configuration", json!(true)),
+        ("transport", json!("stdio")),
+    ] {
         let x = attr(&sh, n);
         assert_eq!((&x["value"], &x["source"]), (&v, &json!("import")), "{n}");
         assert_eq!(x["source_ref"], ref1.as_str());
     }
-    let dc = send!(Req::new("GET", &format!("/api/v1/assets/{docs}")).cred(&s), 200);
+    let dc = send!(
+        Req::new("GET", &format!("/api/v1/assets/{docs}")).cred(&s),
+        200
+    );
     assert_eq!(attr(&dc, "credentials_in_configuration")["value"], false);
     assert_eq!(attr(&dc, "transport")["value"], "streamable_http");
     assert_eq!(attr(&dc, "authentication"), Value::Null);
-    let tl = send!(Req::new("GET", &format!("/api/v1/assets/{tool}")).cred(&s), 200);
-    assert_eq!(tl["description"], "Run a command. <script>alert(1)</script>");
+    let tl = send!(
+        Req::new("GET", &format!("/api/v1/assets/{tool}")).cred(&s),
+        200
+    );
+    assert_eq!(
+        tl["description"],
+        "Run a command. <script>alert(1)</script>"
+    );
     if signed {
         let caps = attr(&tl, "capabilities");
-        assert!(caps["value"].as_array().unwrap().contains(&json!("shell_exec")));
+        assert!(
+            caps["value"]
+                .as_array()
+                .unwrap()
+                .contains(&json!("shell_exec"))
+        );
         assert_eq!(
             caps["source_ref"],
             format!("local-shell.tools.json sha256:{}", sha(tools)).as_str()
         );
-        assert!(attr(&sh, "capabilities").is_null() || attr(&sh, "capabilities")["source"] == "import");
+        assert!(
+            attr(&sh, "capabilities").is_null() || attr(&sh, "capabilities")["source"] == "import"
+        );
     }
     let mut after = BTreeSet::new();
     applies(
-        &send!(Req::new("GET", &format!("/api/v1/assets/{agent}/profile")).cred(&s), 200),
+        &send!(
+            Req::new("GET", &format!("/api/v1/assets/{agent}/profile")).cred(&s),
+            200
+        ),
         &mut after,
     );
     assert!(after.is_superset(&before), "{before:?} {after:?}");
-    assert!(after.len() > before.len(), "the profile gained no technique: {after:?}");
+    assert!(
+        after.len() > before.len(),
+        "the profile gained no technique: {after:?}"
+    );
 
     // Lists, isolation and limits.
     let l = send!(Req::new("GET", "/api/v1/imports").cred(&s), 200);
     assert_eq!(l["items"][0]["id"], run2.as_str());
     assert_eq!(l["items"][1]["open_count"], 0);
-    send!(Req::new("GET", &format!("/api/v1/imports/{run1}")).cred(&s), 200);
-    send!(Req::new("GET", &format!("/api/v1/imports/{run1}")).cred(&sb), 404);
+    send!(
+        Req::new("GET", &format!("/api/v1/imports/{run1}")).cred(&s),
+        200
+    );
+    send!(
+        Req::new("GET", &format!("/api/v1/imports/{run1}")).cred(&sb),
+        404
+    );
     send!(
         Req::new("POST", &format!("/api/v1/imports/{run1}/decide"))
             .cred(&sb)
@@ -222,7 +277,15 @@ async fn phase2b_exit_and_canary() {
     );
     let big = vec![b' '; aegis_scan::MAX_FILE + 1];
     send!(upload(&s, "big.json", &big, &[]), 413);
-    let r = send!(upload(&s, "x.json", format!("{{\"a\": \"{canary}\",}}").as_bytes(), &[]), 422);
+    let r = send!(
+        upload(
+            &s,
+            "x.json",
+            format!("{{\"a\": \"{canary}\",}}").as_bytes(),
+            &[]
+        ),
+        422
+    );
     assert_eq!(r["code"], "invalid_json");
     let r = send!(upload(&s, "x.json", br#"{"tools": []}"#, &[]), 422);
     assert_eq!(r["code"], "missing_target");
@@ -236,13 +299,21 @@ async fn phase2b_exit_and_canary() {
     let mut dump = fx
         .pg
         .exec(ExecCommand::new([
-            "pg_dump", "-U", "postgres", "-d", "aegis", "--data-only",
+            "pg_dump",
+            "-U",
+            "postgres",
+            "-d",
+            "aegis",
+            "--data-only",
         ]))
         .await
         .unwrap();
     let dump = String::from_utf8_lossy(&dump.stdout_to_vec().await.unwrap()).into_owned();
     assert!(dump.contains("exit-agent"), "the dump is empty");
     assert!(!dump.contains(&canary), "a canary value is stored");
-    assert!(!replies.contains(&canary), "a canary value is in an API reply");
+    assert!(
+        !replies.contains(&canary),
+        "a canary value is in an API reply"
+    );
     common::assert_no_secrets(std::slice::from_ref(&canary));
 }

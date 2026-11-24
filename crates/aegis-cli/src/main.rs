@@ -50,7 +50,7 @@ enum Command {
         #[command(subcommand)]
         command: CrosswalksCommand,
     },
-    /// Turn MCP configs, tools/list results and OAuth scope lists into one ssess input file on
+    /// Turn MCP configs, tools/list results and OAuth scope lists into one `assess` input file on
     /// stdout (every proposal taken as confirmed); notes on stderr. Offline, no database.
     Import {
         #[arg(required = true)]
@@ -61,14 +61,14 @@ enum Command {
         /// OAuth provider (catalogue providers) for scope lists.
         #[arg(long)]
         provider: Option<String>,
-        /// The MCP server a tools/list file belongs to (default: <server>.tools.json).
+        /// The MCP server a tools/list file belongs to (default: `<server>.tools.json`).
         #[arg(long)]
         server_name: Option<String>,
         /// The agent that uses the configured servers.
         #[arg(long)]
         agent_name: Option<String>,
     },
-    /// Capability catalogue tools; read catalogues/ under --dir (default: current directory).
+    /// Capability catalogue tools; read `catalogues/` under `--dir` (default: current directory).
     Catalogue {
         #[command(subcommand)]
         command: CatalogueCommand,
@@ -142,7 +142,7 @@ enum CatalogueCommand {
         #[arg(long, default_value = ".")]
         dir: PathBuf,
     },
-    /// Print the catalogue fingerprint and whether catalogues/signoff.yaml matches.
+    /// Print the catalogue fingerprint and whether `catalogues/signoff.yaml` matches.
     Fingerprint {
         #[arg(long, default_value = ".")]
         dir: PathBuf,
