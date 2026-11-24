@@ -370,3 +370,15 @@ fn catalogue_validation() {
     // The compiled-in catalogue validates (signed or not).
     catalogue::bundled().unwrap();
 }
+
+#[test]
+fn long_strings_truncated() {
+    let name = "n".repeat(10_000);
+    let desc = "é".repeat(20_000);
+    let f = format!(r#"{{"tools": [{{"name": "{name}", "description": "{desc}"}}]}}"#);
+    let aegis_scan::Parsed::ToolsList(t) = parse(f.as_bytes(), None).unwrap() else {
+        panic!()
+    };
+    assert_eq!(t[0].name.chars().count(), 200);
+    assert_eq!(t[0].description.chars().count(), 5000);
+}

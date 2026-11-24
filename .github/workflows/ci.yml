@@ -97,6 +97,31 @@ jobs:
             cargo +nightly fuzz run "$t" -- -max_total_time="$FUZZ_SECONDS" -timeout=1
           done
 
+  fuzz-scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    defaults:
+      run:
+        shell: bash
+        working-directory: crates/aegis-scan
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install nightly --profile minimal
+      - run: cargo install cargo-fuzz@0.12.0 --locked
+      - name: Fuzz aegis-scan parsers, 60 s per target or the dispatch input (phase 2b Part G)
+        env:
+          FUZZ_SECONDS: ${{ inputs.fuzz_seconds || '60' }}
+        run: |
+          set -euo pipefail
+          for t in detect mcp_config tools_list oauth_scopes; do mkdir -p "fuzz/corpus/$t"; done
+          echo '{"mcpServers": {"a": {"command": "npx", "args": ["-y", "x"], "env": {"K": "v"}}, "b": {"type": "http", "url": "https://x.test/mcp", "headers": {"Authorization": "Bearer ${input:t}"}}}}' > fuzz/corpus/mcp_config/seed
+          echo '{"jsonrpc": "2.0", "id": 1, "result": {"tools": [{"name": "execute_command", "description": "d", "inputSchema": {"properties": {"command": {}}}, "annotations": {"destructiveHint": true}}]}}' > fuzz/corpus/tools_list/seed
+          echo '{"scopes": ["repo", "https://graph.microsoft.com/Mail.Send"]}' > fuzz/corpus/oauth_scopes/seed
+          cat fuzz/corpus/mcp_config/seed > fuzz/corpus/detect/a; cat fuzz/corpus/tools_list/seed > fuzz/corpus/detect/b
+          for t in detect mcp_config tools_list oauth_scopes; do
+            cargo +nightly fuzz run "$t" -- -max_total_time="$FUZZ_SECONDS" -timeout=1
+          done
+
   supply-chain:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
