@@ -36,6 +36,7 @@ Every record has the same five parts: Status, Context, Decision, Consequences (g
 | [0028](0028-crosswalk-format-and-signoff.md) | Crosswalk file format and per-framework sign-off | Accepted |
 | [0029](0029-reports-and-exports.md) | One report model: PDF, CSV, Navigator layer | Accepted |
 | [0030](0030-config-import-before-live-discovery.md) | Offline config import as phase 2b; live discovery stays in phase 5 (decision 20) | Accepted |
+| [0031](0031-import-review-queue.md) | Imports go through a review queue, never store secret values, never remove capabilities | Proposed |
 
 Status meanings: Proposed (builders follow it, the orchestrator may still reject it), Accepted, Superseded by NNNN.
 
