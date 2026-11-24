@@ -724,6 +724,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_imports"];
+        put?: never;
+        post: operations["create_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_import"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/{id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["decide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/invitations": {
         parameters: {
             query?: never;
@@ -1454,6 +1502,15 @@ export interface components {
             title: string;
             version: string;
         };
+        /** @description `POST /imports/{id}/decide`: either the two lists or `all`. */
+        DecideReq: {
+            /** @description `confirm` or `ignore` every open proposal. */
+            all?: string | null;
+            /** @description Proposal IDs to confirm (their parents are confirmed too). */
+            confirm?: string[] | null;
+            /** @description Proposal IDs to ignore (their children are ignored too). */
+            ignore?: string[] | null;
+        };
         Decision: {
             reasons: components["schemas"]["Reason"][];
             /** Format: int32 */
@@ -1624,6 +1681,115 @@ export interface components {
             name: string;
             /** Format: int32 */
             position: number;
+        };
+        /** @description `POST /imports/{id}/decide` result. */
+        ImportDecided: {
+            proposals: components["schemas"]["ImportProposal"][];
+            /** @description Assets re-assessed because of the change. */
+            reassessed: string[];
+        };
+        /** @description A run (the fields of `ImportRun`) with its proposals in `seq` order. */
+        ImportDetail: {
+            /** Format: date-time */
+            created_at: string;
+            /** Format: uuid */
+            created_by_token_id?: string | null;
+            /** Format: uuid */
+            created_by_user_id?: string | null;
+            file_name: string;
+            file_sha256: string;
+            /** Format: int32 */
+            file_size: number;
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            notes: unknown[];
+            /** Format: int64 */
+            open_count: number;
+            /** Format: int64 */
+            proposal_count: number;
+            proposals: components["schemas"]["ImportProposal"][];
+            /** Format: uuid */
+            target_asset_id?: string | null;
+        };
+        /** @description One proposal. Payload asset references are `"target"` or `{ "seq": n }`. */
+        ImportProposal: {
+            /** @description `set_attribute`: the asset's current value of the fact. */
+            current_value?: unknown;
+            /** Format: date-time */
+            decided_at?: string | null;
+            /** Format: uuid */
+            decided_by_user_id?: string | null;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The existing asset it matched, or the asset created on confirm.
+             */
+            matched_asset_id?: string | null;
+            /**
+             * @description `[{ code }]`: `not_mapped`, `secret_found` with `key`, `user_values_kept` with `values`,
+             *     `several_matches`.
+             */
+            notes: unknown[];
+            /** @description `create_asset`, `set_attribute` or `add_link`. */
+            op: string;
+            /** Format: uuid */
+            parent_id?: string | null;
+            /**
+             * @description `create_asset`: `{ type, name, description, annotations }`; `set_attribute`:
+             *     `{ asset, name, value }`; `add_link`: `{ from, rel, to }`. Text is untrusted.
+             */
+            payload: unknown;
+            /** Format: int32 */
+            seq: number;
+            /** @description `new`, `confirmed` or `ignored`. */
+            status: string;
+        };
+        /** @description An import run. The file itself is never stored. */
+        ImportRun: {
+            /** Format: date-time */
+            created_at: string;
+            /** Format: uuid */
+            created_by_token_id?: string | null;
+            /** Format: uuid */
+            created_by_user_id?: string | null;
+            /** @description Untrusted text, show as plain text. */
+            file_name: string;
+            file_sha256: string;
+            /** Format: int32 */
+            file_size: number;
+            /** Format: uuid */
+            id: string;
+            /** @description `mcp_config`, `tools_list` or `oauth_scopes`. */
+            kind: string;
+            /** @description `[{ code }]`, for example `catalogue_unsigned`, or `not_mapped` with `item`. */
+            notes: unknown[];
+            /** Format: int64 */
+            open_count: number;
+            /** Format: int64 */
+            proposal_count: number;
+            /** Format: uuid */
+            target_asset_id?: string | null;
+        };
+        /** @description `POST /imports` (phase 2b Part A). */
+        ImportUpload: {
+            /**
+             * Format: binary
+             * @description Strict JSON, 1 byte to 1 MiB.
+             */
+            file: string;
+            /** @description `auto` (default), `mcp_config`, `tools_list` or `oauth_scopes`. */
+            kind?: string | null;
+            /** @description For an OAuth scope list: one of the catalogue's providers. */
+            provider?: string | null;
+            /** @description For a tools list without an mcp_server target. */
+            server_name?: string | null;
+            /**
+             * Format: uuid
+             * @description Agent (MCP config), mcp_server (tools list) or agent, tool or mcp_server (OAuth scopes).
+             */
+            target_asset_id?: string | null;
         };
         Invitation: {
             /** Format: date-time */
@@ -2049,6 +2215,34 @@ export interface components {
                 status: string;
                 technique_id: string;
                 technique_name: string;
+            }[];
+            next_cursor?: string | null;
+        };
+        Page_ImportRun: {
+            items: {
+                /** Format: date-time */
+                created_at: string;
+                /** Format: uuid */
+                created_by_token_id?: string | null;
+                /** Format: uuid */
+                created_by_user_id?: string | null;
+                /** @description Untrusted text, show as plain text. */
+                file_name: string;
+                file_sha256: string;
+                /** Format: int32 */
+                file_size: number;
+                /** Format: uuid */
+                id: string;
+                /** @description `mcp_config`, `tools_list` or `oauth_scopes`. */
+                kind: string;
+                /** @description `[{ code }]`, for example `catalogue_unsigned`, or `not_mapped` with `item`. */
+                notes: unknown[];
+                /** Format: int64 */
+                open_count: number;
+                /** Format: int64 */
+                proposal_count: number;
+                /** Format: uuid */
+                target_asset_id?: string | null;
             }[];
             next_cursor?: string | null;
         };
@@ -6199,6 +6393,321 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description `rate_limited` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description `internal` */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_imports: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from `next_cursor`. */
+                cursor?: string;
+                /** @description 1 to 200, default 50. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ImportRun"];
+                };
+            };
+            /** @description `unauthenticated` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description `forbidden` or `csrf_failed` */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description `rate_limited` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description `internal` */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_import: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ImportUpload"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportDetail"];
+                };
+            };
+            /** @description `unauthenticated` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description `forbidden` or `csrf_failed` */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Target asset not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `payload_too_large` */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description `unsupported_media_type` */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description `unsupported_file`, `invalid_json`, `missing_target`, `too_many_items`, `unknown_provider` or `validation_failed` */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `rate_limited` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description `internal` */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_import: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportDetail"];
+                };
+            };
+            /** @description `unauthenticated` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description `forbidden` or `csrf_failed` */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `rate_limited` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description `internal` */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    decide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideReq"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportDecided"];
+                };
+            };
+            /** @description `unauthenticated` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description `forbidden` or `csrf_failed` */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `parent_ignored`, `quota_exceeded` or `link_exists` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `payload_too_large` */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description `unsupported_media_type` */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description `validation_failed` */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
             };
             /** @description `rate_limited` */
             429: {
