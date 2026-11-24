@@ -117,7 +117,7 @@ None. Rust 1.100.0 (MSVC toolchain, link test passed) and Docker 29.9.3 confirme
 | 5.2 | Probe mappings, check catalogue | Curator | todo | |
 | 5.3 | Config scanners | Backend builder A | todo | |
 | 5.4 | Red-team importers | Backend builder B | todo | |
-| 5.4b | Asset discovery connectors | Backend builder C | todo | |
+| 5.4b | Asset discovery connectors | Backend builder C | todo | ADR 0032 (Proposed): adds Copilot Studio; tier 1 file import for all platforms in 5.3 |
 | 5.5 | Screens | Frontend builder | todo | |
 | 5.6 | Gate | Security and QA | todo | |
 

@@ -232,9 +232,9 @@ Goal: prove mitigations are real, and fill the inventory from actual configurati
 |---|---|---|
 | 5.1 | Scanner finding model, importer mapping model, how results change control status | Architect |
 | 5.2 ∥ | Probe-to-technique mappings for garak, PyRIT and promptfoo. Scanner check catalogue with ATLAS IDs | Curator |
-| 5.3 ∥ | `aegis-scan` scanners: MCP client configs, Claude Code settings, common agent framework manifests, secrets and over-broad permission checks. Output pre-fills assets | Backend builder A |
+| 5.3 ∥ | `aegis-scan` scanners: MCP client configs, Claude Code settings, common agent framework manifests (LangGraph, CrewAI, AutoGen / Semantic Kernel, OpenAI Agents SDK), A2A agent cards, secrets and over-broad permission checks. Platform export parsers (ADR 0032 tier 1): Copilot Studio, Azure AI Foundry, Bedrock Agents, Vertex AI agents, OpenAI, Agentforce, ServiceNow. Output pre-fills assets | Backend builder A |
 | 5.4 ∥ | Importers for garak, PyRIT and promptfoo result files. Controls gain verified, failed and untested states. CLI and API upload | Backend builder B |
-| 5.4b ∥ | `aegis-discover`: read-only connectors for GitHub (repos containing agent frameworks, MCP configs, model API usage), AWS Bedrock, Azure AI and Google Vertex (deployed models, agents, endpoints). Results land in a "discovered" queue to confirm or ignore, never straight into the inventory. Least-privilege credentials, encrypted | Backend builder C |
+| 5.4b ∥ | `aegis-discover`: read-only connectors (ADR 0032 tier 2) for GitHub (repos containing agent frameworks, MCP configs, model API usage), Microsoft Copilot Studio, Azure AI Foundry, AWS Bedrock and Google Vertex (deployed models, agents, endpoints); others only when pilots ask. Results land in a "discovered" queue to confirm or ignore, never straight into the inventory. Least-privilege credentials, encrypted | Backend builder C |
 | 5.5 ∥ | Screens: scan runs, findings, import results, verification status on controls and heatmap, discovery connectors, discovered-assets queue | Frontend builder |
 | 5.6 | Gate: fuzz every parser, path traversal and archive tests on uploads, sample-file regression suite, connector credential handling and permission-scope review | Security and QA |
 

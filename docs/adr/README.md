@@ -62,3 +62,4 @@ Status meanings: Proposed (builders follow it, the orchestrator may still reject
 - **Golden test**: a test that compares output against a saved, reviewed "expected" file.
 - **Fuzzing**: feeding a parser huge numbers of random inputs to find crashes.
 - **SBOM**: software bill of materials, a list of every third-party component shipped.
+- [0032](0032-agent-platform-coverage.md) Agent platform coverage: file import for many, live connectors for few (Proposed)
