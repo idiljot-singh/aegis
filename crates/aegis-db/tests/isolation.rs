@@ -42,6 +42,8 @@ fn a_key(fx: &Fx, t: &str) -> Uuid {
         "risk_acceptances" => a.acceptance,
         "assessment_snapshots" => a.snapshot,
         "audit_log" => a.audit,
+        "import_runs" => a.import_run,
+        "import_proposals" => a.proposal,
         _ => unreachable!(),
     }
 }
@@ -205,6 +207,14 @@ fn inserts_with_default_tenant() -> Vec<(&'static str, &'static str)> {
         (
             "assessment_techniques",
             "INSERT INTO assessment_techniques (assessment_id, asset_id, technique_id, family, status, severity, inherent, f, residual, counted, d_assumed, atlas_release) SELECT $3, $1, 'AML.T0051', 'AML.T0051', 'applies', 'low', 1, 4, 1, true, false, '2026.10' WHERE $2::uuid IS NOT NULL",
+        ),
+        (
+            "import_runs",
+            "INSERT INTO import_runs (id, kind, file_name, file_sha256, file_size) SELECT gen_random_uuid(), 'mcp_config', 'f', repeat('0', 64), 1 WHERE $1::uuid IS NOT NULL AND $2::uuid IS NOT NULL AND $3::uuid IS NOT NULL",
+        ),
+        (
+            "import_proposals",
+            "INSERT INTO import_proposals (id, run_id, seq, op, payload) SELECT gen_random_uuid(), gen_random_uuid(), 0, 'create_asset', '{}' WHERE $1::uuid IS NOT NULL AND $2::uuid IS NOT NULL AND $3::uuid IS NOT NULL",
         ),
     ]
 }
@@ -432,6 +442,21 @@ fn writes_against_a() -> Vec<(&'static str, &'static str, Result<(), &'static st
             "DELETE FROM assessment_techniques WHERE assessment_id = $1",
             Err("42501"),
         ),
+        (
+            "import_runs",
+            "DELETE FROM import_runs WHERE id = $1",
+            Ok(()),
+        ),
+        (
+            "import_proposals",
+            "UPDATE import_proposals SET status = 'ignored' WHERE id = $1",
+            Ok(()),
+        ),
+        (
+            "import_proposals",
+            "DELETE FROM import_proposals WHERE id = $1",
+            Err("42501"),
+        ),
     ]
 }
 
@@ -463,6 +488,8 @@ fn inserts_as_a() -> Vec<(&'static str, &'static str)> {
         ("evidence_blobs", "INSERT INTO evidence_blobs (tenant_id, evidence_id, key_id, nonce, ciphertext) SELECT $1, gen_random_uuid(), 'k', '\\x000000000000000000000000'::bytea, repeat('a', 17)::bytea WHERE $2::uuid IS NOT NULL AND $3::uuid IS NOT NULL AND $4::uuid IS NOT NULL"),
         ("risk_acceptances", "INSERT INTO risk_acceptances (id, tenant_id, asset_id, technique_id, reason, expires_on, requested_by_user_id) SELECT gen_random_uuid(), $1, $2, 'AML.T0051', repeat('r', 20), current_date + 1, $3 WHERE $4::uuid IS NOT NULL"),
         ("assessment_techniques", "INSERT INTO assessment_techniques (tenant_id, assessment_id, asset_id, technique_id, family, status, severity, inherent, f, residual, counted, d_assumed, atlas_release) SELECT $1, $4, $2, 'AML.T0051', 'AML.T0051', 'applies', 'low', 1, 4, 1, true, false, '2026.10' WHERE $3::uuid IS NOT NULL"),
+        ("import_runs", "INSERT INTO import_runs (id, tenant_id, kind, file_name, file_sha256, file_size) SELECT gen_random_uuid(), $1, 'mcp_config', 'f', repeat('0', 64), 1 WHERE $2::uuid IS NOT NULL AND $3::uuid IS NOT NULL AND $4::uuid IS NOT NULL"),
+        ("import_proposals", "INSERT INTO import_proposals (id, tenant_id, run_id, seq, op, payload) SELECT gen_random_uuid(), $1, gen_random_uuid(), 0, 'create_asset', '{}' WHERE $2::uuid IS NOT NULL AND $3::uuid IS NOT NULL AND $4::uuid IS NOT NULL"),
     ]
 }
 
@@ -777,6 +804,15 @@ async fn t08_privileges_match_b2_exactly() {
         "risk_acceptances.revoked_by_user_id UPDATE",
         "risk_acceptances.revoked_at UPDATE",
         "risk_acceptances.revoke_note UPDATE",
+        "import_runs SELECT",
+        "import_runs INSERT",
+        "import_runs DELETE",
+        "import_proposals SELECT",
+        "import_proposals INSERT",
+        "import_proposals.status UPDATE",
+        "import_proposals.matched_asset_id UPDATE",
+        "import_proposals.decided_by_user_id UPDATE",
+        "import_proposals.decided_at UPDATE",
         "login_attempts SELECT",
         "login_attempts INSERT",
         "login_attempts UPDATE",
