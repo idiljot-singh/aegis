@@ -37,7 +37,7 @@ Every record has the same five parts: Status, Context, Decision, Consequences (g
 | [0029](0029-reports-and-exports.md) | One report model: PDF, CSV, Navigator layer | Accepted |
 | [0030](0030-config-import-before-live-discovery.md) | Offline config import as phase 2b; live discovery stays in phase 5 (decision 20) | Accepted |
 | [0031](0031-import-review-queue.md) | Imports go through a review queue, never store secret values, never remove capabilities | Proposed |
-| [0032](0032-agent-platform-coverage.md) | Agent platforms: file import for many (incl. Copilot Studio), live connectors only where pilots ask | Proposed |
+| [0032](0032-agent-platform-coverage.md) | Agent platforms: file import for many (incl. Copilot Studio), live connectors only where pilots ask | Accepted |
 
 Status meanings: Proposed (builders follow it, the orchestrator may still reject it), Accepted, Superseded by NNNN.
 

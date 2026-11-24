@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed 2026-11-24 (orchestrator, inline). Owner asked to add Microsoft Copilot Studio and more platforms "for maximum integration and compatibility". Builds on [ADR 0030](0030-config-import-before-live-discovery.md) and [ADR 0031](0031-import-review-queue.md).
+Accepted 2026-11-24 by the owner (proposed by the orchestrator, inline). Owner asked to add Microsoft Copilot Studio and more platforms "for maximum integration and compatibility". Builds on [ADR 0030](0030-config-import-before-live-discovery.md) and [ADR 0031](0031-import-review-queue.md).
 
 ## Context
 
