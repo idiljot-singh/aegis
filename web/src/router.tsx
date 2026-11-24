@@ -12,6 +12,7 @@ import { routes as heatmap } from "@/routes/heatmap";
 import { routes as trends } from "@/routes/trends";
 import { routes as frameworks } from "@/routes/frameworks";
 import { routes as reports } from "@/routes/reports";
+import { routes as imports } from "@/routes/imports";
 
 const rootRoute = createRootRoute({ component: Shell, notFoundComponent: NotFound });
 
@@ -25,7 +26,7 @@ function NotFound() {
 }
 
 // Each area (F1 and F2) owns routes/<area>/index.ts and exports a route factory.
-const factories = [auth, dashboard, inventory, profile, atlas, settings, controls, risk, heatmap, trends, frameworks, reports];
+const factories = [auth, dashboard, inventory, profile, atlas, settings, controls, risk, heatmap, trends, frameworks, reports, imports];
 const children = factories.flatMap((f) => f(rootRoute));
 void createRoute;
 

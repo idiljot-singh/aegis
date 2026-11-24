@@ -8,7 +8,7 @@
 import type { ReactNode } from "react";
 import { AlertTriangle, CheckCircle2, CircleHelp, ShieldAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { humanise, plural } from "@/lib/format";
+import { formatDate, humanise, plural } from "@/lib/format";
 
 type Tone = "neutral" | "good" | "warn" | "bad" | "info";
 
@@ -65,8 +65,17 @@ export function RatingBadge({ rating, score }: { rating?: string | null; score?:
   );
 }
 
-export function ProvenanceBadge({ source }: { source: string }) {
-  return <Pill title="Where this fact came from">{humanise(source)}</Pill>;
+/** `source_ref` of an import is "<file name> sha256:<hex>" (phase 2b Part D). */
+export function ProvenanceBadge({ source, sourceRef, at }: { source: string; sourceRef?: string | null; at?: string | null }) {
+  const m = source === "import" ? /^(.*) sha256:([0-9a-f]{64})$/.exec(sourceRef ?? "") : null;
+  if (!m) return <Pill title="Where this fact came from">{humanise(source)}</Pill>;
+  const text = `Imported from ${m[1]} (${m[2]!.slice(0, 12)})${at ? `, ${formatDate(at)}` : ""}`;
+  // Full reference on hover (title) and focus (tabIndex + aria-label read out).
+  return (
+    <span tabIndex={0} title={sourceRef ?? undefined} aria-label={`${text}. Full reference: ${sourceRef}`} className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <Pill tone="info">{text}</Pill>
+    </span>
+  );
 }
 
 export function AgeBadge({ days, stale }: { days?: number | null; stale?: boolean }) {

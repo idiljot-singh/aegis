@@ -142,7 +142,7 @@ export function FactForm({
             )}
             {stored ? (
               <div id={`${id}-meta`} className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <ProvenanceBadge source={stored.source} />
+                <ProvenanceBadge source={stored.source} sourceRef={stored.source_ref} at={stored.set_at} />
                 <AgeBadge
                   days={age?.age_days ?? Math.max(0, Math.floor((now - Date.parse(stored.confirmed_at ?? stored.set_at)) / 86_400_000))}
                   stale={age?.stale}

@@ -11,6 +11,8 @@ import { usePermitted } from "@/lib/session";
 import { FactForm, type StoredAttribute } from "./FactForm";
 import { parseTags } from "./NewAsset";
 import type { Schemas } from "@/lib/api/client";
+import { ImportButton } from "@/routes/imports";
+import { ProvenanceBadge } from "@/components/badges";
 
 function Details({ asset }: { asset: Schemas["Asset"] }) {
   const qc = useQueryClient();
@@ -227,6 +229,7 @@ export function AssetEditor({ assetId }: { assetId: string }) {
                 {assess.isPending ? "Assessing..." : "Assess now"}
               </Button>
             ) : null}
+            <ImportButton targetAssetId={assetId} />
           </>
         }
       />
@@ -272,7 +275,7 @@ export function AssetEditor({ assetId }: { assetId: string }) {
           <ul className="space-y-1 text-sm">
             {a.attributes.map((x) => (
               <li key={x.name}>
-                {vocab.data.attributes[x.name]?.label ?? x.name}: {JSON.stringify(x.value)} ({x.source})
+                {vocab.data.attributes[x.name]?.label ?? x.name}: {JSON.stringify(x.value)} <ProvenanceBadge source={x.source} sourceRef={x.source_ref} at={x.set_at} />
               </li>
             ))}
           </ul>

@@ -350,14 +350,14 @@ function ClearingFacts({ review }: { review: Schemas["AssetReview"] }) {
       {review.clearing_facts.length === 0 ? <p className="text-sm text-muted-foreground">None.</p> : null}
       <ul className="space-y-2">
         {review.clearing_facts.map((f) => {
-          const prov = f.provenance as { source?: string } | null | undefined;
+          const prov = f.provenance as { source?: string; source_ref?: string | null; set_at?: string | null } | null | undefined;
           return (
             <li key={`${f.asset_id}-${f.attribute}`} className="rounded-md border border-border px-3 py-2 text-sm">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">
                   {f.asset_name ?? f.asset_id}: {humanise(f.attribute)} = {typeof f.value === "string" ? f.value : JSON.stringify(f.value)}
                 </span>
-                {prov?.source ? <ProvenanceBadge source={prov.source} /> : null}
+                {prov?.source ? <ProvenanceBadge source={prov.source} sourceRef={prov.source_ref} at={prov.set_at} /> : null}
                 <AgeBadge days={f.age_days} stale={f.stale} />
               </div>
               <div className="text-xs text-muted-foreground">Keeps off {plural(f.techniques.length, "technique")}: {f.techniques.join(", ")}</div>

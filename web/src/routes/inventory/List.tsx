@@ -11,6 +11,7 @@ import { SelectInput, TextField, Field } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { Pill, VerdictBadge } from "@/components/badges";
 import type { Schemas } from "@/lib/api/client";
+import { ImportButton } from "@/routes/imports";
 
 type Asset = Schemas["AssetSummary"];
 
@@ -60,11 +61,17 @@ export function InventoryList() {
         title="Inventory"
         description="The AI agents, models, tools and data sources you run, and how they connect."
         actions={
-          <IfPermitted perm="assets:write">
-            <Button asChild>
-              <Link to="/inventory/new">Add asset</Link>
+          <>
+            <Button asChild variant="outline">
+              <Link to="/imports">Imports</Link>
             </Button>
-          </IfPermitted>
+            <IfPermitted perm="assets:write">
+              <Button asChild>
+                <Link to="/inventory/new">Add asset</Link>
+              </Button>
+            </IfPermitted>
+            <ImportButton />
+          </>
         }
       />
       <form className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="search" onSubmit={(e) => e.preventDefault()}>
