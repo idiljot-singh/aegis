@@ -6,7 +6,7 @@
 |---|---|
 | Catalogue | `capability-map` version `1.0.0` |
 | Title | MCP tool names, input properties and OAuth scopes to AEGIS capabilities |
-| Fingerprint | `<placeholder: run aegis-cli catalogue fingerprint>` |
+| Fingerprint | `716fa45b8b2ef938fbad60b174461a562f8b53e49fa1dc84bff5d4276d57e725` |
 | Target values | the `capability` set of `rules/vocabulary.yaml` (13 values) |
 | Providers | google, microsoft, github, slack, atlassian |
 | Date | 2026-11-24 |
@@ -204,7 +204,7 @@ Each line: row id, what it matches, confidence, source with locator, and the rea
 | `schema-shell-exec-command` property `command` | Strong in practice, but chat bots and device tools also use `command`. |
 | `tool-shell-exec-2` tokens `start + process` | Desktop Commander launches programs with it; a workflow tool could use the same name for a business process. |
 | `tool-payment-4` tokens `stripe + api + write` | One generic tool for every Stripe write, refunds included; most calls are records, not money moving. |
-| `scope-ms-*` rows | Written as the short permission names (`Mail.Send`) the permissions reference and consent screens show. A list holding the full form `https://graph.microsoft.com/Mail.Send` will not match exactly and lands as `not_mapped`. |
+| `scope-ms-*` rows | Written as the short permission names (`Mail.Send`) the permissions reference and consent screens show. The importer strips a leading `https://graph.microsoft.com/` (any case) first, so the full form matches too (`aegis-scan/src/catalogue.rs`). |
 
 **Left out on purpose.** Git server tools (`git_commit`, `git_reset` and so on): they change a repository's history, which no capability value describes well. Read-only browser tools (`browser_snapshot`, screenshots). Slack and Gmail read scopes: reading messages is not one of the 13 values. Vault `write_secret` and Bitwarden `get`: the first fits no value cleanly, the second is one generic token. GitHub `gist`, `write:packages`, `delete_repo`.
 
@@ -212,4 +212,4 @@ Each line: row id, what it matches, confidence, source with locator, and the rea
 
 The owner may approve or reject this catalogue on its own. To approve, copy the sentence below with the fingerprint `aegis-cli catalogue fingerprint` prints (the value `aegis-cli catalogue fingerprint` prints is the one to sign):
 
-> I approve catalogue `capability-map` `1.0.0` with fingerprint `<fingerprint from aegis-cli catalogue fingerprint>`.
+> I approve catalogue `capability-map` `1.0.0` with fingerprint `716fa45b8b2ef938fbad60b174461a562f8b53e49fa1dc84bff5d4276d57e725`.
