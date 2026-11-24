@@ -90,6 +90,13 @@ async fn phase2b_exit_and_canary() {
         .as_str()
         .unwrap()
         .to_owned();
+    // Agent rules on effective_capabilities also need untrusted input (R-0001).
+    send!(
+        Req::new("PATCH", &format!("/api/v1/assets/{agent}/attributes"))
+            .cred(&s)
+            .json(&json!({ "attributes": { "reads_untrusted_input": true, "autonomy": "autonomous" } })),
+        200
+    );
     send!(
         Req::new("POST", &format!("/api/v1/assets/{agent}/assessments")).cred(&s),
         201
