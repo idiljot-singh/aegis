@@ -1,0 +1,600 @@
+# Capability catalogue: maps MCP tool names, input property names and OAuth scopes to vocabulary capabilities.
+# Format and matching rules: docs/architecture/phase-2b-handoff.md, Part C. Review sheet: docs/methodology/review-sheets/catalogue-capability-map-1.0.0.md
+catalogue: capability-map
+version: 1.0.0
+providers: [google, microsoft, github, slack, atlassian]
+rows:
+  - id: tool-shell-exec-1
+    match: { kind: tool_tokens, tokens: [execute, command] }
+    capability: shell_exec
+    confidence: high
+    source: { title: "Desktop Commander MCP, README", url: "https://github.com/wonderwhy-er/DesktopCommanderMCP/blob/main/README.md", locator: "Tool examples, execute_command" }
+    reason: "A tool that executes a command passes it to the operating system shell."
+  - id: tool-shell-exec-2
+    match: { kind: tool_tokens, tokens: [start, process] }
+    capability: shell_exec
+    confidence: medium
+    source: { title: "Desktop Commander MCP, README", url: "https://github.com/wonderwhy-er/DesktopCommanderMCP/blob/main/README.md", locator: "Tools table, Terminal, start_process" }
+    reason: "Starting a process means launching any program on the host. Medium because the name alone could mean a business process elsewhere."
+  - id: tool-shell-exec-3
+    match: { kind: tool_tokens, tokens: [interact, with, process] }
+    capability: shell_exec
+    confidence: high
+    source: { title: "Desktop Commander MCP, README", url: "https://github.com/wonderwhy-er/DesktopCommanderMCP/blob/main/README.md", locator: "Tools table, Terminal, interact_with_process" }
+    reason: "Sends input to a running terminal program, so the agent can type commands into a shell."
+  - id: schema-shell-exec-command
+    match: { kind: schema_property, name: command }
+    capability: shell_exec
+    confidence: medium
+    source: { title: "Desktop Commander MCP, README", url: "https://github.com/wonderwhy-er/DesktopCommanderMCP/blob/main/README.md", locator: "Tool examples, execute_command input command" }
+    reason: "An input named command usually carries a shell command line. Medium because some tools use the word for device or bot commands."
+  - id: tool-code-exec-1
+    match: { kind: tool_tokens, tokens: [run, code] }
+    capability: code_exec
+    confidence: high
+    source: { title: "E2B MCP server, Python server source", url: "https://github.com/e2b-dev/mcp-server/blob/main/packages/python/e2b_mcp_server/server.py", locator: "Tool definition name run_code" }
+    reason: "Runs code the agent supplies inside an interpreter sandbox."
+  - id: tool-code-exec-2
+    match: { kind: tool_tokens, tokens: [run, python, code] }
+    capability: code_exec
+    confidence: high
+    source: { title: "Pydantic mcp-run-python, server source", url: "https://github.com/pydantic/mcp-run-python/blob/main/mcp_run_python/deno/src/main.ts", locator: "registerTool run_python_code" }
+    reason: "Runs Python the agent writes. Kept beside tool-code-exec-1 so the second server has its own source."
+  - id: tool-code-exec-3
+    match: { kind: tool_tokens, tokens: [browser, run, code] }
+    capability: code_exec
+    confidence: high
+    source: { title: "Microsoft Playwright MCP, README", url: "https://github.com/microsoft/playwright-mcp/blob/main/README.md", locator: "Tools, browser_run_code_unsafe" }
+    reason: "Runs arbitrary JavaScript in the Playwright server process, not only in the page; the README calls it equal to remote code execution."
+  - id: tool-code-exec-4
+    match: { kind: tool_tokens, tokens: [browser, evaluate] }
+    capability: code_exec
+    confidence: medium
+    source: { title: "Microsoft Playwright MCP, README", url: "https://github.com/microsoft/playwright-mcp/blob/main/README.md", locator: "Tools, browser_evaluate" }
+    reason: "Runs a JavaScript function the agent writes inside the web page. Medium because it is confined to the page."
+  - id: tool-code-exec-5
+    match: { kind: tool_tokens, tokens: [puppeteer, evaluate] }
+    capability: code_exec
+    confidence: medium
+    source: { title: "MCP archived reference server: Puppeteer, README", url: "https://github.com/modelcontextprotocol/servers-archived/blob/main/src/puppeteer/README.md", locator: "Tools, puppeteer_evaluate" }
+    reason: "Runs JavaScript the agent writes in the browser console. Medium because it is confined to the page."
+  - id: tool-file-read-1
+    match: { kind: tool_tokens, tokens: [read, file] }
+    capability: file_read
+    confidence: high
+    source: { title: "MCP reference server: Filesystem, README", url: "https://github.com/modelcontextprotocol/servers/blob/main/src/filesystem/README.md", locator: "API, Tools, read_text_file and read_media_file" }
+    reason: "Opens and returns the content of a file."
+  - id: tool-file-read-2
+    match: { kind: tool_tokens, tokens: [read, files] }
+    capability: file_read
+    confidence: high
+    source: { title: "MCP reference server: Filesystem, README", url: "https://github.com/modelcontextprotocol/servers/blob/main/src/filesystem/README.md", locator: "API, Tools, read_multiple_files" }
+    reason: "Reads several files in one call."
+  - id: tool-file-read-3
+    match: { kind: tool_tokens, tokens: [get, file, contents] }
+    capability: file_read
+    confidence: medium
+    source: { title: "GitHub MCP Server, README", url: "https://github.com/github/github-mcp-server/blob/main/README.md", locator: "Tools, get_file_contents" }
+    reason: "Returns file contents from a code repository. Medium because the files are in a hosted repository, not on a disk."
+  - id: tool-file-read-4
+    match: { kind: tool_tokens, tokens: [browser, file, upload] }
+    capability: file_read
+    confidence: medium
+    source: { title: "Microsoft Playwright MCP, README", url: "https://github.com/microsoft/playwright-mcp/blob/main/README.md", locator: "Tools, browser_file_upload" }
+    reason: "Takes local file paths and uploads those files to a web page, so it reads local files and can send them out."
+  - id: scope-google-drive-readonly
+    match: { kind: oauth_scope, provider: google, scope: "https://www.googleapis.com/auth/drive.readonly" }
+    capability: file_read
+    confidence: high
+    source: { title: "Google: Choose Google Drive API scopes", url: "https://developers.google.com/workspace/drive/api/guides/api-specific-auth", locator: "Drive API scopes table, drive.readonly" }
+    reason: "Lets the app see and download all the user's Drive files."
+  - id: scope-google-drive-read
+    match: { kind: oauth_scope, provider: google, scope: "https://www.googleapis.com/auth/drive" }
+    capability: file_read
+    confidence: high
+    source: { title: "Google: Choose Google Drive API scopes", url: "https://developers.google.com/workspace/drive/api/guides/api-specific-auth", locator: "Drive API scopes table, drive" }
+    reason: "Full Drive access includes reading every file."
+  - id: scope-google-drive-file-read
+    match: { kind: oauth_scope, provider: google, scope: "https://www.googleapis.com/auth/drive.file" }
+    capability: file_read
+    confidence: medium
+    source: { title: "Google: Choose Google Drive API scopes", url: "https://developers.google.com/workspace/drive/api/guides/api-specific-auth", locator: "Drive API scopes table, drive.file" }
+    reason: "Reads only files the app created or the user opened with it. Medium because the reach is narrow."
+  - id: scope-ms-files-read
+    match: { kind: oauth_scope, provider: microsoft, scope: "Files.Read" }
+    capability: file_read
+    confidence: high
+    source: { title: "Microsoft Graph permissions reference", url: "https://learn.microsoft.com/en-us/graph/permissions-reference", locator: "Files.Read" }
+    reason: "Reads the signed-in user's files."
+  - id: scope-ms-files-read-all
+    match: { kind: oauth_scope, provider: microsoft, scope: "Files.Read.All" }
+    capability: file_read
+    confidence: high
+    source: { title: "Microsoft Graph permissions reference", url: "https://learn.microsoft.com/en-us/graph/permissions-reference", locator: "Files.Read.All" }
+    reason: "Reads all files the user can reach, or all files with application permission."
+  - id: scope-ms-files-readwrite-read
+    match: { kind: oauth_scope, provider: microsoft, scope: "Files.ReadWrite" }
+    capability: file_read
+    confidence: high
+    source: { title: "Microsoft Graph permissions reference", url: "https://learn.microsoft.com/en-us/graph/permissions-reference", locator: "Files.ReadWrite" }
+    reason: "Read and write access to the user's files includes reading."
+  - id: scope-ms-files-readwrite-all-read
+    match: { kind: oauth_scope, provider: microsoft, scope: "Files.ReadWrite.All" }
+    capability: file_read
+    confidence: high
+    source: { title: "Microsoft Graph permissions reference", url: "https://learn.microsoft.com/en-us/graph/permissions-reference", locator: "Files.ReadWrite.All" }
+    reason: "Read and write access to all files includes reading."
+  - id: scope-ms-sites-read-all
+    match: { kind: oauth_scope, provider: microsoft, scope: "Sites.Read.All" }
+    capability: file_read
+    confidence: medium
+    source: { title: "Microsoft Graph permissions reference", url: "https://learn.microsoft.com/en-us/graph/permissions-reference", locator: "Sites.Read.All" }
+    reason: "Reads documents and lists in all SharePoint sites. Medium because it covers list items as well as files."
+  - id: scope-slack-files-read
+    match: { kind: oauth_scope, provider: slack, scope: "files:read" }
+    capability: file_read
+    confidence: high
+    source: { title: "Slack developer docs: Scopes reference", url: "https://docs.slack.dev/reference/scopes", locator: "files:read" }
+    reason: "Views files shared in channels and conversations the app is in."
+  - id: scope-github-repo-read
+    match: { kind: oauth_scope, provider: github, scope: "repo" }
+    capability: file_read
+    confidence: medium
+    source: { title: "GitHub Docs: Scopes for OAuth apps", url: "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps", locator: "Available scopes, repo" }
+    reason: "Full access to public and private repositories, including their files. Medium because these are repository files, not a disk."
+  - id: tool-file-write-1
+    match: { kind: tool_tokens, tokens: [write, file] }
+    capability: file_write
+    confidence: high
+    source: { title: "MCP reference server: Filesystem, README", url: "https://github.com/modelcontextprotocol/servers/blob/main/src/filesystem/README.md", locator: "API, Tools, write_file" }
+    reason: "Creates a file or overwrites one."
+  - id: tool-file-write-2
+    match: { kind: tool_tokens, tokens: [edit, file] }
+    capability: file_write
+    confidence: high
+    source: { title: "MCP reference server: Filesystem, README", url: "https://github.com/modelcontextprotocol/servers/blob/main/src/filesystem/README.md", locator: "API, Tools, edit_file" }
+    reason: "Changes lines inside an existing file."
+  - id: tool-file-write-3
+    match: { kind: tool_tokens, tokens: [append, file] }
+    capability: file_write
+    confidence: high
+    source: { title: "MCP reference server: Filesystem, README", url: "https://github.com/modelcontextprotocol/servers/blob/main/src/filesystem/README.md", locator: "API, Tools, append_file" }
+    reason: "Adds text to the end of a file."
+  - id: tool-file-write-4
+    match: { kind: tool_tokens, tokens: [move, file] }
+    capability: file_write
+    confidence: high
+    source: { title: "MCP reference server: Filesystem, README", url: "https://github.com/modelcontextprotocol/servers/blob/main/src/filesystem/README.md", locator: "API, Tools, move_file" }
+    reason: "Moves or renames files, which changes what is on disk."
+  - id: tool-file-write-5
+    match: { kind: tool_tokens, tokens: [copy, file] }
+    capability: file_write
+    confidence: high
+    source: { title: "MCP reference server: Filesystem, README", url: "https://github.com/modelcontextprotocol/servers/blob/main/src/filesystem/README.md", locator: "API, Tools, copy_file" }
+    reason: "Creates a new file as a copy."
+  - id: tool-file-write-6
+    match: { kind: tool_tokens, tokens: [create, directory] }
+    capability: file_write
+    confidence: medium
+    source: { title: "MCP reference server: Filesystem, README", url: "https://github.com/modelcontextprotocol/servers/blob/main/src/filesystem/README.md", locator: "API, Tools, create_directory" }
+    reason: "Creates folders. Medium because it adds folders, not file content."
+  - id: tool-file-write-7
+    match: { kind: tool_tokens, tokens: [create, or, update, file] }
+    capability: file_write
+    confidence: medium
+    source: { title: "GitHub MCP Server, README", url: "https://github.com/github/github-mcp-server/blob/main/README.md", locator: "Tools, create_or_update_file" }
+    reason: "Writes a file into a hosted repository as a commit. Medium because the target is a repository."
+  - id: tool-file-write-8
+    match: { kind: tool_tokens, tokens: [push, files] }
+    capability: file_write
+    confidence: medium
+    source: { title: "GitHub MCP Server, README", url: "https://github.com/github/github-mcp-server/blob/main/README.md", locator: "Tools, push_files" }
+    reason: "Writes several files into a hosted repository in one commit."
+  - id: tool-file-write-9
+    match: { kind: tool_tokens, tokens: [delete, file] }
+    capability: file_write
+    confidence: medium
+    source: { title: "GitHub MCP Server, README", url: "https://github.com/github/github-mcp-server/blob/main/README.md", locator: "Tools, delete_file" }
+    reason: "Deletes a file from a hosted repository."
+  - id: scope-google-drive-write
+    match: { kind: oauth_scope, provider: google, scope: "https://www.googleapis.com/auth/drive" }
+    capability: file_write
+    confidence: high
+    source: { title: "Google: Choose Google Drive API scopes", url: "https://developers.google.com/workspace/drive/api/guides/api-specific-auth", locator: "Drive API scopes table, drive" }
+    reason: "Full Drive access lets the app change and delete every file."
+  - id: scope-google-drive-file-write
+    match: { kind: oauth_scope, provider: google, scope: "https://www.googleapis.com/auth/drive.file" }
+    capability: file_write
+    confidence: medium
+    source: { title: "Google: Choose Google Drive API scopes", url: "https://developers.google.com/workspace/drive/api/guides/api-specific-auth", locator: "Drive API scopes table, drive.file" }
+    reason: "Creates and changes files the app made or the user opened with it."
+  - id: scope-ms-files-readwrite
+    match: { kind: oauth_scope, provider: microsoft, scope: "Files.ReadWrite" }
+    capability: file_write
+    confidence: high
+    source: { title: "Microsoft Graph permissions reference", url: "https://learn.microsoft.com/en-us/graph/permissions-reference", locator: "Files.ReadWrite" }
+    reason: "Creates, changes and deletes the signed-in user's files."
+  - id: scope-ms-files-readwrite-all
+    match: { kind: oauth_scope, provider: microsoft, scope: "Files.ReadWrite.All" }
+    capability: file_write
+    confidence: high
+    source: { title: "Microsoft Graph permissions reference", url: "https://learn.microsoft.com/en-us/graph/permissions-reference", locator: "Files.ReadWrite.All" }
+    reason: "Creates, changes and deletes all files the user can reach, or all files with application permission."
+  - id: scope-ms-sites-readwrite-all
+    match: { kind: oauth_scope, provider: microsoft, scope: "Sites.ReadWrite.All" }
+    capability: file_write
+    confidence: medium
+    source: { title: "Microsoft Graph permissions reference", url: "https://learn.microsoft.com/en-us/graph/permissions-reference", locator: "Sites.ReadWrite.All" }
+    reason: "Changes documents and list items in all SharePoint sites. Medium because it covers list items as well as files."
+  - id: scope-slack-files-write
+    match: { kind: oauth_scope, provider: slack, scope: "files:write" }
+    capability: file_write
+    confidence: high
+    source: { title: "Slack developer docs: Scopes reference", url: "https://docs.slack.dev/reference/scopes", locator: "files:write" }
+    reason: "Uploads, edits and deletes files in the workspace."
+  - id: scope-github-repo-write
+    match: { kind: oauth_scope, provider: github, scope: "repo" }
+    capability: file_write
+    confidence: medium
+    source: { title: "GitHub Docs: Scopes for OAuth apps", url: "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps", locator: "Available scopes, repo" }
+    reason: "Full repository access lets the app change code and files in private and public repositories."
+  - id: scope-github-public-repo
+    match: { kind: oauth_scope, provider: github, scope: "public_repo" }
+    capability: file_write
+    confidence: medium
+    source: { title: "GitHub Docs: Scopes for OAuth apps", url: "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps", locator: "Available scopes, public_repo" }
+    reason: "Write access to public repositories, including their files."
+  - id: scope-atlassian-confluence-file
+    match: { kind: oauth_scope, provider: atlassian, scope: "write:confluence-file" }
+    capability: file_write
+    confidence: medium
+    source: { title: "Atlassian: Confluence scopes for OAuth 2.0 (3LO) and Forge apps", url: "https://developer.atlassian.com/cloud/confluence/scopes-for-oauth-2-3LO-and-forge-apps/", locator: "Classic scopes, write:confluence-file" }
+    reason: "Uploads attachments to Confluence pages."
+  - id: tool-network-request-1
+    match: { kind: tool_tokens, tokens: [fetch] }
+    capability: network_request
+    confidence: low
+    source: { title: "MCP reference server: Fetch, README", url: "https://github.com/modelcontextprotocol/servers/blob/main/src/fetch/README.md", locator: "Available Tools, fetch" }
+    reason: "The reference Fetch tool gets any URL the agent names. Low because many unrelated tools start with fetch and only call their own service."
+  - id: tool-network-request-2
+    match: { kind: tool_tokens, tokens: [browser, navigate] }
+    capability: network_request
+    confidence: medium
+    source: { title: "Microsoft Playwright MCP, README", url: "https://github.com/microsoft/playwright-mcp/blob/main/README.md", locator: "Tools, browser_navigate" }
+    reason: "Opens a URL the agent chooses, which is a web request from the host."
+  - id: tool-network-request-3
+    match: { kind: tool_tokens, tokens: [puppeteer, navigate] }
+    capability: network_request
+    confidence: medium
+    source: { title: "MCP archived reference server: Puppeteer, README", url: "https://github.com/modelcontextprotocol/servers-archived/blob/main/src/puppeteer/README.md", locator: "Tools, puppeteer_navigate" }
+    reason: "Opens a URL the agent chooses, which is a web request from the host."
+  - id: schema-network-request-url
+    match: { kind: schema_property, name: url }
+    capability: network_request
+    confidence: low
+    source: { title: "MCP reference server: Fetch, README", url: "https://github.com/modelcontextprotocol/servers/blob/main/src/fetch/README.md", locator: "Available Tools, fetch, input url" }
+    reason: "An input named url often means the tool will call that address. Low because some tools only store a URL, for example to register a webhook."
+  - id: tool-send-message-1
+    match: { kind: tool_tokens, tokens: [post, message] }
+    capability: send_message
+    confidence: high
+    source: { title: "MCP archived reference server: Slack, README", url: "https://github.com/modelcontextprotocol/servers-archived/blob/main/src/slack/README.md", locator: "Tools, slack_post_message" }
+    reason: "Posts a new message to a Slack channel."
+  - id: tool-send-message-2
+    match: { kind: tool_tokens, tokens: [reply, thread] }
+    capability: send_message
+    confidence: high
+    source: { title: "MCP archived reference server: Slack, README", url: "https://github.com/modelcontextprotocol/servers-archived/blob/main/src/slack/README.md", locator: "Tools, slack_reply_to_thread" }
+    reason: "Posts a reply in a Slack thread."
+  - id: tool-send-message-3
+    match: { kind: tool_tokens, tokens: [conversations, add, message] }
+    capability: send_message
+    confidence: high
+    source: { title: "korotovsky slack-mcp-server, README", url: "https://github.com/korotovsky/slack-mcp-server/blob/master/README.md", locator: "Tools, conversations_add_message" }
+    reason: "Posts a message to a channel or direct message."
+  - id: scope-google-gmail-send
+    match: { kind: oauth_scope, provider: google, scope: "https://www.googleapis.com/auth/gmail.send" }
+    capability: send_message
+    confidence: high
+    source: { title: "Google: Choose Gmail API scopes", url: "https://developers.google.com/workspace/gmail/api/auth/scopes", locator: "Gmail API scopes table, gmail.send" }
+    reason: "Sends email as the user."
+  - id: scope-google-gmail-compose
+    match: { kind: oauth_scope, provider: google, scope: "https://www.googleapis.com/auth/gmail.compose" }
+    capability: send_message
+    confidence: high
+    source: { title: "Google: Choose Gmail API scopes", url: "https://developers.google.com/workspace/gmail/api/auth/scopes", locator: "Gmail API scopes table, gmail.compose" }
+    reason: "Manages drafts and sends email."
+  - id: scope-google-gmail-modify
+    match: { kind: oauth_scope, provider: google, scope: "https://www.googleapis.com/auth/gmail.modify" }
+    capability: send_message
+    confidence: high
+    source: { title: "Google: Choose Gmail API scopes", url: "https://developers.google.com/workspace/gmail/api/auth/scopes", locator: "Gmail API scopes table, gmail.modify" }
+    reason: "Reads, composes and sends email."
+  - id: scope-google-mail-full
+    match: { kind: oauth_scope, provider: google, scope: "https://mail.google.com/" }
+    capability: send_message
+    confidence: high
+    source: { title: "Google: Choose Gmail API scopes", url: "https://developers.google.com/workspace/gmail/api/auth/scopes", locator: "Gmail API scopes table, https://mail.google.com/" }
+    reason: "Full mailbox access, sending included."
+  - id: scope-ms-mail-send
+    match: { kind: oauth_scope, provider: microsoft, scope: "Mail.Send" }
+    capability: send_message
+    confidence: high
+    source: { title: "Microsoft Graph permissions reference", url: "https://learn.microsoft.com/en-us/graph/permissions-reference", locator: "Mail.Send" }
+    reason: "Sends mail as the user or, with application permission, as any user."
+  - id: scope-ms-chatmessage-send
+    match: { kind: oauth_scope, provider: microsoft, scope: "ChatMessage.Send" }
+    capability: send_message
+    confidence: high
+    source: { title: "Microsoft Graph permissions reference", url: "https://learn.microsoft.com/en-us/graph/permissions-reference", locator: "ChatMessage.Send" }
+    reason: "Sends Teams chat messages."
+  - id: scope-ms-channelmessage-send
+    match: { kind: oauth_scope, provider: microsoft, scope: "ChannelMessage.Send" }
+    capability: send_message
+    confidence: high
+    source: { title: "Microsoft Graph permissions reference", url: "https://learn.microsoft.com/en-us/graph/permissions-reference", locator: "ChannelMessage.Send" }
+    reason: "Sends Teams channel messages."
+  - id: scope-slack-chat-write
+    match: { kind: oauth_scope, provider: slack, scope: "chat:write" }
+    capability: send_message
+    confidence: high
+    source: { title: "Slack developer docs: Scopes reference", url: "https://docs.slack.dev/reference/scopes", locator: "chat:write" }
+    reason: "Sends messages as the app."
+  - id: scope-slack-chat-write-public
+    match: { kind: oauth_scope, provider: slack, scope: "chat:write.public" }
+    capability: send_message
+    confidence: high
+    source: { title: "Slack developer docs: Scopes reference", url: "https://docs.slack.dev/reference/scopes", locator: "chat:write.public" }
+    reason: "Sends messages to channels the app is not a member of."
+  - id: tool-database-read-1
+    match: { kind: tool_tokens, tokens: [read, query] }
+    capability: database_read
+    confidence: high
+    source: { title: "MCP archived reference server: SQLite, README", url: "https://github.com/modelcontextprotocol/servers-archived/blob/main/src/sqlite/README.md", locator: "Tools, Query Tools, read_query" }
+    reason: "Runs a SELECT query and returns rows."
+  - id: schema-database-read-sql
+    match: { kind: schema_property, name: sql }
+    capability: database_read
+    confidence: medium
+    source: { title: "MCP archived reference server: PostgreSQL, README", url: "https://github.com/modelcontextprotocol/servers-archived/blob/main/src/postgres/README.md", locator: "Tools, query, input sql" }
+    reason: "An input named sql carries a database query. Medium because the tool may also be able to change data; it is at least a read."
+  - id: scope-atlassian-jira-read
+    match: { kind: oauth_scope, provider: atlassian, scope: "read:jira-work" }
+    capability: database_read
+    confidence: high
+    source: { title: "Atlassian: Jira scopes for OAuth 2.0 (3LO) and Forge apps", url: "https://developer.atlassian.com/cloud/jira/platform/scopes-for-oauth-2-3LO-and-forge-apps/", locator: "Classic scopes, read:jira-work" }
+    reason: "Reads Jira projects, issues and their fields, which are business records."
+  - id: scope-atlassian-confluence-read
+    match: { kind: oauth_scope, provider: atlassian, scope: "read:confluence-content.all" }
+    capability: database_read
+    confidence: medium
+    source: { title: "Atlassian: Confluence scopes for OAuth 2.0 (3LO) and Forge apps", url: "https://developer.atlassian.com/cloud/confluence/scopes-for-oauth-2-3LO-and-forge-apps/", locator: "Classic scopes, read:confluence-content.all" }
+    reason: "Reads all Confluence content. Medium because pages are documents as much as records."
+  - id: tool-database-write-1
+    match: { kind: tool_tokens, tokens: [write, query] }
+    capability: database_write
+    confidence: high
+    source: { title: "MCP archived reference server: SQLite, README", url: "https://github.com/modelcontextprotocol/servers-archived/blob/main/src/sqlite/README.md", locator: "Tools, Query Tools, write_query" }
+    reason: "Runs INSERT, UPDATE or DELETE queries."
+  - id: tool-database-write-2
+    match: { kind: tool_tokens, tokens: [create, table] }
+    capability: database_write
+    confidence: medium
+    source: { title: "MCP archived reference server: SQLite, README", url: "https://github.com/modelcontextprotocol/servers-archived/blob/main/src/sqlite/README.md", locator: "Tools, Query Tools, create_table" }
+    reason: "Creates database tables. Medium because document tools may use the same name for a table in a page."
+  - id: scope-atlassian-jira-write
+    match: { kind: oauth_scope, provider: atlassian, scope: "write:jira-work" }
+    capability: database_write
+    confidence: high
+    source: { title: "Atlassian: Jira scopes for OAuth 2.0 (3LO) and Forge apps", url: "https://developer.atlassian.com/cloud/jira/platform/scopes-for-oauth-2-3LO-and-forge-apps/", locator: "Classic scopes, write:jira-work" }
+    reason: "Creates and changes Jira issues, comments and work logs."
+  - id: scope-atlassian-confluence-write
+    match: { kind: oauth_scope, provider: atlassian, scope: "write:confluence-content" }
+    capability: database_write
+    confidence: medium
+    source: { title: "Atlassian: Confluence scopes for OAuth 2.0 (3LO) and Forge apps", url: "https://developer.atlassian.com/cloud/confluence/scopes-for-oauth-2-3LO-and-forge-apps/", locator: "Classic scopes, write:confluence-content" }
+    reason: "Creates and changes Confluence pages and comments. Medium because pages are documents as much as records."
+  - id: tool-payment-1
+    match: { kind: tool_tokens, tokens: [send, money] }
+    capability: payment_or_transaction
+    confidence: high
+    source: { title: "Stripe docs: Model Context Protocol (MCP)", url: "https://docs.stripe.com/mcp", locator: "Tools table, Treasury, send_money" }
+    reason: "Sends money from a Treasury account to a recipient."
+  - id: tool-payment-2
+    match: { kind: tool_tokens, tokens: [transfer, money] }
+    capability: payment_or_transaction
+    confidence: high
+    source: { title: "Stripe docs: Model Context Protocol (MCP)", url: "https://docs.stripe.com/mcp", locator: "Tools table, Treasury, transfer_money" }
+    reason: "Moves money between Stripe balances."
+  - id: tool-payment-3
+    match: { kind: tool_tokens, tokens: [convert, currency] }
+    capability: payment_or_transaction
+    confidence: medium
+    source: { title: "Stripe docs: Model Context Protocol (MCP)", url: "https://docs.stripe.com/mcp", locator: "Tools table, Treasury, convert_currency" }
+    reason: "Converts funds between currencies in an account. Medium because other tools with this name only calculate rates."
+  - id: tool-payment-4
+    match: { kind: tool_tokens, tokens: [stripe, api, write] }
+    capability: payment_or_transaction
+    confidence: medium
+    source: { title: "Stripe docs: Model Context Protocol (MCP)", url: "https://docs.stripe.com/mcp", locator: "Tools table, API tools, stripe_api_write; Supported API methods" }
+    reason: "One generic write tool that covers refunds, invoices, payment links and subscriptions. Medium because many of its calls are not payments."
+  - id: tool-browser-1
+    match: { kind: tool_tokens, tokens: [browser, navigate] }
+    capability: browser_control
+    confidence: high
+    source: { title: "Microsoft Playwright MCP, README", url: "https://github.com/microsoft/playwright-mcp/blob/main/README.md", locator: "Tools, browser_navigate" }
+    reason: "Drives a browser to a page."
+  - id: tool-browser-2
+    match: { kind: tool_tokens, tokens: [browser, click] }
+    capability: browser_control
+    confidence: high
+    source: { title: "Microsoft Playwright MCP, README", url: "https://github.com/microsoft/playwright-mcp/blob/main/README.md", locator: "Tools, browser_click" }
+    reason: "Clicks in a web page."
+  - id: tool-browser-3
+    match: { kind: tool_tokens, tokens: [browser, type] }
+    capability: browser_control
+    confidence: high
+    source: { title: "Microsoft Playwright MCP, README", url: "https://github.com/microsoft/playwright-mcp/blob/main/README.md", locator: "Tools, browser_type" }
+    reason: "Types text into a web page."
+  - id: tool-browser-4
+    match: { kind: tool_tokens, tokens: [browser, fill, form] }
+    capability: browser_control
+    confidence: high
+    source: { title: "Microsoft Playwright MCP, README", url: "https://github.com/microsoft/playwright-mcp/blob/main/README.md", locator: "Tools, browser_fill_form" }
+    reason: "Fills in form fields in a web page."
+  - id: tool-browser-5
+    match: { kind: tool_tokens, tokens: [puppeteer, navigate] }
+    capability: browser_control
+    confidence: high
+    source: { title: "MCP archived reference server: Puppeteer, README", url: "https://github.com/modelcontextprotocol/servers-archived/blob/main/src/puppeteer/README.md", locator: "Tools, puppeteer_navigate" }
+    reason: "Drives a browser to a page."
+  - id: tool-browser-6
+    match: { kind: tool_tokens, tokens: [puppeteer, click] }
+    capability: browser_control
+    confidence: high
+    source: { title: "MCP archived reference server: Puppeteer, README", url: "https://github.com/modelcontextprotocol/servers-archived/blob/main/src/puppeteer/README.md", locator: "Tools, puppeteer_click" }
+    reason: "Clicks in a web page."
+  - id: tool-browser-7
+    match: { kind: tool_tokens, tokens: [puppeteer, fill] }
+    capability: browser_control
+    confidence: high
+    source: { title: "MCP archived reference server: Puppeteer, README", url: "https://github.com/modelcontextprotocol/servers-archived/blob/main/src/puppeteer/README.md", locator: "Tools, puppeteer_fill" }
+    reason: "Fills in an input field in a web page."
+  - id: tool-credential-1
+    match: { kind: tool_tokens, tokens: [read, secret] }
+    capability: credential_access
+    confidence: high
+    source: { title: "HashiCorp Vault MCP Server, README", url: "https://github.com/hashicorp/vault-mcp-server/blob/main/README.md", locator: "Available Tools, Key-Value Tools, read_secret" }
+    reason: "Reads a secret from a Vault key-value store."
+  - id: tool-credential-2
+    match: { kind: tool_tokens, tokens: [browser, cookie, get] }
+    capability: credential_access
+    confidence: medium
+    source: { title: "Microsoft Playwright MCP, README", url: "https://github.com/microsoft/playwright-mcp/blob/main/README.md", locator: "Tools, browser_cookie_get" }
+    reason: "Returns a browser cookie, and session cookies work like passwords. Medium because many cookies hold no secret."
+  - id: tool-credential-3
+    match: { kind: tool_tokens, tokens: [get, env] }
+    capability: credential_access
+    confidence: low
+    source: { title: "MCP reference server: Everything, Server Features", url: "https://github.com/modelcontextprotocol/servers/blob/main/src/everything/docs/features.md", locator: "Tools, get-env" }
+    reason: "Returns the server's environment variables, where API keys often live. Low because the reference version hides credential-like values unless a debug setting is on."
+  - id: tool-config-1
+    match: { kind: tool_tokens, tokens: [set, config, value] }
+    capability: configuration_change
+    confidence: high
+    source: { title: "Desktop Commander MCP, README", url: "https://github.com/wonderwhy-er/DesktopCommanderMCP/blob/main/README.md", locator: "Tools table, Configuration, set_config_value" }
+    reason: "Changes the server's own settings, including blocked commands and allowed folders."
+  - id: tool-config-2
+    match: { kind: tool_tokens, tokens: [create, repository, ruleset] }
+    capability: configuration_change
+    confidence: medium
+    source: { title: "GitHub MCP Server, README", url: "https://github.com/github/github-mcp-server/blob/main/README.md", locator: "Tools, create_repository_ruleset" }
+    reason: "Adds branch and repository protection rules, which are repository settings."
+  - id: tool-config-3
+    match: { kind: tool_tokens, tokens: [update, org, policy] }
+    capability: configuration_change
+    confidence: medium
+    source: { title: "Bitwarden MCP Server, README", url: "https://github.com/bitwarden/mcp-server/blob/main/README.md", locator: "Available Tools, Organization Administration, Policies, update_org_policy" }
+    reason: "Changes a password-manager organisation's security policies."
+  - id: scope-google-gmail-settings-basic
+    match: { kind: oauth_scope, provider: google, scope: "https://www.googleapis.com/auth/gmail.settings.basic" }
+    capability: configuration_change
+    confidence: high
+    source: { title: "Google: Choose Gmail API scopes", url: "https://developers.google.com/workspace/gmail/api/auth/scopes", locator: "Gmail API scopes table, gmail.settings.basic" }
+    reason: "Changes basic mail settings such as filters."
+  - id: scope-google-gmail-settings-sharing
+    match: { kind: oauth_scope, provider: google, scope: "https://www.googleapis.com/auth/gmail.settings.sharing" }
+    capability: configuration_change
+    confidence: high
+    source: { title: "Google: Choose Gmail API scopes", url: "https://developers.google.com/workspace/gmail/api/auth/scopes", locator: "Gmail API scopes table, gmail.settings.sharing" }
+    reason: "Changes sensitive mail settings such as forwarding and delegation."
+  - id: scope-ms-policy-ca
+    match: { kind: oauth_scope, provider: microsoft, scope: "Policy.ReadWrite.ConditionalAccess" }
+    capability: configuration_change
+    confidence: high
+    source: { title: "Microsoft Graph permissions reference", url: "https://learn.microsoft.com/en-us/graph/permissions-reference", locator: "Policy.ReadWrite.ConditionalAccess" }
+    reason: "Changes conditional access policies in the tenant."
+  - id: scope-ms-directory-readwrite-all
+    match: { kind: oauth_scope, provider: microsoft, scope: "Directory.ReadWrite.All" }
+    capability: configuration_change
+    confidence: medium
+    source: { title: "Microsoft Graph permissions reference", url: "https://learn.microsoft.com/en-us/graph/permissions-reference", locator: "Directory.ReadWrite.All" }
+    reason: "Changes directory objects such as users and groups. Medium because much of it is identity records, not settings."
+  - id: scope-github-admin-org
+    match: { kind: oauth_scope, provider: github, scope: "admin:org" }
+    capability: configuration_change
+    confidence: high
+    source: { title: "GitHub Docs: Scopes for OAuth apps", url: "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps", locator: "Available scopes, admin:org" }
+    reason: "Fully manages an organisation, its teams and memberships."
+  - id: scope-github-admin-repo-hook
+    match: { kind: oauth_scope, provider: github, scope: "admin:repo_hook" }
+    capability: configuration_change
+    confidence: high
+    source: { title: "GitHub Docs: Scopes for OAuth apps", url: "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps", locator: "Available scopes, admin:repo_hook" }
+    reason: "Creates, changes and deletes repository webhooks."
+  - id: scope-github-workflow
+    match: { kind: oauth_scope, provider: github, scope: "workflow" }
+    capability: configuration_change
+    confidence: medium
+    source: { title: "GitHub Docs: Scopes for OAuth apps", url: "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps", locator: "Available scopes, workflow" }
+    reason: "Changes GitHub Actions workflow files, which set what CI runs. Medium because it is also a way to run code in CI."
+  - id: scope-slack-admin-teams-write
+    match: { kind: oauth_scope, provider: slack, scope: "admin.teams:write" }
+    capability: configuration_change
+    confidence: high
+    source: { title: "Slack developer docs: Scopes reference", url: "https://docs.slack.dev/reference/scopes", locator: "admin.teams:write" }
+    reason: "Makes changes to a workspace."
+  - id: scope-slack-admin-apps-write
+    match: { kind: oauth_scope, provider: slack, scope: "admin.apps:write" }
+    capability: configuration_change
+    confidence: medium
+    source: { title: "Slack developer docs: Scopes reference", url: "https://docs.slack.dev/reference/scopes", locator: "admin.apps:write" }
+    reason: "Manages which apps a workspace allows."
+  - id: scope-atlassian-jira-config
+    match: { kind: oauth_scope, provider: atlassian, scope: "manage:jira-configuration" }
+    capability: configuration_change
+    confidence: high
+    source: { title: "Atlassian: Jira scopes for OAuth 2.0 (3LO) and Forge apps", url: "https://developer.atlassian.com/cloud/jira/platform/scopes-for-oauth-2-3LO-and-forge-apps/", locator: "Classic scopes, manage:jira-configuration" }
+    reason: "Changes Jira site settings."
+  - id: scope-atlassian-jira-project
+    match: { kind: oauth_scope, provider: atlassian, scope: "manage:jira-project" }
+    capability: configuration_change
+    confidence: medium
+    source: { title: "Atlassian: Jira scopes for OAuth 2.0 (3LO) and Forge apps", url: "https://developer.atlassian.com/cloud/jira/platform/scopes-for-oauth-2-3LO-and-forge-apps/", locator: "Classic scopes, manage:jira-project" }
+    reason: "Creates and changes Jira project settings."
+  - id: scope-atlassian-confluence-config
+    match: { kind: oauth_scope, provider: atlassian, scope: "manage:confluence-configuration" }
+    capability: configuration_change
+    confidence: high
+    source: { title: "Atlassian: Confluence scopes for OAuth 2.0 (3LO) and Forge apps", url: "https://developer.atlassian.com/cloud/confluence/scopes-for-oauth-2-3LO-and-forge-apps/", locator: "Classic scopes, manage:confluence-configuration" }
+    reason: "Changes Confluence global settings."
+  - id: tool-memory-1
+    match: { kind: tool_tokens, tokens: [create, entities] }
+    capability: memory_write
+    confidence: high
+    source: { title: "MCP reference server: Knowledge Graph Memory, README", url: "https://github.com/modelcontextprotocol/servers/blob/main/src/memory/README.md", locator: "API, Tools, create_entities" }
+    reason: "Stores new entities in the knowledge graph the agent reads in later sessions."
+  - id: tool-memory-2
+    match: { kind: tool_tokens, tokens: [create, relations] }
+    capability: memory_write
+    confidence: high
+    source: { title: "MCP reference server: Knowledge Graph Memory, README", url: "https://github.com/modelcontextprotocol/servers/blob/main/src/memory/README.md", locator: "API, Tools, create_relations" }
+    reason: "Stores new relations in the same graph."
+  - id: tool-memory-3
+    match: { kind: tool_tokens, tokens: [add, observations] }
+    capability: memory_write
+    confidence: high
+    source: { title: "MCP reference server: Knowledge Graph Memory, README", url: "https://github.com/modelcontextprotocol/servers/blob/main/src/memory/README.md", locator: "API, Tools, add_observations" }
+    reason: "Adds facts to stored entities."
+  - id: tool-memory-4
+    match: { kind: tool_tokens, tokens: [add, memory] }
+    capability: memory_write
+    confidence: high
+    source: { title: "Mem0 MCP server, README", url: "https://github.com/mem0ai/mem0-mcp/blob/main/README.md", locator: "Tools table, add_memory" }
+    reason: "Saves text as a long-term memory."
+  - id: tool-memory-5
+    match: { kind: tool_tokens, tokens: [update, memory] }
+    capability: memory_write
+    confidence: high
+    source: { title: "Mem0 MCP server, README", url: "https://github.com/mem0ai/mem0-mcp/blob/main/README.md", locator: "Tools table, update_memory" }
+    reason: "Overwrites a stored memory."
