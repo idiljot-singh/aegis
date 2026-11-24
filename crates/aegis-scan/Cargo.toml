@@ -1,0 +1,17 @@
+[package]
+name = "aegis-scan"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+aegis-data.workspace = true
+aegis-engine.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde-saphyr.workspace = true
+chrono.workspace = true
+
+[lints]
+workspace = true
