@@ -303,6 +303,7 @@ Exit: all gates green, restore drill passes, self-hosted bundle installs cleanly
 - MITRE ATLAS content needs attribution under its terms of use, and AEGIS must not imply MITRE endorsement. The Documentation agent records this in `docs/compliance/`.
 - ATLAS changes monthly and IDs were renamed and merged in 2026. `aegis-data` pins a version, and the update procedure re-validates every rule and crosswalk row.
 - The rules and crosswalks are the intellectual core. Wrong mappings make the tool misleading, which is why curation sits with Opus 5.5 and every row carries a source.
+- Future option (owner, 2026-11-24): import OpenTelemetry GenAI traces (OTLP) as runtime evidence of what an agent actually did (tool calls, outbound sends), read-only through the same review queue (ADR 0031). Fits phase 5 or 7; not scheduled. Check the GenAI semantic conventions are stable first.
 
 ## 10. Verification
 
