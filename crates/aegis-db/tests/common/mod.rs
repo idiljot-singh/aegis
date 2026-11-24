@@ -44,6 +44,8 @@ pub const PER_TENANT: &[&str] = &[
     "evidence_blobs",
     "risk_acceptances",
     "assessment_techniques",
+    "import_runs",
+    "import_proposals",
 ];
 
 /// A stand-in for `aegis-engine` (builder A): deterministic, tiny vocabulary, one rule.
@@ -179,6 +181,8 @@ pub struct TenantFx {
     pub session: Uuid,
     pub invitation: Uuid,
     pub audit: Uuid,
+    pub import_run: Uuid,
+    pub proposal: Uuid,
 }
 
 impl TenantFx {
@@ -343,6 +347,8 @@ async fn seed_tenant(owner: &OwnerDb, db: &Db, engine: &FakeEngine, k: &str) -> 
         session: Uuid::nil(),
         invitation: created.invitation_id,
         audit: Uuid::nil(),
+        import_run: Uuid::nil(),
+        proposal: Uuid::nil(),
     };
     let actor = fx.admin_actor();
     let dev_email = format!("dev-{k}@example.test");
@@ -433,6 +439,31 @@ async fn seed_tenant(owner: &OwnerDb, db: &Db, engine: &FakeEngine, k: &str) -> 
     )
     .await
     .unwrap();
+    let import_run = aegis_db::imports::create_import(
+        &mut tx,
+        &actor,
+        &aegis_db::imports::NewRun {
+            kind: "mcp_config".into(),
+            file_name: ".mcp.json".into(),
+            file_sha256: "0".repeat(64),
+            file_size: 10,
+            target_asset_id: Some(agent.id),
+            notes: json!([]),
+        },
+        &[aegis_db::imports::NewProposal {
+            op: "create_asset".into(),
+            payload: json!({ "type": "mcp_server", "name": format!("Server {k}"), "description": "" }),
+            parent_seq: None,
+            notes: json!([]),
+        }],
+    )
+    .await
+    .unwrap();
+    let proposal: Uuid = sqlx::query_scalar("SELECT id FROM import_proposals WHERE run_id = $1")
+        .bind(import_run)
+        .fetch_one(tx.raw())
+        .await
+        .unwrap();
     let (snapshot, audit): (Uuid, Uuid) = sqlx::query_as(
         "SELECT (SELECT id FROM assessment_snapshots LIMIT 1), (SELECT id FROM audit_log LIMIT 1)",
     )
@@ -463,6 +494,8 @@ async fn seed_tenant(owner: &OwnerDb, db: &Db, engine: &FakeEngine, k: &str) -> 
     fx.token = token.id;
     fx.session = session.id;
     fx.audit = audit;
+    fx.import_run = import_run;
+    fx.proposal = proposal;
     fx
 }
 

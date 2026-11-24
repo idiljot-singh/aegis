@@ -47,6 +47,8 @@ pub enum AuditAction {
     RiskExpire,
     ReportExport,
     AuditExport,
+    ImportCreate,
+    ImportDecide,
 }
 
 impl AuditAction {
@@ -85,6 +87,8 @@ impl AuditAction {
             Self::RiskExpire => "risk.expire",
             Self::ReportExport => "report.export",
             Self::AuditExport => "audit.export",
+            Self::ImportCreate => "import.create",
+            Self::ImportDecide => "import.decide",
         }
     }
 }

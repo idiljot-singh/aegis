@@ -157,3 +157,89 @@ fn crosswalks_check_exits_3_on_errors_and_passes_with_none() {
     std::fs::remove_dir_all(dir).ok();
     assert_eq!(cli(&["crosswalks", "check"]).status.code(), Some(0));
 }
+
+#[test]
+fn import_then_assess() {
+    let dir = std::env::temp_dir().join(format!("aegis-cli-import-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).expect("mkdir");
+    let canary = "AEGIS-CANARY-cli42";
+    std::fs::write(
+        dir.join(".mcp.json"),
+        format!(
+            r#"{{"mcpServers": {{"github": {{"command": "npx", "args": ["--token", "{canary}"],
+                 "env": {{"GITHUB_TOKEN": "{canary}"}}}},
+               "docs": {{"type": "http", "url": "https://d.test", "headers": {{"Authorization": "Bearer ${{input:t}}"}}}}}}}}"#
+        ),
+    )
+    .expect("write");
+    std::fs::write(
+        dir.join("github.tools.json"),
+        r#"{"tools": [{"name": "execute_command", "inputSchema": {"properties": {"command": {}}}}]}"#,
+    )
+    .expect("write");
+    let p = |n: &str| dir.join(n).to_str().expect("utf8").to_owned();
+    let o = cli(&[
+        "import",
+        &p(".mcp.json"),
+        &p("github.tools.json"),
+        "--agent-name",
+        "my-agent",
+    ]);
+    assert_eq!(
+        o.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&o.stderr)
+    );
+    let out = String::from_utf8(o.stdout).expect("utf8");
+    let err = String::from_utf8(o.stderr).expect("utf8");
+    assert!(!out.contains(canary) && !err.contains(canary));
+    assert!(
+        err.contains("secret value found in env.GITHUB_TOKEN, not stored"),
+        "{err}"
+    );
+    assert!(out.contains("credentials_in_configuration: true"), "{out}");
+    assert!(out.contains("transport: stdio"));
+    assert!(out.contains("rel: provides"), "{out}");
+    std::fs::write(dir.join("assets.yaml"), &out).expect("write");
+    let o = cli(&[
+        "assess",
+        &p("assets.yaml"),
+        "--allow-unsigned",
+        "--asset",
+        "agent-my-agent",
+        "--format",
+        "json",
+    ]);
+    assert_eq!(
+        o.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&o.stderr)
+    );
+    // Refusals carry no file content.
+    std::fs::write(dir.join("bad.json"), format!("{{\"x\": \"{canary}\",}}")).expect("write");
+    let o = cli(&["import", &p("bad.json")]);
+    assert_eq!(o.status.code(), Some(2));
+    let err = String::from_utf8_lossy(&o.stderr);
+    assert!(
+        err.contains("invalid_json") && !err.contains(canary),
+        "{err}"
+    );
+    std::fs::remove_dir_all(dir).ok();
+}
+
+#[test]
+fn catalogue_check_and_fingerprint() {
+    let o = cli(&["catalogue", "check"]);
+    assert_eq!(
+        o.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&o.stdout)
+    );
+    assert!(String::from_utf8_lossy(&o.stdout).contains("catalogue capability-map"));
+    let o = cli(&["catalogue", "fingerprint"]);
+    let out = String::from_utf8(o.stdout).expect("utf8");
+    assert_eq!(out.split_whitespace().nth(2).map(str::len), Some(64));
+}

@@ -1,0 +1,29 @@
+# TEST FIXTURE ONLY: a tiny capability catalogue for aegis-scan tests. Not the product catalogue.
+catalogue: fixture-map
+version: 1.0.0
+providers: [google, microsoft]
+rows:
+  - id: tool-shell-1
+    match: { kind: tool_tokens, tokens: [execute, command] }
+    capability: shell_exec
+    confidence: high
+    source: { title: "Fixture", url: "https://example.test/a", locator: "a" }
+    reason: "Fixture row."
+  - id: schema-sql-1
+    match: { kind: schema_property, name: sql }
+    capability: database_read
+    confidence: medium
+    source: { title: "Fixture", url: "https://example.test/b", locator: "b" }
+    reason: "Fixture row."
+  - id: scope-gmail-send
+    match: { kind: oauth_scope, provider: google, scope: "https://www.googleapis.com/auth/gmail.send" }
+    capability: send_message
+    confidence: high
+    source: { title: "Fixture", url: "https://example.test/c", locator: "c" }
+    reason: "Fixture row."
+  - id: scope-ms-mail-send
+    match: { kind: oauth_scope, provider: microsoft, scope: "Mail.Send" }
+    capability: send_message
+    confidence: high
+    source: { title: "Fixture", url: "https://example.test/d", locator: "d" }
+    reason: "Fixture row."

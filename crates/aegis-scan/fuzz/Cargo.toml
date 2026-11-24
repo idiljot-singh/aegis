@@ -1,0 +1,43 @@
+[package]
+name = "aegis-scan-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+# Kept out of the main workspace: cargo-fuzz needs nightly and Linux.
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+aegis-scan = { path = ".." }
+
+[[bin]]
+name = "detect"
+path = "fuzz_targets/detect.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mcp_config"
+path = "fuzz_targets/mcp_config.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "tools_list"
+path = "fuzz_targets/tools_list.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "oauth_scopes"
+path = "fuzz_targets/oauth_scopes.rs"
+test = false
+doc = false
+bench = false

@@ -389,7 +389,7 @@ async fn migrate_is_idempotent_and_refuses_conflicts() {
     let mut rs = fx.engine.rule_set();
     let r = fx.owner.migrate(atlas, Some(&rs)).await.unwrap();
     assert!(!r.atlas_loaded && !r.rule_set_loaded && !r.signoff_loaded);
-    assert_eq!(r.migrations_applied, 12);
+    assert_eq!(r.migrations_applied, 13);
     let counts: (i64, i64, i64, i64, i64) = sqlx::query_as(
         "SELECT (SELECT count(*) FROM atlas_tactics), (SELECT count(*) FROM atlas_techniques),
                 (SELECT count(*) FROM atlas_mitigations), (SELECT count(*) FROM atlas_mitigation_links),
@@ -534,8 +534,8 @@ async fn login_attempts_and_purge() {
     .execute(&fx.owner_pool)
     .await
     .unwrap();
-    assert_eq!(fx.owner.purge_expired().await.unwrap(), (1, 1));
-    assert_eq!(fx.owner.purge_expired().await.unwrap(), (0, 0));
+    assert_eq!(fx.owner.purge_expired().await.unwrap(), (1, 1, 0));
+    assert_eq!(fx.owner.purge_expired().await.unwrap(), (0, 0, 0));
 
     // touch_* write no audit rows.
     let mut tx = fx.db.begin_tenant(fx.b.tenant).await.unwrap();

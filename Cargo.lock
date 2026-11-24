@@ -20,6 +20,7 @@ dependencies = [
  "aegis-db",
  "aegis-engine",
  "aegis-net",
+ "aegis-scan",
  "aes-gcm",
  "axum",
  "base64 0.23.1",
@@ -54,6 +55,7 @@ dependencies = [
  "aegis-data",
  "aegis-db",
  "aegis-engine",
+ "aegis-scan",
  "clap",
  "secrecy",
  "serde",
@@ -120,6 +122,18 @@ dependencies = [
  "tokio",
  "tracing",
  "webpki-roots",
+]
+
+[[package]]
+name = "aegis-scan"
+version = "0.1.0"
+dependencies = [
+ "aegis-data",
+ "aegis-engine",
+ "chrono",
+ "serde",
+ "serde-saphyr",
+ "serde_json",
 ]
 
 [[package]]

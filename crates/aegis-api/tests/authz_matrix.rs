@@ -127,6 +127,11 @@ const C8: &[(&str, &str, &str)] = &[
         "reports:export",
     ),
     ("GET", "/api/v1/audit-log/export.csv", "audit:read"),
+    // Phase 2b (handoff Part A).
+    ("POST", "/api/v1/imports", "assets:write"),
+    ("GET", "/api/v1/imports", "assets:read"),
+    ("GET", "/api/v1/imports/{id}", "assets:read"),
+    ("POST", "/api/v1/imports/{id}/decide", "assets:write"),
 ];
 
 fn role_denies(role: Role, perm: &str) -> bool {

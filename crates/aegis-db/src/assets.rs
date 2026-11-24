@@ -195,6 +195,7 @@ async fn write_attributes(
     asset_id: Uuid,
     changes: &BTreeMap<String, Option<Value>>,
     source: Source,
+    source_ref: Option<&str>,
 ) -> Result<Vec<Value>, DbError> {
     let old: Vec<(String, Value)> =
         sqlx::query_as("SELECT name, value FROM asset_attributes WHERE asset_id = $1")
@@ -218,10 +219,10 @@ async fn write_attributes(
             }
             Some(v) => {
                 sqlx::query(
-                    "INSERT INTO asset_attributes (asset_id, name, value, source, set_by_user_id, set_by_token_id)
-                     VALUES ($1, $2, $3, $4, $5, $6)
+                    "INSERT INTO asset_attributes (asset_id, name, value, source, set_by_user_id, set_by_token_id, source_ref)
+                     VALUES ($1, $2, $3, $4, $5, $6, $7)
                      ON CONFLICT (tenant_id, asset_id, name) DO UPDATE
-                     SET value = EXCLUDED.value, source = EXCLUDED.source, source_ref = NULL,
+                     SET value = EXCLUDED.value, source = EXCLUDED.source, source_ref = EXCLUDED.source_ref,
                          set_by_user_id = EXCLUDED.set_by_user_id,
                          set_by_token_id = EXCLUDED.set_by_token_id, set_at = now(),
                          confirmed_at = NULL, confirmed_by_user_id = NULL",
@@ -232,6 +233,7 @@ async fn write_attributes(
                 .bind(source.as_str())
                 .bind(actor.user_id)
                 .bind(actor.token_id)
+                .bind(source_ref)
                 .execute(tx.conn())
                 .await?;
             }
@@ -292,7 +294,7 @@ pub async fn create_asset(
     .bind(a.source.as_str())
     .execute(tx.conn())
     .await?;
-    write_attributes(tx, actor, id, &attrs, a.source).await?;
+    write_attributes(tx, actor, id, &attrs, a.source, None).await?;
     audit::record(
         tx,
         actor,
@@ -463,7 +465,7 @@ pub async fn set_attributes(
     .fetch_one(tx.conn())
     .await?;
     let changes = validate_attrs(engine, &asset_type, changes)?;
-    let changed = write_attributes(tx, actor, id, &changes, source).await?;
+    let changed = write_attributes(tx, actor, id, &changes, source, None).await?;
     if !changed.is_empty() {
         sqlx::query("UPDATE assets SET updated_at = now() WHERE id = $1")
             .bind(id)
@@ -480,6 +482,86 @@ pub async fn set_attributes(
         .await?;
     }
     get_asset(tx, id).await
+}
+
+/// Write one confirmed import fact (phase 2b handoff, Part D) with `source = import` and
+/// `source_ref`. A set is written as `current ∪ value` (ADR 0031: sets only grow). When the result
+/// equals the current value only the provenance and the confirmation change (re-confirmation,
+/// ADR 0027), audited `asset.confirm`; otherwise as [`set_attributes`]. Returns true when the
+/// value changed.
+pub async fn import_attribute(
+    tx: &mut TenantTx<'_>,
+    actor: &Actor,
+    engine: &dyn Engine,
+    id: Uuid,
+    name: &str,
+    value: &Value,
+    source_ref: &str,
+) -> Result<bool, DbError> {
+    let asset_type: String = sqlx::query_scalar(
+        "SELECT type FROM assets WHERE id = $1 AND deleted_at IS NULL FOR UPDATE",
+    )
+    .bind(id)
+    .fetch_one(tx.conn())
+    .await?;
+    let current: Option<Value> =
+        sqlx::query_scalar("SELECT value FROM asset_attributes WHERE asset_id = $1 AND name = $2")
+            .bind(id)
+            .bind(name)
+            .fetch_optional(tx.conn())
+            .await?;
+    let value = match (value, &current) {
+        (Value::Array(new), Some(Value::Array(old))) => {
+            let mut all = old.clone();
+            all.extend(new.iter().filter(|v| !old.contains(v)).cloned());
+            Value::Array(all)
+        }
+        _ => value.clone(),
+    };
+    let one = BTreeMap::from([(name.to_owned(), Some(value))]);
+    let changes = validate_attrs(engine, &asset_type, &one)?;
+    if current.is_some() && changes.get(name) == Some(&current) {
+        let by = (actor.kind == crate::ActorKind::User)
+            .then_some(actor.user_id)
+            .flatten();
+        sqlx::query(
+            "UPDATE asset_attributes SET source = 'import', source_ref = $3, confirmed_at = now(),
+                    confirmed_by_user_id = $4
+             WHERE asset_id = $1 AND name = $2",
+        )
+        .bind(id)
+        .bind(name)
+        .bind(source_ref)
+        .bind(by)
+        .execute(tx.conn())
+        .await?;
+        audit::record(
+            tx,
+            actor,
+            AuditAction::AssetConfirm,
+            Some(Target::new("asset", id)),
+            Outcome::Success,
+            json!({ "names": [name], "source": "import" }),
+        )
+        .await?;
+        return Ok(false);
+    }
+    let changed =
+        write_attributes(tx, actor, id, &changes, Source::Import, Some(source_ref)).await?;
+    sqlx::query("UPDATE assets SET updated_at = now() WHERE id = $1")
+        .bind(id)
+        .execute(tx.conn())
+        .await?;
+    audit::record(
+        tx,
+        actor,
+        AuditAction::AssetUpdate,
+        Some(Target::new("asset", id)),
+        Outcome::Success,
+        bounded_details(json!({ "attributes": changed, "source": "import" })),
+    )
+    .await?;
+    Ok(true)
 }
 
 #[derive(sqlx::FromRow)]

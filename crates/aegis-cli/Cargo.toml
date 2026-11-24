@@ -9,6 +9,7 @@ publish.workspace = true
 aegis-data.workspace = true
 aegis-db.workspace = true
 aegis-engine.workspace = true
+aegis-scan = { path = "../aegis-scan" }
 clap.workspace = true
 serde.workspace = true
 serde_json.workspace = true
