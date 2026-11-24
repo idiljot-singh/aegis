@@ -14,7 +14,7 @@ Run inline by the orchestrator, 2026-11-24, against the phase 2b handoff Part G 
 | Sets only grow | `aegis-scan` `sets_only_grow` and `aegis-db` `create_decide_cascade_union_reconfirm_audit` (a manual value added between upload and confirm is kept). |
 | Fuzz (Part G) | Four targets (`detect`, `mcp_config`, `tools_list`, `oauth_scopes`) type-check; CI job `fuzz-scan` added (seeded corpora, 60 s each, `fuzz_seconds` on dispatch for the 1-hour run). Not run locally (Linux nightly). |
 | Web | No `dangerouslySetInnerHTML`; file names, descriptions, annotations and notes are text nodes. Accessibility (axe, both themes) includes `/imports`: 0 violations. XSS spec passes. |
-| Full checks | See STATUS for the run: fmt, clippy `-D warnings`, cargo deny, OpenAPI fresh, workspace tests including Docker, web lint, typecheck, vitest 27/27, build. |
+| Full checks | Workspace 163 passed, 0 failed (`-j 2`, `--include-ignored`, Docker suites included); fmt, clippy `-D warnings`, cargo deny, OpenAPI fresh, workspace tests including Docker, web lint, typecheck, vitest 27/27, build. |
 
 ## Fixed at the gate
 
