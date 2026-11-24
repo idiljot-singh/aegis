@@ -1,6 +1,6 @@
 # Phase 2 gate (WP 2.5)
 
-Status: **all checks done, waiting for WP 2.2b** (at least one signed crosswalk), 2026-11-23. Orchestrator, inline.
+Status: **passed** 2026-11-24. All checks done 2026-11-23; owner signed crosswalk `owasp-llm-top10` 1.0.0 on 2026-11-24 (WP 2.2b). Orchestrator, inline.
 
 ## Done
 
@@ -31,5 +31,5 @@ Status: **all checks done, waiting for WP 2.2b** (at least one signed crosswalk)
 
 ## Open
 
-- Crosswalk sign-off (WP 2.2b, owner): at least one needed for the gate.
+- Crosswalk sign-off (WP 2.2b, owner): done, `owasp-llm-top10` 1.0.0 signed 2026-11-24; the other six stay unsigned.
 - Carried, not blocking: L3 picomatch (phase 1), contract gaps listed in STATUS.

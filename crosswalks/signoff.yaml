@@ -1,0 +1,7 @@
+- crosswalk: owasp-llm-top10
+  version: 1.0.0
+  sha256: "9aa976b7c3e5c928b4f167f21f96eeb19908a0b0577de2c340131d7d00e77caa"
+  atlas_release: "2026.10"
+  approved_by: "Diljot"
+  approved_on: 2026-11-24
+  review_sheet: docs/methodology/review-sheets/crosswalk-owasp-llm-top10-1.0.0.md
