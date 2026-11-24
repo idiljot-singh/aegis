@@ -85,7 +85,7 @@ enum Command {
         #[command(subcommand)]
         command: TenantCommand,
     },
-    /// Delete expired sessions and login attempts (owner role).
+    /// Delete expired sessions, login attempts and import runs older than 90 days (owner role).
     PurgeExpired,
 }
 
@@ -306,8 +306,10 @@ fn main() -> ExitCode {
                 },
         } => tenant_create(name, admin_email, invite_days),
         Command::PurgeExpired => owner(|db| async move {
-            let (s, l) = db.purge_expired().await.map_err(Fail::runtime)?;
-            println!("deleted {s} expired sessions and {l} expired login attempts");
+            let (s, l, i) = db.purge_expired().await.map_err(Fail::runtime)?;
+            println!(
+                "deleted {s} expired sessions, {l} expired login attempts and {i} import runs older than 90 days"
+            );
             Ok(())
         }),
     };

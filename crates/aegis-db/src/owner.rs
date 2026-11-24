@@ -342,8 +342,10 @@ impl OwnerDb {
         })
     }
 
-    /// B13: delete expired sessions and login attempts. Returns (sessions, login attempts).
-    pub async fn purge_expired(&self) -> Result<(u64, u64), DbError> {
+    /// B13: delete expired sessions and login attempts, and import runs older than 90 days
+    /// (phase 2b Part D; confirmed facts keep their source_ref). Returns (sessions, login
+    /// attempts, import runs).
+    pub async fn purge_expired(&self) -> Result<(u64, u64, u64), DbError> {
         let s = sqlx::query(
             "DELETE FROM sessions WHERE expires_at <= now() OR idle_expires_at <= now()",
         )
@@ -352,7 +354,11 @@ impl OwnerDb {
         let l = sqlx::query("DELETE FROM login_attempts WHERE expires_at <= now()")
             .execute(&self.pool)
             .await?;
-        Ok((s.rows_affected(), l.rows_affected()))
+        let i =
+            sqlx::query("DELETE FROM import_runs WHERE created_at < now() - interval '90 days'")
+                .execute(&self.pool)
+                .await?;
+        Ok((s.rows_affected(), l.rows_affected(), i.rows_affected()))
     }
 }
 
