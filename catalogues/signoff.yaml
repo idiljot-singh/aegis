@@ -1,0 +1,7 @@
+- catalogue: capability-map
+  version: 1.0.0
+  sha256: "716fa45b8b2ef938fbad60b174461a562f8b53e49fa1dc84bff5d4276d57e725"
+  atlas_release: "2026.10"
+  approved_by: "Diljot"
+  approved_on: 2026-11-24
+  review_sheet: docs/methodology/review-sheets/catalogue-capability-map-1.0.0.md
