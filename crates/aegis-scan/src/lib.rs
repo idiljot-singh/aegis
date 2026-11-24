@@ -143,6 +143,17 @@ pub enum Parsed {
     OauthScopes(Vec<String>),
 }
 
+impl Parsed {
+    /// The kind of the file.
+    pub fn kind(&self) -> Kind {
+        match self {
+            Self::McpConfig(_) => Kind::McpConfig,
+            Self::ToolsList(_) => Kind::ToolsList,
+            Self::OauthScopes(_) => Kind::OauthScopes,
+        }
+    }
+}
+
 /// The asset a fact or link is about.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AssetRef {

@@ -54,6 +54,7 @@ dependencies = [
  "aegis-data",
  "aegis-db",
  "aegis-engine",
+ "aegis-scan",
  "clap",
  "secrecy",
  "serde",

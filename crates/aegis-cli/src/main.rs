@@ -5,6 +5,7 @@
 mod crosswalks;
 mod diff;
 mod engine;
+mod import;
 mod sheet;
 
 use std::path::{Path, PathBuf};
@@ -48,6 +49,29 @@ enum Command {
     Crosswalks {
         #[command(subcommand)]
         command: CrosswalksCommand,
+    },
+    /// Turn MCP configs, tools/list results and OAuth scope lists into one ssess input file on
+    /// stdout (every proposal taken as confirmed); notes on stderr. Offline, no database.
+    Import {
+        #[arg(required = true)]
+        files: Vec<PathBuf>,
+        /// auto, mcp-config, tools-list or oauth-scopes.
+        #[arg(long, default_value = "auto")]
+        kind: String,
+        /// OAuth provider (catalogue providers) for scope lists.
+        #[arg(long)]
+        provider: Option<String>,
+        /// The MCP server a tools/list file belongs to (default: <server>.tools.json).
+        #[arg(long)]
+        server_name: Option<String>,
+        /// The agent that uses the configured servers.
+        #[arg(long)]
+        agent_name: Option<String>,
+    },
+    /// Capability catalogue tools; read catalogues/ under --dir (default: current directory).
+    Catalogue {
+        #[command(subcommand)]
+        command: CatalogueCommand,
     },
     /// ATLAS release tools.
     Atlas {
@@ -112,6 +136,20 @@ enum CrosswalksCommand {
 }
 
 #[derive(Subcommand)]
+enum CatalogueCommand {
+    /// Validate the catalogue and print every error.
+    Check {
+        #[arg(long, default_value = ".")]
+        dir: PathBuf,
+    },
+    /// Print the catalogue fingerprint and whether catalogues/signoff.yaml matches.
+    Fingerprint {
+        #[arg(long, default_value = ".")]
+        dir: PathBuf,
+    },
+}
+
+#[derive(Subcommand)]
 enum AtlasCommand {
     /// Compare two ATLAS releases (ADR 0007 step 2).
     Diff { old: PathBuf, new: PathBuf },
@@ -167,6 +205,31 @@ fn main() -> ExitCode {
             CrosswalksCommand::Check { dir } => crosswalks::check(&dir),
             CrosswalksCommand::Fingerprint { dir } => crosswalks::fingerprint(&dir),
             CrosswalksCommand::Sheet { id, dir, out } => crosswalks::sheet(&id, &dir, &out),
+        },
+        Command::Import {
+            files,
+            kind,
+            provider,
+            server_name,
+            agent_name,
+        } => match kind.as_str() {
+            "auto" => Ok(None),
+            k => aegis_scan::Kind::parse(k).map(Some).ok_or_else(|| {
+                Fail::invalid("--kind must be auto, mcp-config, tools-list or oauth-scopes")
+            }),
+        }
+        .and_then(|kind| {
+            import::import(&import::ImportArgs {
+                files,
+                kind,
+                provider,
+                server_name,
+                agent_name,
+            })
+        }),
+        Command::Catalogue { command } => match command {
+            CatalogueCommand::Check { dir } => import::check(&dir),
+            CatalogueCommand::Fingerprint { dir } => import::fingerprint(&dir),
         },
         Command::Atlas {
             command: AtlasCommand::Diff { old, new },
