@@ -243,19 +243,27 @@ async fn phase2b_exit_and_canary() {
             attr(&sh, "capabilities").is_null() || attr(&sh, "capabilities")["source"] == "import"
         );
     }
+    send!(
+        Req::new("POST", &format!("/api/v1/assets/{agent}/assessments")).cred(&s),
+        201
+    );
     let mut after = BTreeSet::new();
-    applies(
-        &send!(
-            Req::new("GET", &format!("/api/v1/assets/{agent}/profile")).cred(&s),
-            200
-        ),
-        &mut after,
+    let prof = send!(
+        Req::new("GET", &format!("/api/v1/assets/{agent}/profile")).cred(&s),
+        200
     );
+    applies(&prof, &mut after);
     assert!(after.is_superset(&before), "{before:?} {after:?}");
-    assert!(
-        after.len() > before.len(),
-        "the profile gained no technique: {after:?}"
-    );
+    // Capabilities come only from a signed catalogue (2b.2b); unsigned, the
+    // profile must not change.
+    if signed {
+        assert!(
+            after.len() > before.len(),
+            "the profile gained no technique: {after:?}"
+        );
+    } else {
+        assert_eq!(after, before);
+    }
 
     // Lists, isolation and limits.
     let l = send!(Req::new("GET", "/api/v1/imports").cred(&s), 200);
